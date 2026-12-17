@@ -269,6 +269,7 @@
      <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
      <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
      <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
+     <p class="count" style="text-align:left">Usamos tu mail solo para responderte sobre tu pieza. No se publica.</p>
     </div>
     <div class="field">
      <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
@@ -366,7 +367,7 @@
   <h1 class="page-title" id="h-ingresar" tabindex="-1">Ingresar</h1>
   <p class="lead">Sin contraseña: te mandamos un enlace al mail. Con tu cuenta guardás notas y el feed se ordena según lo que te interesa.</p>
   <form id="login-form" novalidate>
-   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p></div>
+   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p><p class="count" style="text-align:left">Usamos tu mail solo para que puedas ingresar y guardar notas.</p></div>
    <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el enlace</button></div>
    <p class="err" id="login-err" hidden></p>
   </form>

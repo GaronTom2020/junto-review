@@ -123,6 +123,10 @@ begin
   if coalesce(p ->> 'enlace', '') = '' and coalesce(p ->> 'archivo', '') = '' then raise exception 'falta el texto'; end if;
   if v_nivel not between 1 and 3 then raise exception 'sello invalido'; end if;
   if v_modo not in ('nombre', 'anonimo') then raise exception 'modo invalido'; end if;
+  -- freno al abuso: tope global por hora y tope por mail por día
+  if (select count(*) from submissions where created_at > now() - interval '1 hour') >= 30 then raise exception 'demasiados envios, proba en un rato'; end if;
+  if (select count(*) from submissions x join submission_authors y on y.submission_id = x.id
+      where y.email = lower(p ->> 'email') and x.created_at > now() - interval '1 day') >= 5 then raise exception 'demasiados envios de este mail'; end if;
   loop
     suf := '';
     for i in 1..4 loop suf := suf || substr(chars, 1 + floor(random() * length(chars))::int, 1); end loop;
@@ -151,9 +155,9 @@ grant execute on function public.track_status(text, text) to anon, authenticated
 
 -- ---------- Archivos adjuntos (bucket privado) ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('envios', 'envios', false, 10485760,
+values ('envios', 'envios', false, 5242880,
         array['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'])
-on conflict (id) do nothing;
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists envios_subir on storage.objects;
 create policy envios_subir on storage.objects for insert to anon, authenticated with check (bucket_id = 'envios');

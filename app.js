@@ -452,7 +452,8 @@ function validate(){
  p[1].addEventListener("blur",function(){touched[p[0]]=true;validate()});
  p[1].addEventListener("input",validate);p[1].addEventListener("change",validate);
 });
-FM.f.addEventListener("change",function(){$("#file-name").textContent=FM.f.files.length?FM.f.files[0].name:"Ningún archivo elegido";touched.texto=true;validate()});
+FM.f.addEventListener("change",function(){if(FM.f.files.length&&FM.f.files[0].size>5*1024*1024){FM.f.value="";$("#file-name").textContent="El archivo pesa más de 5 MB. Subilo a Drive y pegá el enlace.";validate();return}
+ $("#file-name").textContent=FM.f.files.length?FM.f.files[0].name:"Ningún archivo elegido";touched.texto=true;validate()});
 [FM.a,FM.l].forEach(function(x){x.addEventListener("change",validate)});
 $$('input[name="modo"]').forEach(function(r){r.addEventListener("change",function(){$("#wrap-nombre").hidden=modo()==="anonimo";validate()})});
 
