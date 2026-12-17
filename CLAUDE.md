@@ -10,25 +10,29 @@ Plataforma donde estudiantes del club y externos publican piezas periodísticas 
 - El nombre de la revista **no está decidido**. El encabezado dice solo "Junto". No inventes uno. En la cita bibliográfica figura `[NOMBRE DE LA REVISTA]`.
 
 ## Estado actual
-Funciona en el navegador sin servidor: `python3 -m http.server` y abrir `http://localhost:8000`, o abrir el archivo directo.
+Ya no es un único HTML: `index.html` (marcado), `styles.css`, `app.js`, `data/notes.json`, `assets/img` (logos transparentes derivados de los oficiales) y `assets/svg` (elementos gráficos del manual). **Ojo:** como los datos se leen con `fetch`, abrir el archivo con doble clic ya no carga las notas; usar `python3 -m http.server` (o GitHub Pages). La página avisa si pasa.
 
 | Parte | Estado |
 |---|---|
-| Portada con hero, hemiciclo animado e índice filtrable | Hecha |
-| Lectura en scroll continuo con notas similares, barra de progreso y barra inferior "Siguiente nota" | Hecha, con datos de ejemplo |
-| Formulario de envío con validación y estados | Hecho, **no envía nada** |
-| Contenido real, logo oficial, backend, autenticación | Pendiente |
+| Portada con hemiciclo animado, índice filtrable (línea, autor/a, tema, texto) | Hecha |
+| Leer: feed continuo de todas las notas y lectura de una nota con notas similares (barra inferior en móvil, carril lateral en escritorio) | Hecha, con datos de ejemplo |
+| Números: archivo por volumen y número, lectura tipo libro (inspirada en el manual de ICONA) y PDF por impresión del navegador | Hecha |
+| Proceso: cómo se revisa (tres sellos, etapas, líneas) | Hecha, con placeholders |
+| Enviar: formulario con nombre o anónimo, email, número de seguimiento y envío de mail | Hecha, **sin probar contra el servicio real** (ver abajo) |
+| Nosotros | Hecha, con placeholders |
+| Buscador compacto (botón que abre panel; `/` en escritorio) | Hecho |
+| Contenido real, logo en SVG, nombre de la revista, autenticación | Pendiente |
 
 ## Estructura del código
-Todo está en `index.html`, en este orden: tokens CSS, header, portada, nota, enviar, script.
-- **Datos:** array `NOTES` al inicio del script (id, línea, nivel 1 a 3, título, tags, minutos de lectura).
-- **Rutas por hash:** `#portada`, `#nota-<id>`, `#enviar`. Función `route()` y `show()`. En un sitio propio podés pasar a rutas reales.
-- **Scroll continuo:** `buildStream`, `appendNext`, `related` (similitud por tags compartidos, más un punto si es la misma línea). Un `IntersectionObserver` sobre `#sentinel` agrega la siguiente nota. `updateDock` mantiene el título de la próxima en la barra inferior.
-- **Sellos:** función `meter(n, dark)`, tres barras verticales (las tres hebras del manual) rellenas según el nivel.
-- **Formulario:** `rules` y `validate()`. El botón queda deshabilitado hasta que todo es válido y el texto `#falta` dice qué falta.
+- **Dispositivo:** `detect()` en `app.js` escribe `data-device="mobile|desktop"` y `data-input="touch|mouse"` en `<html>`; el CSS cambia navegación (hoja a pantalla completa en móvil, menú en línea en escritorio), lectura (dock vs. carril), índice y libro según esos atributos.
+- **Datos:** `data/notes.json` (`notas`: id, linea, nivel 1 a 3, titulo, tags, min, autor o `null` si es anónima; `volumenes` → `numeros` con `notas`, `fecha`, `pdf`). Los autores de ejemplo son placeholders `[AUTOR/A n]`.
+- **Rutas por hash:** `#portada` (acepta `?autor=`, `?tema=`, `?q=`, `?linea=`), `#feed`, `#nota-<id>`, `#numeros`, `#numero-<vol>-<n>` (con `?imprimir=1` abre el diálogo de PDF), `#proceso`, `#enviar`, `#nosotros`, `#responder/<token>`.
+- **PDF:** `@media print` y `@page` en `styles.css`. Si un número tiene `pdf` en el JSON se ofrece la descarga directa.
+- **Envío:** `sendMail()` publica por FormSubmit (`formsubmit.co/ajax/clubrotterdamucema@gmail.com`). El mail al equipo lleva número de seguimiento, datos de la pieza y un enlace `#responder/<token>` (nombre y email van codificados en el token, no a la vista; es ofuscación, no cifrado). Ese enlace abre una página que arma la respuesta al autor en Gmail o en el correo. Si el servicio falla, se ofrece un `mailto:` de respaldo. **Pendiente:** FormSubmit exige confirmar el correo en el primer envío real; al ser un servicio de terceros, Tomas debe validar si lo quiere o prefiere Google Forms o backend propio.
+- **Sellos:** `meter(n, dark)`, tres barras. **Scroll continuo:** `buildStream`, `appendNext`, `related`, `IntersectionObserver` sobre `#sentinel`.
 
 ## Sistema de diseño (manual de marca de Junto v2)
-Tokens en `:root`: nogal `#2a1f17`, cuero `#5b3a26`, salvia `#b4c8a8`, musgo `#3f5a3a`, papel `#f2f0e7`. Secretarías: Rotterdam lacre `#8a3d2b`, Sartori ocre `#8a6222`, Levellers verde mar `#3f6b5c` (variantes claras para fondo oscuro: `#d9876f`, `#d9ac5e`, `#8fbfa9`).
+Tokens en `:root` (papel alto `#E8E5D8`, línea `#CFC8B6` y tinta suave `#6B5A4B` ya incorporados): nogal `#2a1f17`, cuero `#5b3a26`, salvia `#b4c8a8`, musgo `#3f5a3a`, papel `#f2f0e7`. Secretarías: Rotterdam lacre `#8a3d2b`, Sartori ocre `#8a6222`, Levellers verde mar `#3f6b5c` (variantes claras para fondo oscuro: `#d9876f`, `#d9ac5e`, `#8fbfa9`).
 - **Dominante:** verde musgo. **Acento único:** lacre. Neutros: papel y nogal.
 - **Tipografía:** Libre Caslon Display para titulares y numerales, Georgia para lectura, Arial para etiquetas y formularios. Escala con `clamp()`.
 - **Movimiento:** curvas `--ease` (salida suave) y `--spring` (leve rebote), animaciones de 350 a 700 ms. Hay un bloque global para `prefers-reduced-motion`. Mantenelo.
@@ -43,8 +47,7 @@ Tokens en `:root`: nogal `#2a1f17`, cuero `#5b3a26`, salvia `#b4c8a8`, musgo `#3
 - Idioma de la interfaz: español rioplatense con voseo ("Elegís", "Enviá").
 
 ## Qué hacer primero
-1. Sacar del HTML las dos piezas que existen solo por el entorno de preview de Claude: el `<meta name="claude:search">` y el `<script type="module">` final (restaura campos del formulario). Con un sitio propio no hacen falta.
-2. Separar en `index.html`, `styles.css`, `app.js` y `data/notes.json` sin cambiar el comportamiento.
+(Pasos 1 y 2 hechos: piezas del preview eliminadas y código separado.)
 3. Subir a GitHub Pages (rama `main`, carpeta raíz) para tener una URL de prueba.
 4. Probar en celular real (iOS Safari y Android Chrome) y en 360 px de ancho. Esta maqueta solo se revisó en pantalla ancha.
 
