@@ -564,7 +564,7 @@ html[data-device="desktop"] .mast-in{max-width:none;padding-left:clamp(1.5rem,4v
 
 /* Imágenes y video dentro de las notas */
 .fig{margin:var(--s6) 0;display:grid;gap:var(--s2)}
-.fig img{width:100%;height:auto;display:block}
+.fig img{width:auto;max-width:100%;height:auto;display:block}
 .fig figcaption{font:400 .875rem/1.5 var(--f-ui);color:var(--muted);max-width:65ch}
 .fig.cover{margin:0 0 var(--s5)}
 .video{position:relative;margin:var(--s6) 0;aspect-ratio:16/9;background:var(--nogal)}
@@ -585,3 +585,14 @@ html[data-device="desktop"] .admin:has(.ed-grid){max-width:96rem}
 html[data-device="desktop"] .ed-grid{grid-template-columns:minmax(0,28rem) minmax(0,1fr);align-items:start}
 html[data-device="desktop"] .ed-prev{display:block;position:sticky;top:calc(var(--mast) + var(--s4));max-height:calc(100vh - var(--mast) - 2*var(--s4));overflow:auto}
 html[data-device="desktop"] .only-m{display:none}
+
+/* Formato dentro del texto */
+.body a,.sheet a.in{color:var(--lacre);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.body a:hover{color:var(--cuero)}
+.body em,.body strong,.body u,.body s{font-synthesis:style weight}
+.body .lst{margin:0 0 var(--s5);padding-left:1.4em;max-width:65ch;font-size:1.1875rem;line-height:1.7}
+.body .lst li{margin:0 0 var(--s2)}
+html[data-device="desktop"] .body .lst{font-size:1.1rem}
+.fmtbar .btn{min-width:2.5rem;padding:0 .75rem}
+.b-body a{color:var(--lacre);text-decoration:underline;text-underline-offset:.2em}
+.b-body .lst{margin:0 0 var(--s4);padding-left:1.2em;font:400 1rem/1.85 var(--f-text)}

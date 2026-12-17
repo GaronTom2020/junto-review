@@ -101,8 +101,8 @@ JR.adminAssign=function(vol,n,addIds,removeIds){
  return Promise.all(jobs);
 };
 JR.uploadImage=function(blob){
- var path=uuid()+".jpg";
- return JR.db.storage.from("imagenes").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return JR.db.storage.from("imagenes").getPublicUrl(path).data.publicUrl});
+ var path=uuid()+(blob.type==="image/webp"?".webp":".jpg");
+ return JR.db.storage.from("imagenes").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return JR.db.storage.from("imagenes").getPublicUrl(path).data.publicUrl});
 };
 JR.adminDeleteNote=function(id){return JR.db.from("notes").delete().eq("id",id).then(need)};
 JR.adminDeleteIssue=function(vol,n){return JR.db.from("issues").delete().eq("vol",vol).eq("n",n).then(need)};

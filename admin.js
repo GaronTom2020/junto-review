@@ -115,7 +115,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
  '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
  '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
- '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. «## » al principio es un intertítulo; «&gt; », una cita destacada; <code>![pie de foto](https://…)</code> una imagen; <code>@video https://…</code> un video de YouTube o Vimeo.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
+ '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen y <code>@video https://…</code> un video de YouTube o Vimeo. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'<button class="btn btn-line only-m" type="button" data-act="toggle-prev">Ver vista previa</button></div></form>'+
@@ -172,7 +172,51 @@ function updatePrev(){
   var n=noteFromForm();b.innerHTML=window.JRPreview({titulo:n.titulo||"Sin título",linea:n.linea,nivel:n.nivel,autor:n.autor,tags:n.tags,min:n.min,resumen:n.resumen,cuerpo:n.cuerpo,img:n.portada_img});
  },120);
 }
-function compress(file){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej(new Error("No se pudo procesar la imagen."))},"image/jpeg",.82)};img.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Ese archivo no parece una imagen."))};img.src=u})}
+/* Achica sin degradar: lado largo hasta 2400 px (alcanza para pantallas de alta densidad), WebP si el navegador lo sabe (si no, JPG),
+   calidad alta y nunca agranda una imagen chica. Si pesa más de 1,8 MB baja la calidad de a poco y, si hace falta, el tamaño. */
+function compress(file){return new Promise(function(res,rej){
+ var img=new Image,u=URL.createObjectURL(file);
+ img.onload=function(){
+  URL.revokeObjectURL(u);
+  var sw=img.naturalWidth,sh=img.naturalHeight,k=Math.min(1,2400/Math.max(sw,sh)),q=.88,tries=0;
+  function once(){
+   var c=document.createElement("canvas");c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));
+   var x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
+   c.toBlob(function(bl){
+    if(!bl)return rej(new Error("No se pudo procesar la imagen."));
+    if(bl.type!=="image/webp"&&bl.type!=="image/jpeg"){ /* el navegador no sabe WebP: JPG con fondo blanco */
+     var c2=document.createElement("canvas");c2.width=c.width;c2.height=c.height;var x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,c2.width,c2.height);x2.drawImage(c,0,0);
+     return c2.toBlob(function(b2){b2?fin(b2,c):rej(new Error("No se pudo procesar la imagen."))},"image/jpeg",q);
+    }
+    fin(bl,c);
+   },"image/webp",q);
+  }
+  function fin(bl,c){
+   if(bl.size>1800*1024&&tries<5){tries++;if(q>.7)q-=.06;else k*=.85;return once()}
+   res({blob:bl,w:c.width,h:c.height,srcW:sw,srcH:sh});
+  }
+  once();
+ };
+ img.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Ese archivo no parece una imagen."))};
+ img.src=u;
+})}
+function wrapSel(ta,k){
+ var a=ta.selectionStart,b=ta.selectionEnd,v=ta.value,sel=v.slice(a,b),pre="",post="",txt=sel;
+ var inl={b:["**","**"],i:["*","*"],u:["++","++"],s:["~~","~~"]};
+ if(inl[k]){pre=inl[k][0];post=inl[k][1];if(!sel){txt="texto"}}
+ else if(k==="a"){
+  var url=(window.prompt("Pegá el enlace (https://…):")||"").trim();if(!url)return;
+  if(!/^(https?:\/\/|mailto:)/.test(url)){var m=$("#img-msg");if(m)m.textContent="El enlace tiene que empezar con https:// o mailto:";return}
+  if(!sel){txt=(window.prompt("Texto del enlace:")||"").trim();if(!txt)return}
+  pre="[";post="]("+url+")";
+ }else{ /* formatos de línea: se aplican al principio de cada línea elegida */
+  var mark={h:"## ",q:"> ",l:"- "}[k];if(!mark)return;
+  var ls=a-(v.lastIndexOf("\n",a-1)+1),from=a-ls,lines=v.slice(from,b).split("\n").map(function(l){return l.replace(/^(## |> |- )/,"")});
+  var out=(k==="l"?lines.map(function(l){return mark+l}).join("\n"):mark+lines.join(" "));
+  ta.value=v.slice(0,from)+out+v.slice(b);ta.focus();ta.selectionStart=from;ta.selectionEnd=from+out.length;updatePrev();return;
+ }
+ ta.value=v.slice(0,a)+pre+txt+post+v.slice(b);ta.focus();ta.selectionStart=a+pre.length;ta.selectionEnd=a+pre.length+txt.length;updatePrev();
+}
 function insertAtCursor(ta,txt){var p=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p)+txt+ta.value.slice(ta.selectionEnd==null?p:ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=p+txt.length}
 function sqlHint(e){var m=(e&&e.message)||"";return /portada_img|orden|imagenes|bucket/i.test(m)?"Falta instalar lo nuevo en Supabase: corré supabase/v7-imagenes-orden.sql en el SQL Editor y probá de nuevo.":m}
 function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
@@ -197,6 +241,7 @@ document.addEventListener("click",function(e){
   var it=ids.splice(ix,1)[0];
   if(t.dataset.mv==="up")ids.splice(Math.max(0,ix-1),0,it);else if(t.dataset.mv==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
   t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
+ if(t.dataset.fmt){wrapSel($("#n-cuerpo"),t.dataset.fmt);return}
  var act=t.dataset.act;if(!act)return;
  if(act==="toggle-prev"){var pv=$("#ed-prev");pv.classList.toggle("show");t.textContent=pv.classList.contains("show")?"Ocultar vista previa":"Ver vista previa";if(pv.classList.contains("show"))pv.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(act==="img-body"||act==="img-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
@@ -264,10 +309,15 @@ document.addEventListener("change",function(e){
  if(e.target.id!=="img-file"||!e.target.files||!e.target.files[0])return;
  var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
  m.textContent="Achicando y subiendo…";
- compress(f).then(function(bl){return JR.uploadImage(bl).then(function(u){return {u:u,kb:Math.round(bl.size/1024)}})}).then(function(r){
+ compress(f).then(function(o){return JR.uploadImage(o.blob).then(function(u){return {u:u,kb:Math.round(o.blob.size/1024),o:o}})}).then(function(r){
   if(mode==="img-cover"){$("#n-portada").value=r.u}else insertAtCursor($("#n-cuerpo"),"\n\n![]("+r.u+")\n\n");
-  m.textContent="Imagen subida ("+r.kb+" KB)."+(mode==="img-cover"?"":" Escribí el pie de foto entre los corchetes, o dejalo vacío.");updatePrev();
+  m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+(mode==="img-cover"?"":" Escribí el pie de foto entre los corchetes, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
  }).catch(function(err){m.textContent=sqlHint(err)||"No se pudo subir la imagen."});
+});
+document.addEventListener("keydown",function(e){
+ if(e.target.id!=="n-cuerpo"||!(e.ctrlKey||e.metaKey)||e.altKey)return;
+ var k={b:"b",i:"i",u:"u",k:"a"}[e.key.toLowerCase()];if(!k)return;
+ e.preventDefault();wrapSel(e.target,k);
 });
 window.JRAdmin={mount:mount};
 })();

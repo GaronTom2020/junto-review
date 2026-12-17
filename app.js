@@ -219,11 +219,28 @@ function embedUrl(u){
  if((m=/^https:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d{5,12})/.exec(u)))return "https://player.vimeo.com/video/"+m[1];
  return null;
 }
+/* Formato dentro del texto: **negrita**, *cursiva* o _cursiva_, ++subrayado++, ~~tachado~~ y [texto](https://enlace) */
+function fmt(h){
+ return h.replace(/\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g,"<strong>$1</strong>")
+  .replace(/\+\+([^\s+](?:[^+]*[^\s+])?)\+\+/g,"<u>$1</u>")
+  .replace(/~~([^\s~](?:[^~]*[^\s~])?)~~/g,"<s>$1</s>")
+  .replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g,"<em>$1</em>")
+  .replace(/(^|[\s(¿¡])_([^\s_](?:[^_]*[^\s_])?)_(?=$|[\s.,;:!?)])/g,"$1<em>$2</em>");
+}
+function inline(s){
+ var links=[],h=esc(s).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g,function(m,t,u){
+  links.push('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+fmt(t)+'</a>');return "\u0000"+(links.length-1)+"\u0001";
+ });
+ return fmt(h).replace(/\u0000(\d+)\u0001/g,function(m,i){return links[+i]});
+}
 function parseBody(t){
  return String(t).replace(/\r/g,"").split(/\n{2,}/).map(function(c){return c.trim()}).filter(Boolean).map(function(c){
   var m;
   if(/^## /.test(c))return {t:"h",x:c.slice(3).trim()};
   if(/^> /.test(c))return {t:"q",x:c.replace(/^> ?/gm,"").replace(/\n/g," ").trim()};
+  var ls=c.split("\n");
+  if(ls.length&&ls.every(function(l){return /^- /.test(l)}))return {t:"l",o:false,x:ls.map(function(l){return l.slice(2).trim()})};
+  if(ls.length&&ls.every(function(l){return /^\d+[.)] /.test(l)}))return {t:"l",o:true,x:ls.map(function(l){return l.replace(/^\d+[.)] /,"").trim()})};
   if((m=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(c)))return {t:"i",x:m[1],u:m[2]};
   if((m=/^@video\s+(\S+)$/.exec(c))){var e=embedUrl(m[1]);if(e)return {t:"v",u:e}}
   return {t:"p",x:c.replace(/\n/g," ")};
@@ -232,10 +249,11 @@ function parseBody(t){
 function bodyHTML(n,book){
  return fake(n).blocks.map(function(b){
   if(b.t==="h")return '<h2 class="'+(book?"b-sub":"sub")+'">'+esc(b.x)+'</h2>';
-  if(b.t==="q")return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+esc(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+esc(b.x)+'</p></blockquote>';
+  if(b.t==="q")return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+inline(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+inline(b.x)+'</p></blockquote>';
   if(b.t==="i")return '<figure class="fig"><img src="'+esc(b.u)+'" alt="'+esc(b.x)+'" loading="lazy">'+(b.x?'<figcaption>'+esc(b.x)+'</figcaption>':'')+'</figure>';
   if(b.t==="v")return '<div class="video"><iframe src="'+esc(b.u)+'" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>';
-  return '<p>'+esc(b.x)+'</p>';
+  if(b.t==="l")return '<'+(b.o?"ol":"ul")+' class="lst">'+b.x.map(function(x){return '<li>'+inline(x)+'</li>'}).join("")+'</'+(b.o?"ol":"ul")+'>';
+  return '<p>'+(n.real?inline(b.x):esc(b.x))+'</p>';
  }).join("");
 }
 
