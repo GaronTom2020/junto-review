@@ -86,6 +86,35 @@ Cuando la lista esté completa, ya se puede abrir la convocatoria.
 - **Spam:** la base ya limita a 5 envíos por mail por día y 30 por hora en total, y los archivos a 5 MB (solo PDF y DOCX). Si aun así hay abuso, en *Authentication* → *Attack Protection* se activa un captcha gratuito (Cloudflare Turnstile) y me pedís que lo conecte.
 - **Dar de alta o de baja a alguien del equipo:** `insert into public.admins (email) values ('…');` o `delete from public.admins where email = '…';` en el *SQL Editor*.
 
+## Parte F · Avisos y mails desde el panel (gratis, con el Gmail del club)
+
+Con esto: (1) al equipo le llega un mail cuando entra una pieza nueva, y (2) el equipo puede mandar mails a los autores desde el panel, con plantillas. Los mails salen de la casilla del club y quedan en su carpeta *Enviados*. Es independiente de la Parte C (que es solo para los mails de ingreso).
+
+**F1. Crear el servicio de mails (Google Apps Script).**
+1. Entrá con el Gmail del club a **script.google.com** → *Proyecto nuevo*.
+2. Borrá el código que trae y pegá todo el contenido de `supabase/apps-script.gs`. Guardá (ícono de disquete).
+3. A la izquierda, el engranaje *Configuración del proyecto* → abajo, *Propiedades de la secuencia de comandos* → *Agregar propiedad*: nombre `SECRET`, valor una clave larga que inventes (30 letras y números al azar). **Copiala**, la vas a necesitar en F3.
+4. Arriba a la derecha: *Implementar* → *Nueva implementación* → engranaje → *Aplicación web*. En *Ejecutar como* elegí **Yo**; en *Quién tiene acceso*, **Cualquier usuario**. *Implementar*.
+5. Google pide autorizar. Si dice «Google no verificó esta app»: *Configuración avanzada* → *Ir a (nombre del proyecto)* → *Permitir*. Es tu propio script y solo puede mandar mails desde esa casilla.
+6. Copiá la **URL de la aplicación web** (termina en `/exec`).
+
+**F2. Instalar la parte de la base.** En Supabase → *SQL Editor* → *New query* → pegá todo `supabase/avisos.sql` → *Run*. Si dice que falta la extensión `pg_net`: *Database* → *Extensions* → activá `pg_net` y corré de nuevo.
+
+**F3. Cargar los ajustes.** En *SQL Editor* corré esto, cambiando los valores (la clave tiene que ser idéntica a la de F1):
+```sql
+insert into public.settings (key, value) values
+  ('mail_url',    'PEGAR-ACÁ-LA-URL-/exec'),
+  ('mail_secret', 'PEGAR-ACÁ-LA-CLAVE'),
+  ('aviso_a',     'mail-uno@gmail.com,mail-dos@gmail.com'),
+  ('sitio',       'https://garontom2020.github.io/junto-review/')
+on conflict (key) do update set value = excluded.value;
+```
+`aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
+
+**F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
+
+**Límites de los mails.** Desde Apps Script Gmail permite unos 100 mails por día; el sistema se frena solo en 90. Alcanza de sobra para un club. Si algún día cambiás el código del script, hay que volver a *Implementar* → *Administrar implementaciones* → editar → *Nueva versión*.
+
 ### Límites del plan gratuito (para tener una idea)
 
 500 MB de base, 1 GB de archivos, 5 GB de transferencia por mes y hasta 50.000 usuarios activos al mes. Para un club alcanza con mucho margen.
@@ -98,6 +127,8 @@ Cuando la lista esté completa, ya se puede abrir la convocatoria.
 | `config.js` | URL y clave del proyecto. Vacío = el sitio queda como maqueta. |
 | `backend.js` | Todo lo que habla con Supabase (`window.JR`). |
 | `admin.js` | El panel del equipo (`#admin`). |
+| `supabase/avisos.sql` | Aviso de envío nuevo y mails desde el panel (Parte F). |
+| `supabase/apps-script.gs` | El servicio que manda los mails desde el Gmail del club. |
 | `supabase/PRIVACIDAD.md` | Borrador de política de privacidad para revisar. |
 
 **Flujo de un envío.** La persona envía → se guarda con un número de seguimiento (`JR-AAMMDD-XXXX`) → el equipo lo ve en `#admin` → cambia el estado, responde al autor y publica como nota → la nota aparece en el feed y en el número elegido.
@@ -106,4 +137,27 @@ Cuando la lista esté completa, ya se puede abrir la convocatoria.
 
 **Texto de las notas.** En el panel, párrafos separados por una línea en blanco; una línea que empieza con `## ` es un intertítulo y con `> ` una cita destacada.
 
-**Aviso de envíos nuevos.** Hoy no llega ningún mail cuando alguien envía: hay que mirar el panel. Se puede automatizar a pedido.
+**Qué puede hacer el equipo en el panel.** Ver y gestionar envíos (estado, notas internas), publicar, crear, editar y eliminar notas, crear, editar y eliminar números, eliminar envíos (con su archivo) y mandar mails con plantillas. Todo lo destructivo pide confirmación y no se puede deshacer.
+
+## Limitaciones actuales (para tenerlas claras)
+
+**Sin probar:** todo el backend se probó contra un Supabase simulado y, las reglas de la base, contra Postgres real; no contra un proyecto Supabase real ni contra Apps Script. Es probable que aparezcan ajustes menores al conectarlo.
+
+**Del plan gratuito:** el proyecto se pausa si pasa una semana sin uso (el workflow semanal lo evita); no hay copias de seguridad automáticas; 500 MB de base y 1 GB de archivos; unos 100 mails por día desde Apps Script y unos 500 por día para los mails de ingreso (Gmail).
+
+**De contenido y edición:**
+- Las notas son texto plano: párrafos, intertítulos (`## `) y citas (`> `). No hay negritas, enlaces dentro del texto, imágenes ni notas al pie.
+- El texto de un envío adjunto (DOCX/PDF) hay que copiarlo a mano al editor: no se convierte solo.
+- No hay historial de versiones ni se puede deshacer un borrado.
+- El PDF de cada número sale del botón «Guardar como PDF» del navegador, no de un archivo generado.
+- El nombre de la revista, el logo oficial en SVG y el contenido real del número cero siguen pendientes.
+
+**De permisos y control:** todas las personas del equipo tienen los mismos permisos (cualquiera puede borrar); no hay registro de quién cambió qué, salvo los mails enviados.
+
+**De alcance público:**
+- Las direcciones del sitio llevan `#` (por ejemplo `#nota-…`). Google no las indexa bien y, al compartir un enlace por WhatsApp o redes, no aparece una vista previa con el título. Para una revista pública es la limitación más importante; arreglarla exige cambiar el esquema de direcciones y generar una página por nota.
+- El feed y el buscador cargan todas las notas de una vez: andan bien hasta unos cientos.
+- No hay comentarios, notificaciones a lectores ni seguimiento de autores o temas.
+- No hay captcha: solo los topes de envíos y de tamaño de archivo.
+- La accesibilidad se revisó con teclado y contraste, no con lector de pantalla, y las pruebas se hicieron solo en Chromium.
+- La publicación de cambios al sitio es manual (GitHub Desktop).

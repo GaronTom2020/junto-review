@@ -84,6 +84,14 @@ JR.adminUpdateSubmission=function(id,patch){return JR.db.from("submissions").upd
 JR.adminFileUrl=function(path){return JR.db.storage.from("envios").createSignedUrl(path,600).then(need).then(function(d){return d.signedUrl})};
 JR.adminNotes=function(){return JR.db.from("notes").select("*").order("created_at",{ascending:false}).then(need)};
 JR.adminSaveNote=function(row){return JR.db.from("notes").upsert(row,{onConflict:"id"}).then(need)};
+JR.adminDeleteNote=function(id){return JR.db.from("notes").delete().eq("id",id).then(need)};
+JR.adminDeleteIssue=function(vol,n){return JR.db.from("issues").delete().eq("vol",vol).eq("n",n).then(need)};
+JR.adminDeleteSubmission=function(s){
+ var p=s.archivo?JR.db.storage.from("envios").remove([s.archivo]).then(function(r){if(r.error)throw r.error}):Promise.resolve();
+ return p.then(function(){return JR.db.from("submissions").delete().eq("id",s.id)}).then(need);
+};
+JR.adminOutbox=function(id){return JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need)};
+JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).then(need)};
 JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}).then(need)};
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
 })();

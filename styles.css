@@ -535,3 +535,7 @@ html[data-device="desktop"] .admin{max-width:68rem}
 html[data-device="desktop"] .admin .facts>div{grid-template-columns:14rem 1fr}
 .desc{white-space:nowrap}
 @media (max-width:1700px){html[data-device="desktop"] .desc{display:none}}
+.btn-danger{border-color:var(--lacre);color:var(--lacre);background:transparent}
+.btn-danger:hover{background:var(--lacre);color:var(--papel)}
+.hist{margin-top:var(--s5)}
+.hist-h{margin:0 0 var(--s2);font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}

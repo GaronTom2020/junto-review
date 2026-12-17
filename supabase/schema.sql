@@ -163,3 +163,5 @@ drop policy if exists envios_subir on storage.objects;
 create policy envios_subir on storage.objects for insert to anon, authenticated with check (bucket_id = 'envios');
 drop policy if exists envios_leer on storage.objects;
 create policy envios_leer on storage.objects for select to authenticated using (bucket_id = 'envios' and public.is_admin());
+drop policy if exists envios_borrar on storage.objects;
+create policy envios_borrar on storage.objects for delete to authenticated using (bucket_id = 'envios' and public.is_admin());
