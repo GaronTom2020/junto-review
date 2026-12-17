@@ -74,6 +74,7 @@ Hacelo en el sitio publicado, con un mail distinto del del club para el rol de �
 - [ ] Abrir el envío: se ve el contacto y el archivo; cambiar el estado; «Responder al autor» abre Gmail con el mensaje armado.
 - [ ] «Publicar como nota», pegar un texto, elegir el número, marcar *Publicada*. En la portada aparece la nota y desaparece el cartel de maqueta.
 - [ ] Desde un celular, ingresar como lector, *Guardar* una nota y ver «Tu cuenta».
+- [ ] Con un mail ajeno al club, anotarse en «Recibí las novedades» (Parte F): llega el mail de confirmación, el enlace confirma, y la baja funciona.
 - [ ] Revisar que los mails no caigan en spam (si caen, en Gmail marcá «No es spam» una vez).
 
 Cuando la lista esté completa, ya se puede abrir la convocatoria.
@@ -112,6 +113,12 @@ on conflict (key) do update set value = excluded.value;
 `aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
 
 **F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
+
+**Suscripciones (lectores sin cuenta).** Cualquiera puede leer todo sin ingresar. En la portada y al final del feed hay una caja «Recibí las novedades»: la persona deja su mail y recibe un mail para confirmar (doble confirmación, para que nadie anote a otro). Con la confirmación queda como suscriptor; cada mail de confirmación trae también el enlace de baja. Para que salga el mail de confirmación hace falta haber hecho esta Parte F; sin ella, la gente queda «pendiente» y no se entera.
+- En el panel, pestaña **Suscriptores**: ves cuántos hay, copiás los mails confirmados, descargás un CSV o eliminás a alguien.
+- Para avisar de un número nuevo: copiá los mails y pegalos en **CCO** de un mail desde Gmail. El sistema no manda boletines solo (Apps Script permite unos 100 mails por día, pocos para una lista grande; Gmail permite unos 500 por día).
+- Anti-abuso: un mismo mail solo puede recibir una confirmación cada 10 minutos y hay un tope de 60 pedidos por hora.
+- Si ya habías corrido `schema.sql` antes, **volvé a correrlo** (y `avisos.sql`): es seguro y agrega lo nuevo.
 
 **Límites de los mails.** Desde Apps Script Gmail permite unos 100 mails por día; el sistema se frena solo en 90. Alcanza de sobra para un club. Si algún día cambiás el código del script, hay que volver a *Implementar* → *Administrar implementaciones* → editar → *Nueva versión*.
 
@@ -157,7 +164,7 @@ on conflict (key) do update set value = excluded.value;
 **De alcance público:**
 - Las direcciones del sitio llevan `#` (por ejemplo `#nota-…`). Google no las indexa bien y, al compartir un enlace por WhatsApp o redes, no aparece una vista previa con el título. Para una revista pública es la limitación más importante; arreglarla exige cambiar el esquema de direcciones y generar una página por nota.
 - El feed y el buscador cargan todas las notas de una vez: andan bien hasta unos cientos.
-- No hay comentarios, notificaciones a lectores ni seguimiento de autores o temas.
+- No hay comentarios ni seguimiento de autores o temas. Los boletines a suscriptores se mandan a mano (copiando los mails al CCO de Gmail); no hay envío masivo automático.
 - No hay captcha: solo los topes de envíos y de tamaño de archivo.
 - La accesibilidad se revisó con teclado y contraste, no con lector de pantalla, y las pruebas se hicieron solo en Chromium.
 - La publicación de cambios al sitio es manual (GitHub Desktop).

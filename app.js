@@ -69,6 +69,7 @@ loadData().then(function(d){
 function start(){
  detect();
  heroRender();updateAcct();
+ $$(".sub-box,.subscribe").forEach(function(b){b.hidden=!JRX.enabled});
  hemiciclo();
  buildAuthors();
  hydrate(document);
@@ -511,6 +512,23 @@ $("#retry").addEventListener("click",function(){if(pending){$("#fail").hidden=tr
 $("#edit-back").addEventListener("click",function(){showForm();$("#h-enviar").focus()});
 $("#track-copy").addEventListener("click",function(){var b=this,t=$("#track-n").textContent;copyText(t,function(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar número"},1900)},function(){b.textContent="Seleccionalo y copialo"})});
 
+/* ---------- Suscripción por mail (sin cuenta) ---------- */
+document.addEventListener("submit",function(e){
+ var f=e.target.closest(".sub-form");if(!f)return;
+ e.preventDefault();
+ var inp=$("input",f),msg=$(".sub-msg",f.parentNode),btn=$("button",f),em=inp.value.trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){msg.textContent="Escribí un email válido.";msg.className="sub-msg bad";inp.setAttribute("aria-invalid","true");inp.focus();return}
+ inp.removeAttribute("aria-invalid");btn.disabled=true;msg.className="sub-msg";msg.textContent="Enviando…";
+ JRX.subscribe(em).then(function(){msg.className="sub-msg good";msg.textContent="Listo. Si ese mail es tuyo, te escribimos para que confirmes la suscripción. Revisá también el spam.";inp.value=""}).catch(function(){msg.className="sub-msg bad";msg.textContent="No pudimos anotarte ahora. Probá de nuevo en un rato."}).then(function(){btn.disabled=false});
+});
+var suscTok="";
+function renderSusc(kind,tok){
+ var m=$("#susc-msg"),b=$("#susc-baja");suscTok=tok;b.hidden=true;
+ if(kind==="confirmar"){m.textContent="Confirmando…";JRX.confirmSub(tok).then(function(ok){m.textContent=ok?"Listo: tu suscripción está confirmada. Te escribimos cuando salga un número nuevo.":"Este enlace no es válido o ya se usó.";if(ok){b.hidden=false;b.textContent="Darme de baja"}}).catch(function(){m.textContent="No pudimos confirmar ahora. Probá de nuevo en un rato."})}
+ else{m.textContent="¿Querés dejar de recibir las novedades de Junto?";b.hidden=false;b.textContent="Sí, darme de baja"}
+}
+$("#susc-baja").addEventListener("click",function(){var m=$("#susc-msg"),b=this;b.disabled=true;JRX.unsub(suscTok).then(function(ok){m.textContent=ok?"Listo: te diste de baja. No te vamos a escribir más.":"Este enlace no es válido o ya te habías dado de baja.";b.hidden=true}).catch(function(){m.textContent="No pudimos darte de baja ahora. Probá de nuevo en un rato."}).then(function(){b.disabled=false})});
+
 /* ---------- Consultar el estado de un envío ---------- */
 var ESTADO_TXT={recibido:"Recibida. El equipo todavía no empezó a revisarla.",en_revision:"En revisión.",devuelto:"Devuelta con comentarios: revisá tu mail.",aceptado:"Aceptada. Falta publicarla.",publicado:"Publicada.",archivado:"Archivada."};
 $("#track-form").addEventListener("submit",function(e){
@@ -534,7 +552,7 @@ function renderResponder(tok){
 }
 
 /* ---------- Rutas por hash ---------- */
-var TITLES={ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Números · Junto",proceso:"Proceso de revisión · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",responder:"Responder un envío · Junto"};
+var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Números · Junto",proceso:"Proceso de revisión · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",responder:"Responder un envío · Junto"};
 var firstRoute=true;
 function show(v,nav,title){
  view=v;
@@ -561,6 +579,7 @@ function route(){
  if((m=/^numero-(\d+)-(\d+)$/.exec(p))&&findIssue(m[1],m[2])){renderIssue(m[1],m[2]);show("numero","numeros");if(h.q.imprimir==="1"){var go=function(){setTimeout(function(){window.print()},350)};document.fonts&&document.fonts.ready?document.fonts.ready.then(go):go()}return}
  if(p==="proceso"){show("proceso","proceso",TITLES.proceso);return}
  if(p==="enviar"){showForm();$("#track-box").hidden=!JRX.enabled;show("enviar","enviar",TITLES.enviar);return}
+ if(JRX.enabled&&(m=/^(suscripcion|baja)\/([A-Za-z0-9]+)$/.exec(p))){show("suscripcion","",TITLES.suscripcion);renderSusc(m[1]==="baja"?"baja":"confirmar",m[2]);return}
  if(p==="ingresar"&&JRX.enabled){if(JRX.user){location.hash="cuenta";return}$("#login-form").hidden=false;$("#login-ok").hidden=true;show("ingresar","",TITLES.ingresar);return}
  if(p==="cuenta"&&JRX.enabled){if(!JRX.user){location.hash="ingresar";return}$("#cuenta-mail").textContent=JRX.user.email||"";$("#cuenta-admin").hidden=!JRX.admin;renderSaved();show("cuenta","",TITLES.cuenta);return}
  if(p==="admin"&&JRX.enabled){

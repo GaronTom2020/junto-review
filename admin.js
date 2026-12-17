@@ -7,16 +7,17 @@ function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var LV=["","Abierto","Editado","Arbitrado"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
-var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
+var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
 function box(){return $("#admin-body")}
 function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function author(s){var a=s.submission_authors;return Array.isArray(a)?a[0]||{}:a||{}}
 function slug(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nota"}
+function sure(t){return window.confirm(t)}
 function fail(e){S.err=(e&&e.message)||"No se pudo completar. Probá de nuevo.";S.msg="";draw()}
 
 function load(){
  S.err="";
- return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues()]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[]}).catch(fail);
+ return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3]}).catch(fail);
 }
 function mount(){
  $("#admin-mail").textContent=JR.user.email||"";
@@ -27,7 +28,7 @@ function mount(){
 
 /* ---------- vistas ---------- */
 function tabsHTML(){
- return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function msgHTML(){return (S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")}
 function enviosHTML(){
@@ -111,12 +112,21 @@ function numerosHTML(){
  [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>';
 }
+function suscriptoresHTML(){
+ if(S.suscr===null)return '<p class="note">Las suscripciones todavía no están instaladas: volvé a correr <code>supabase/schema.sql</code> en Supabase.</p>';
+ var ok=S.suscr.filter(function(x){return x.confirmado}),pend=S.suscr.length-ok.length;
+ return '<p class="note">'+ok.length+' confirmados · '+pend+' pendientes de confirmar. Solo los confirmados aceptaron recibir mails.</p>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="copy-subs">Copiar mails confirmados</button><button class="btn btn-line" type="button" data-act="csv-subs">Descargar CSV</button></div>'+
+ '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde la casilla del club (Gmail permite unos 500 por día). Gmail no deja personalizar la baja: pedí que respondan «baja» y borralos acá.</p>'+
+ '<p class="note" id="subs-msg" role="status"></p>'+
+ (S.suscr.length?'<ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
+}
 function draw(){
  var b=box();if(!b)return;
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
- else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():numerosHTML())}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
@@ -134,11 +144,18 @@ function noteFromForm(){
   autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
   resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null};
 }
-function sure(t){return window.confirm(t)}
 function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
  var t=e.target.closest("button,a");if(!t)return;
+ if(t.dataset.delsub){if(!sure("¿Eliminar a "+t.dataset.delsub+" de la lista?"))return;JR.adminDeleteSubscriber(t.dataset.delsub).then(function(){return load()}).then(function(){say("Suscriptor eliminado.")}).catch(fail);return}
+ if(t.dataset.act==="copy-subs"||t.dataset.act==="csv-subs"){
+  var okm=(S.suscr||[]).filter(function(x){return x.confirmado}).map(function(x){return x.email});
+  var mm=$("#subs-msg");
+  if(!okm.length){mm.textContent="No hay suscriptores confirmados.";return}
+  if(t.dataset.act==="csv-subs"){var bl=new Blob(["email,confirmado,fecha\n"+(S.suscr||[]).map(function(x){return x.email+","+x.confirmado+","+x.created_at}).join("\n")],{type:"text/csv"}),u=URL.createObjectURL(bl),an=document.createElement("a");an.href=u;an.download="suscriptores.csv";document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);mm.textContent="Descargado.";return}
+  var txt=okm.join(", ");
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){mm.textContent=okm.length+" mails copiados."},function(){mm.textContent="Tu navegador no dejó copiar solo: copiá los mails de la ventana que se abrió.";window.prompt("Copiá los mails:",txt)});return}
  if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();return}
  if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}
  if(t.dataset.sub){S.hist=null;S.sel=S.subs.filter(function(s){return s.id===t.dataset.sub})[0]||null;S.msg="";S.err="";draw();window.scrollTo(0,0);return}

@@ -539,3 +539,18 @@ html[data-device="desktop"] .admin .facts>div{grid-template-columns:14rem 1fr}
 .btn-danger:hover{background:var(--lacre);color:var(--papel)}
 .hist{margin-top:var(--s5)}
 .hist-h{margin:0 0 var(--s2);font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- Suscripción ---------- */
+.subscribe{background:var(--papel2)}
+.sub-box{max-width:76rem;margin:0 auto;padding:var(--s6) var(--s4);display:grid;gap:var(--s3);justify-items:start}
+.sub-h{margin:0;font:400 clamp(1.75rem,5vw,2.75rem)/1.05 var(--f-display)}
+.sub-p{margin:0;max-width:46ch;color:var(--muted)}
+.sub-form{display:flex;flex-wrap:wrap;gap:var(--s3);width:100%;max-width:34rem}
+.sub-form input{flex:1 1 14rem;width:auto}
+.sub-form .btn{min-height:3rem}
+.sub-msg{margin:0;min-height:1.4em;font:400 .875rem/1.4 var(--f-ui);color:var(--muted);max-width:60ch}
+.sub-msg.good{color:var(--mar);font-weight:700}
+.sub-msg.bad{color:var(--lacre);font-weight:700}
+.sub-in-end{margin-top:var(--s6);padding:var(--s5) 0 0;border-top:1px solid var(--linea)}
+html[data-device="desktop"] .sub-box{max-width:88rem;padding-left:var(--s6);padding-right:var(--s6)}
+.subscribe .sub-box{background:none}

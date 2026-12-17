@@ -103,6 +103,19 @@
   </div>
  </section>
 
+ <section class="subscribe" aria-label="Suscripción">
+  <div class="sub-box" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-1">Tu email</label>
+    <input id="sub-email-1" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
+ </section>
+
  <section class="seals" aria-labelledby="h-sellos">
   <h2 id="h-sellos">Los tres sellos</h2>
   <dl>
@@ -127,6 +140,16 @@
     <h2 id="h-fin">Llegaste al final.</h2>
     <p>Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
     <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
+   <div class="sub-box sub-in-end" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-2">Tu email</label>
+    <input id="sub-email-2" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
    </section>
   </div>
   <aside class="rail" id="rail" aria-label="A continuación">
@@ -397,6 +420,16 @@
  <div class="admin">
   <div class="admin-bar"><h1 class="admin-title" id="h-admin" tabindex="-1">Panel del equipo</h1><p class="admin-who"><span id="admin-mail"></span> <a class="link-dark" href="#cuenta">Mi cuenta</a></p></div>
   <div id="admin-body"></div>
+ </div>
+</section>
+
+<!-- ===== SUSCRIPCIÓN: confirmar / baja ===== -->
+<section id="v-suscripcion" data-view="suscripcion" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-susc" tabindex="-1">Suscripción</h1>
+  <p class="lead" id="susc-msg">Un momento…</p>
+  <div class="ok-actions"><button class="btn btn-dark" id="susc-baja" type="button" hidden>Darme de baja</button></div>
  </div>
 </section>
 

@@ -165,3 +165,44 @@ drop policy if exists envios_leer on storage.objects;
 create policy envios_leer on storage.objects for select to authenticated using (bucket_id = 'envios' and public.is_admin());
 drop policy if exists envios_borrar on storage.objects;
 create policy envios_borrar on storage.objects for delete to authenticated using (bucket_id = 'envios' and public.is_admin());
+
+-- ---------- Suscripciones por mail (sin cuenta) ----------
+create table if not exists public.subscribers (
+  email text primary key,
+  token text not null unique default replace(gen_random_uuid()::text, '-', ''),
+  confirmado boolean not null default false,
+  created_at timestamptz not null default now(),
+  confirmado_en timestamptz
+);
+alter table public.subscribers enable row level security;
+drop policy if exists subs_admin_all on public.subscribers;
+create policy subs_admin_all on public.subscribers for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Anotarse: queda pendiente hasta que la persona confirme desde su mail (doble confirmación).
+create or replace function public.subscribe(p_email text) returns void
+language plpgsql security definer set search_path = public as $$
+declare e text := lower(trim(coalesce(p_email, '')));
+begin
+  if e !~ '^[^\s@]+@[^\s@]+\.[^\s@]{2,}$' or length(e) > 200 then raise exception 'email invalido'; end if;
+  if (select count(*) from subscribers where created_at > now() - interval '1 hour') >= 60 then raise exception 'demasiados pedidos, proba en un rato'; end if;
+  insert into subscribers (email) values (e)
+  on conflict (email) do update set created_at = now()
+    where not subscribers.confirmado and subscribers.created_at < now() - interval '10 minutes';
+end $$;
+grant execute on function public.subscribe(text) to anon, authenticated;
+
+create or replace function public.confirm_subscription(p_token text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  update subscribers set confirmado = true, confirmado_en = coalesce(confirmado_en, now()) where token = p_token;
+  return found;
+end $$;
+grant execute on function public.confirm_subscription(text) to anon, authenticated;
+
+create or replace function public.unsubscribe(p_token text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from subscribers where token = p_token;
+  return found;
+end $$;
+grant execute on function public.unsubscribe(text) to anon, authenticated;

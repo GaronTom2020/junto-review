@@ -66,6 +66,13 @@ JR.submit=function(d){
 };
 JR.track=function(track,email){return JR.db.rpc("track_status",{p_track:track,p_email:email}).then(need)};
 
+/* ---- Suscripción por mail (sin cuenta) ---- */
+JR.subscribe=function(email){return JR.db.rpc("subscribe",{p_email:email}).then(need)};
+JR.confirmSub=function(token){return JR.db.rpc("confirm_subscription",{p_token:token}).then(need)};
+JR.unsub=function(token){return JR.db.rpc("unsubscribe",{p_token:token}).then(need)};
+JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,confirmado,created_at,confirmado_en").order("created_at",{ascending:false}).then(need)};
+JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete().eq("email",email).then(need)};
+
 /* ---- Cuenta ---- */
 JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}}).then(need)};
 JR.signOut=function(){return JR.db.auth.signOut().then(function(){JR.user=null;JR.admin=false;emit()})};

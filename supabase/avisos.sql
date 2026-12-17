@@ -69,3 +69,22 @@ exception when others then return new;   -- un fallo del aviso nunca debe impedi
 end $$;
 drop trigger if exists submissions_notify on public.submissions;
 create trigger submissions_notify after insert on public.submissions for each row execute function public.notify_submission();
+
+-- Mail de confirmación de la suscripción (doble confirmación)
+create or replace function public.notify_subscriber() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare site text;
+begin
+  if new.confirmado then return new; end if;
+  select value into site from public.settings where key = 'sitio';
+  perform public.send_mail(new.email, 'Junto · Confirmá tu suscripción',
+    'Pediste recibir las novedades de Junto.' || E'\n\n' ||
+    'Para confirmar, entrá a este enlace: ' || coalesce(site, '') || '#suscripcion/' || new.token || E'\n\n' ||
+    'Si no fuiste vos, ignorá este mail: no te vamos a escribir.' || E'\n\n' ||
+    'Círculo de Ciencias Políticas · UCEMA');
+  return new;
+exception when others then return new;
+end $$;
+drop trigger if exists subscribers_notify on public.subscribers;
+create trigger subscribers_notify after insert or update of created_at on public.subscribers for each row execute function public.notify_subscriber();
+
