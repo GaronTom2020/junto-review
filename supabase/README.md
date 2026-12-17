@@ -144,6 +144,25 @@ Corré `supabase/v9-muestra.sql` en **SQL Editor → New query → Run** (se pue
 
 Para incrustar un tuit en una nota: «Insertar tuit» en el editor, o una línea `@tuit https://x.com/usuario/status/123…`. Carga el contenido desde X (un tercero), con la opción de no rastreo activada.
 
+## Parte I · Enlaces para compartir, RSS, perfil de autor, aviso a suscriptores e importar Word (v10)
+
+No hace falta SQL nuevo si ya corriste `v9-muestra.sql` (las biografías usan la misma tabla de ajustes).
+
+**Enlaces con vista previa (WhatsApp, X, buscadores) y RSS.** Un robot de GitHub (`.github/workflows/paginas.yml`) lee las notas publicadas y genera, cada 30 minutos, una página liviana por nota en `n/<id>/`, más `sitemap.xml`, `feed.xml` y `robots.txt`. Esas páginas tienen el título, el resumen y la imagen para la vista previa; quien las abre en un navegador pasa enseguida a la lectura normal, así que la interfaz no cambia. El botón **Compartir** de cada nota copia ese enlace (o abre el menú de compartir del celular). Si una nota es tan nueva que su página todavía no existe, `404.html` igual lleva a la lectura.
+1. Después de subir el v10, abrí en GitHub la pestaña **Actions → Páginas para compartir → Run workflow** para generarlas ya, sin esperar.
+2. Si falla con un error de permisos: **Settings → Actions → General → Workflow permissions → Read and write permissions**.
+3. La imagen de vista previa por defecto es `assets/img/og.png`. La URL absoluta de la portada (en `index.html`, `og:image`) apunta a `https://garontom2020.github.io/junto-review/`: si el sitio cambia de dirección, hay que actualizarla.
+
+**RSS** es un formato para que otras personas y programas sigan la revista (con una app lectora) sin tener que entrar al sitio: la dirección es `…/feed.xml`.
+
+**Perfil de autor/a.** Al tocar el nombre en la firma de una nota se abre `#autor/<nombre>` con todas sus notas. En el panel, **Ajustes → Biografías de autores**, podés sumar una biografía corta.
+
+**Aviso a suscriptores.** En el panel: **Números →** elegí el número **→ Avisar a los suscriptores**. Manda un mail personal a cada suscriptor confirmado, con su propio enlace de baja, desde la casilla del club (requiere la Parte F). Gmail permite unos 100 por día: se manda de a 80 y, al volver a tocar el botón, sigue con quienes faltan. No es automático a propósito: así nadie manda un aviso masivo sin querer.
+
+**Importar un Word.** En el editor de una nota: **Importar desde Word** (o **Importar el Word del envío** si la pieza vino con un .docx). Convierte títulos, negrita, cursiva, subrayado, enlaces, listas, citas e imágenes. Usa la librería mammoth.js (`assets/vendor/`, BSD-2), que se carga solo en el panel. Los PDF no se convierten solos.
+
+**Política de privacidad.** Es una página del sitio (`#privacidad`), con un texto estándar basado en la Ley 25.326. Completá `[EMAIL]` y `[FECHA]` en `index.html` y pedí que la revise la universidad. Reemplaza al borrador `supabase/PRIVACIDAD.md`.
+
 ## Cómo está armado
 
 | Archivo | Para qué |

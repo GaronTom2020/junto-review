@@ -495,11 +495,11 @@ html[data-device="desktop"] .flow li{padding-top:var(--s4)}
 
 /* ---------- Cuenta, guardar y panel del equipo ---------- */
 a.icon-btn{text-decoration:none}
-.art-tools{margin:0 0 var(--s5)}
-.save{display:inline-flex;align-items:center;gap:var(--s2);min-height:2.75rem;padding:0 1rem;background:none;border:1.5px solid var(--nogal);border-radius:2px;color:var(--nogal);font:700 .875rem/1 var(--f-ui);cursor:pointer;transition:background-color .2s,color .2s,transform .4s var(--spring)}
-.save svg{width:1.1rem;height:1.1rem}
-.save:hover{background:var(--papel2)}
-.save:active{transform:scale(.96)}
+.art-tools{margin:0 0 var(--s5);display:flex;flex-wrap:wrap;gap:var(--s2)}
+.save,.share{display:inline-flex;align-items:center;gap:var(--s2);min-height:2.75rem;padding:0 1rem;background:none;border:1.5px solid var(--nogal);border-radius:2px;color:var(--nogal);font:700 .875rem/1 var(--f-ui);cursor:pointer;transition:background-color .2s,color .2s,transform .4s var(--spring)}
+.save svg,.share svg{width:1.1rem;height:1.1rem}
+.save:hover,.share:hover{background:var(--papel2)}
+.save:active,.share:active{transform:scale(.96)}
 .save[aria-pressed="true"]{background:var(--nogal);color:var(--papel)}
 .save[aria-pressed="true"] svg{fill:currentColor}
 .feed-note{margin:0 0 var(--s3);font:700 .75rem/1.4 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--mar)}
@@ -614,3 +614,13 @@ html[data-muestra="off"] .wide.two>div:has(>#h-detalles),
 html[data-muestra="off"] .cite{display:none}
 html[data-vacio] .index,html[data-vacio] #home-pull,html[data-vacio] .hero .kicker,html[data-vacio] #hero-meta,html[data-vacio] #hero-go,html[data-vacio] #hero-sample{display:none}
 .atabs{flex-wrap:wrap;gap:0 var(--s5)}
+
+/* Política de privacidad */
+.foot-a{font:400 .875rem/1.5 var(--f-ui);color:var(--muted);text-decoration:underline;text-underline-offset:.25em}
+.foot-a:hover{color:var(--nogal)}
+.legal h2{margin:var(--s6) 0 var(--s3);font:400 clamp(1.5rem,4vw,2rem)/1.1 var(--f-display)}
+.legal p,.legal li{max-width:65ch;font-size:1.0625rem;line-height:1.65}
+.legal ul{padding-left:1.2em;margin:0 0 var(--s4)}
+.legal li{margin:0 0 var(--s3)}
+.legal a{color:var(--lacre);text-underline-offset:.2em}
+html[data-muestra="off"] .optph{display:none}

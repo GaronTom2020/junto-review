@@ -83,6 +83,11 @@ function loadHist(){
  var s=S.sel;if(!s)return;
  JR.adminOutbox(s.id).then(function(r){S.hist=r}).catch(function(e){S.hist=(e&&(e.code==="42P01"||/outbox/.test(e.message||"")))?"off":null}).then(function(){var h=$("#a-hist");if(h&&S.sel&&S.sel.id===s.id)h.innerHTML=histHTML(S.hist)});
 }
+function subDocx(n){
+ if(!n||!n.submission_id)return null;
+ var sb=S.subs.filter(function(x){return x.id===n.submission_id})[0];
+ return sb&&sb.archivo&&/\.docx$/i.test(sb.archivo)?sb:null;
+}
 function pubOrder(){
  return S.notes.filter(function(n){return n.publicada}).sort(function(a,b){
   var ao=a.orden==null?1e9:a.orden,bo=b.orden==null?1e9:b.orden;
@@ -115,7 +120,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
  '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
  '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
- '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button><button class="btn btn-line sm" type="button" data-act="tuit">Insertar tuit</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen , <code>@video https://…</code> un video de YouTube o Vimeo y <code>@tuit https://x.com/…/status/…</code> un tuit. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
+ '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button><button class="btn btn-line sm" type="button" data-act="tuit">Insertar tuit</button><button class="btn btn-line sm" type="button" data-act="docx">Importar desde Word</button>'+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub">Importar el Word del envío</button>':'')+'</div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen , <code>@video https://…</code> un video de YouTube o Vimeo y <code>@tuit https://x.com/…/status/…</code> un tuit. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden><input id="docx-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'<button class="btn btn-line only-m" type="button" data-act="toggle-prev">Ver vista previa</button></div></form>'+
@@ -127,7 +132,7 @@ function numerosHTML(){
  msgHTML()+'<h2 class="adm-h">'+(S.iss&&S.iss._exists?"Editar número":"Agregar número")+'</h2><form id="iss-form" novalidate>'+
  [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
  '<fieldset class="pick"><legend>Notas de este número</legend>'+(S.notes.length?S.notes.map(function(x){var inThis=S.iss&&S.iss._exists&&x.vol===S.iss.vol&&x.numero===S.iss.n,other=x.vol!=null&&!inThis;return '<label class="check-row"><input type="checkbox" data-nn="'+esc(x.id)+'"'+(inThis?" checked":"")+'> '+esc(x.titulo)+(other?' <span class="note" style="display:inline">(hoy en Vol. '+x.vol+' N.º '+x.numero+')</span>':'')+(x.publicada?'':' <span class="note" style="display:inline">(borrador)</span>')+'</label>'}).join(""):'<p class="note">Todavía no hay notas para sumar.</p>')+'</fieldset>'+
- '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>';
+ '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>'+(S.iss&&S.iss._exists?avisoHTML(S.iss):'');
 }
 function ajustesHTML(){
  if(S.cfg===null)return '<p class="note">Los ajustes todavía no están instalados: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
@@ -136,7 +141,25 @@ function ajustesHTML(){
  '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
  '<p class="note">'+(on?'Encendido: si todavía no hay notas publicadas se ven las de ejemplo, y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan, y la cita bibliográfica no se muestra hasta que se decida el nombre de la revista. Si no hay notas, la portada lo dice.')+'</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
- '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>';
+ '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+biosHTML();
+}
+function biosHTML(){
+ var names=[];S.notes.forEach(function(n){if(n.autor&&!/^\[/.test(n.autor)&&names.indexOf(n.autor)<0)names.push(n.autor)});
+ if(!names.length)return "";
+ return '<h2 class="adm-h">Biografías de autores</h2><p class="note">Aparecen en la página de cada autor/a. Dejalo vacío si no querés biografía.</p>'+names.map(function(nm,i){
+  return '<div class="field"><label for="bio-'+i+'">'+esc(nm)+'</label><textarea id="bio-'+i+'" data-biof="'+esc(nm)+'" maxlength="600" style="min-height:5rem">'+esc((S.cfg&&S.cfg["bio:"+nm])||"")+'</textarea><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-bio="'+esc(nm)+'" data-i="'+i+'">Guardar biografía</button></div></div>';
+ }).join("");
+}
+function avisoHTML(i){
+ var site=location.origin+location.pathname;
+ var ok=S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0;
+ if(S.suscr===null)return '<h3 class="adm-h">Avisar a los suscriptores</h3><p class="note">Las suscripciones todavía no están instaladas (corré <code>supabase/schema.sql</code>).</p>';
+ return '<h3 class="adm-h">Avisar a los suscriptores</h3>'+
+ '<p class="note">Manda un mail personal a cada suscriptor confirmado ('+ok+'), con su enlace propio para darse de baja. Sale desde la casilla del club. Gmail permite unos 100 mails por día: si hay más, se mandan de a 80 y al volver a tocar el botón siguen con quienes faltan (el panel recuerda a quién ya le llegó).</p>'+
+ '<div class="field"><label for="av-asunto">Asunto</label><input id="av-asunto" type="text" value="'+esc("Junto · Ya salió «"+i.nombre+"»")+'"></div>'+
+ '<div class="field"><label for="av-cuerpo">Mensaje (al final se agrega el enlace para darse de baja)</label><textarea id="av-cuerpo" style="min-height:8rem">'+esc("Salió el número «"+i.nombre+"» (Vol. "+i.vol+" · N.º "+i.n+").\n\nLeelo acá: "+site+"#numero-"+i.vol+"-"+i.n+"\n\nEquipo editorial de Junto\nCírculo de Ciencias Políticas · UCEMA")+'</textarea></div>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="aviso-subs">Avisar a los suscriptores</button></div>'+
+ '<p class="note" id="av-msg" role="status"></p>';
 }
 function suscriptoresHTML(){
  if(S.suscr===null)return '<p class="note">Las suscripciones todavía no están instaladas: volvé a correr <code>supabase/schema.sql</code> en Supabase.</p>';
@@ -226,6 +249,86 @@ function wrapSel(ta,k){
  }
  ta.value=v.slice(0,a)+pre+txt+post+v.slice(b);ta.focus();ta.selectionStart=a+pre.length;ta.selectionEnd=a+pre.length+txt.length;updatePrev();
 }
+/* ---------- Importar un Word (.docx) como texto de la nota ----------
+   Usa mammoth.js (assets/vendor, solo se carga acá). Convierte títulos, negrita, cursiva, subrayado, enlaces, listas, citas e imágenes
+   al formato de la nota; las imágenes se achican y se suben igual que las del editor. */
+var mammothP=null;
+function loadMammoth(){
+ if(window.mammoth)return Promise.resolve(window.mammoth);
+ if(mammothP)return mammothP;
+ mammothP=new Promise(function(res,rej){
+  var s=document.createElement("script");s.src="assets/vendor/mammoth.browser.min.js";
+  s.onload=function(){window.mammoth?res(window.mammoth):rej(new Error("No se pudo cargar el lector de Word."))};
+  s.onerror=function(){rej(new Error("No se pudo cargar el lector de Word."))};
+  document.head.appendChild(s);
+ });
+ mammothP.catch(function(){mammothP=null});
+ return mammothP;
+}
+function mdWrap(s,m){var lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0],core=s.trim();return core?lead+m+core+m+trail:s}
+function mdInline(n){
+ if(n.nodeType===3)return n.nodeValue.replace(/\s+/g," ");
+ if(n.nodeType!==1)return "";
+ var t=n.tagName.toLowerCase();
+ if(t==="img")return "\u0001IMG:"+(n.getAttribute("src")||"")+"\u0001";
+ if(t==="br")return " ";
+ var inner=[].map.call(n.childNodes,mdInline).join("");
+ if(t==="strong"||t==="b")return mdWrap(inner,"**");
+ if(t==="em"||t==="i")return mdWrap(inner,"*");
+ if(t==="u")return mdWrap(inner,"++");
+ if(t==="s"||t==="strike")return mdWrap(inner,"~~");
+ if(t==="a"){var h=n.getAttribute("href")||"";return /^(https?:\/\/|mailto:)/.test(h)&&inner.trim()?"["+inner.trim()+"]("+h+")":inner}
+ return inner;
+}
+function ownText(li){var c=li.cloneNode(true);[].forEach.call(c.querySelectorAll("ul,ol"),function(x){x.remove()});return mdInline(c).replace(/\s+/g," ").trim()}
+/* devuelve {titulo, blocks:[texto | {img:src}]} */
+function htmlToBlocks(html){
+ var d=new DOMParser().parseFromString("<body>"+html+"</body>","text/html"),out=[],titulo="";
+ function pushText(s){
+  s=String(s).replace(/\s+/g," ").trim();if(!s)return;
+  s.split(/\u0001IMG:([^\u0001]*)\u0001/).forEach(function(part,i){
+   if(i%2===1){if(part)out.push({img:part})}else{part=part.trim();if(part)out.push(part)}
+  });
+ }
+ [].forEach.call(d.body.children,function(el,idx){
+  var t=el.tagName.toLowerCase();
+  if(/^h[1-6]$/.test(t)){
+   var x=mdInline(el).replace(/\*\*|\+\+|~~/g,"").replace(/\s+/g," ").trim();if(!x)return;
+   if(!titulo&&!out.length&&(t==="h1"))titulo=x.replace(/\*/g,"");else out.push("## "+x);
+  }else if(t==="ul"||t==="ol"){
+   var items=[].map.call(el.querySelectorAll("li"),ownText).filter(Boolean);
+   if(items.length)out.push(items.map(function(x,i){return t==="ol"?(i+1)+". "+x:"- "+x}).join("\n"));
+  }else if(t==="blockquote"){
+   var q=mdInline(el).replace(/\s+/g," ").trim();if(q)out.push("> "+q);
+  }else if(t==="table"){
+   [].forEach.call(el.querySelectorAll("tr"),function(tr){pushText([].map.call(tr.children,function(c){return mdInline(c).trim()}).filter(Boolean).join(" · "))});
+  }else{pushText(mdInline(el))}
+ });
+ return {titulo:titulo,blocks:out};
+}
+function b64Blob(b64,type){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||"image/png"})}
+function importDocx(buf,say){
+ var imgs=[];
+ return loadMammoth().then(function(M){
+  say("Leyendo el Word…");
+  return M.convertToHtml({arrayBuffer:buf},{
+   styleMap:["u => u","strike => s","p[style-name='Title'] => h1:fresh","p[style-name='Título'] => h1:fresh","p[style-name='Quote'] => blockquote:fresh","p[style-name='Cita'] => blockquote:fresh","p[style-name='Intense Quote'] => blockquote:fresh","p[style-name='Subtitle'] => h2:fresh"],
+   convertImage:M.images.imgElement(function(im){return im.read("base64").then(function(b){var id="jr-img-"+imgs.length;imgs.push({id:id,b:b,ct:im.contentType});return {src:id}})})
+  });
+ }).then(function(r){
+  var res=htmlToBlocks(r.value),urls={},skipped=0,chain=Promise.resolve();
+  imgs.forEach(function(im,i){
+   chain=chain.then(function(){say("Subiendo imagen "+(i+1)+" de "+imgs.length+"…");return compress(b64Blob(im.b,im.ct))}).then(function(o){return JR.uploadImage(o.blob)}).then(function(u){urls[im.id]=u},function(){skipped++});
+  });
+  return chain.then(function(){
+   var body=res.blocks.map(function(b){
+    if(typeof b==="string")return b;
+    return urls[b.img]?"![]("+urls[b.img]+")":"";
+   }).filter(Boolean).join("\n\n");
+   return {titulo:res.titulo,cuerpo:body,imgs:imgs.length-skipped,skipped:skipped,avisos:(r.messages||[]).length};
+  });
+ });
+}
 function insertAtCursor(ta,txt){var p=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p)+txt+ta.value.slice(ta.selectionEnd==null?p:ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=p+txt.length}
 function sqlHint(e){var m=(e&&e.message)||"";return /portada_img|orden|imagenes|bucket/i.test(m)?"Falta instalar lo nuevo en Supabase: corré supabase/v7-imagenes-orden.sql en el SQL Editor y probá de nuevo.":m}
 function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
@@ -250,8 +353,45 @@ document.addEventListener("click",function(e){
   var it=ids.splice(ix,1)[0];
   if(t.dataset.mv==="up")ids.splice(Math.max(0,ix-1),0,it);else if(t.dataset.mv==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
   t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
+ if(t.dataset.bio){
+  var bt=$("#bio-"+t.dataset.i);if(!bt)return;
+  JR.adminSetting("bio:"+t.dataset.bio,bt.value.trim()).then(function(){return load()}).then(function(){say("Biografía guardada.")}).catch(fail);return}
  if(t.dataset.fmt){wrapSel($("#n-cuerpo"),t.dataset.fmt);return}
  var act=t.dataset.act;if(!act)return;
+ if(act==="aviso-subs"){
+  var asu=$("#av-asunto").value.trim(),cue=$("#av-cuerpo").value.trim(),am=$("#av-msg");
+  if(!asu||cue.length<10){am.textContent="Completá el asunto y el mensaje.";return}
+  var confirmed=(S.suscr||[]).filter(function(x){return x.confirmado});
+  if(!confirmed.length){am.textContent="Todavía no hay suscriptores confirmados.";return}
+  t.disabled=true;am.textContent="Buscando a quién falta avisar…";
+  JR.adminOutboxBySubject(asu).then(function(done){
+   var sent={};(done||[]).forEach(function(r){if(r.estado==="entregado")sent[String(r.para).toLowerCase()]=1});
+   var pend=confirmed.filter(function(x){return !sent[x.email.toLowerCase()]}),lote=pend.slice(0,80);
+   if(!pend.length){am.textContent="A todos los suscriptores confirmados ya les llegó este aviso.";t.disabled=false;return}
+   if(!sure("Se va a mandar este mail a "+lote.length+" suscriptor"+(lote.length>1?"es":"")+(pend.length>lote.length?" (faltan "+(pend.length-lote.length)+" para otra tanda)":"")+". ¿Enviar?")){t.disabled=false;am.textContent="";return}
+   var site=location.origin+location.pathname,n=0,stop=null,chain=Promise.resolve();
+   lote.forEach(function(sub){
+    chain=chain.then(function(){
+     if(stop)return;
+     am.textContent="Enviando "+(n+1)+" de "+lote.length+"…";
+     return JR.adminSendMail({para:sub.email,asunto:asu,cuerpo:cue+"\n\n—\nSi no querés recibir más avisos: "+site+"#baja/"+sub.token}).then(function(r){
+      if(r&&r[0]&&r[0].estado==="sin_configurar"){stop="El servicio de mails todavía no está instalado (Parte F de la guía).";return}
+      n++;
+     });
+    });
+   });
+   return chain.then(function(){
+    t.disabled=false;
+    am.textContent=stop?stop:("Listo: "+n+" aviso"+(n===1?"":"s")+" enviado"+(n===1?"":"s")+"."+(pend.length>lote.length?" Faltan "+(pend.length-lote.length)+": volvé a tocar el botón para seguir.":""));
+   });
+  }).catch(function(e){t.disabled=false;am.textContent=(e&&e.code==="42P01")?"El envío de mails todavía no está instalado (Parte F de la guía).":((e&&e.message)||"No se pudo enviar. Probá de nuevo.")});
+  return}
+ if(act==="docx"){$("#docx-file").value="";$("#docx-file").click();return}
+ if(act==="import-sub"){
+  var sbm=subDocx(S.ed);if(!sbm)return;
+  var im=$("#img-msg");im.textContent="Bajando el archivo del envío…";
+  JR.adminFileUrl(sbm.archivo).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("No se pudo bajar el archivo.");return r.arrayBuffer()}).then(function(buf){return runImport(buf)}).catch(function(e){im.textContent=(e&&e.message)||"No se pudo importar el archivo."});
+  return}
  if(act==="toggle-muestra"){
   var nxt=(S.cfg&&S.cfg.muestra==="off")?"on":"off";
   t.disabled=true;JR.adminSetting("muestra",nxt).then(function(){return load()}).then(function(){say(nxt==="off"?"Modo de muestra apagado. Recargá el sitio para verlo.":"Modo de muestra encendido.")}).catch(fail);return}
@@ -334,6 +474,24 @@ document.addEventListener("keydown",function(e){
  if(e.target.id!=="n-cuerpo"||!(e.ctrlKey||e.metaKey)||e.altKey)return;
  var k={b:"b",i:"i",u:"u",k:"a"}[e.key.toLowerCase()];if(!k)return;
  e.preventDefault();wrapSel(e.target,k);
+});
+function runImport(buf){
+ var m=$("#img-msg"),ta=$("#n-cuerpo");
+ if(ta.value.trim()&&!sure("Esto reemplaza el texto que ya está en el editor. ¿Seguir?"))return Promise.resolve();
+ return importDocx(buf,function(t){m.textContent=t}).then(function(r){
+  if(!r.cuerpo.trim()){m.textContent="No se encontró texto en el archivo.";return}
+  ta.value=r.cuerpo;
+  if(r.titulo&&!$("#n-titulo").value.trim()){$("#n-titulo").value=r.titulo;if(!$("#n-id").readOnly&&!$("#n-id").value.trim())$("#n-id").value=slug(r.titulo)}
+  var words=r.cuerpo.split(/\s+/).length;if(!$("#n-min").value.trim())$("#n-min").value=Math.max(1,Math.ceil(words/200));
+  m.textContent="Importado: "+words+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+"."+(r.skipped?" "+r.skipped+" imagen"+(r.skipped>1?"es no se pudieron":" no se pudo")+" importar (formato no compatible).":"")+(r.titulo?" El título salió del documento.":"")+" Revisá la vista previa.";
+  updatePrev();
+ });
+}
+document.addEventListener("change",function(e){
+ if(e.target.id!=="docx-file"||!e.target.files||!e.target.files[0])return;
+ var f=e.target.files[0],m=$("#img-msg");
+ if(!/\.docx$/i.test(f.name)){m.textContent="Tiene que ser un archivo .docx (en Word: Guardar como → Documento de Word).";return}
+ f.arrayBuffer().then(runImport).catch(function(err){m.textContent=(err&&err.message)||"No se pudo importar el archivo."});
 });
 window.JRAdmin={mount:mount};
 })();

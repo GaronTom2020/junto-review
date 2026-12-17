@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f0e7">
 <title>Junto Review</title>
+<meta name="description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Junto · Círculo de Ciencias Políticas · UCEMA">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Junto">
+<meta property="og:description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
+<meta property="og:image" content="https://garontom2020.github.io/junto-review/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="feed.xml">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
@@ -205,6 +214,7 @@
      <label for="f-enlace">Tu texto <span class="req">obligatorio</span></label>
      <input id="f-enlace" name="enlace" type="url" inputmode="url" placeholder="https://docs.google.com/..." aria-describedby="e-texto">
      <p class="or">o subí un archivo .docx o .pdf</p>
+     <p class="count" style="text-align:left;margin:0 0 var(--s3)">Recomendamos Word (.docx): el equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces e imágenes. Si escribís en LaTeX, exportalo a Word o a PDF (en Overleaf: Menú → Descargar). El PDF se lee, pero no se convierte solo.</p>
      <div class="file"><input id="f-archivo" name="archivo" type="file" accept=".docx,.pdf"><label class="btn btn-line" for="f-archivo">Elegir archivo</label><span id="file-name">Ningún archivo elegido</span></div>
      <p class="err" id="e-texto" hidden>Pegá un enlace que empiece con https:// o subí un archivo.</p>
     </div>
@@ -228,7 +238,7 @@
      <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
      <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
      <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
-     <p class="count" style="text-align:left">Usamos tu mail solo para responderte sobre tu pieza. No se publica.</p>
+     <p class="count" style="text-align:left">Usamos tu mail solo para responderte sobre tu pieza. No se publica. <a href="#privacidad">Política de privacidad</a>.</p>
     </div>
     <div class="field">
      <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
@@ -405,6 +415,53 @@
  </div>
 </section>
 
+<!-- ===== AUTOR/A ===== -->
+<section id="v-autor" data-view="autor" hidden>
+ <div class="page-wrap">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="au-name" tabindex="-1"></h1>
+  <p class="lead" id="au-bio" hidden></p>
+  <p class="note" id="au-count" role="status"></p>
+  <ol class="list" id="au-list"></ol>
+ </div>
+</section>
+
+<!-- ===== PRIVACIDAD ===== -->
+<section id="v-privacidad" data-view="privacidad" hidden>
+ <div class="page-wrap legal">
+  <h1 class="page-title" tabindex="-1">Política de privacidad</h1>
+  <p class="lead">Qué datos guardamos, para qué y cómo podés pedir que los corrijamos o los borremos. <span class="optph"> Vigente desde <span class="ph">[FECHA]</span>.</span></p>
+
+  <h2>Quién es responsable</h2>
+  <p>El Círculo de Ciencias Políticas de UCEMA (club Junto) es responsable del tratamiento de los datos que se piden en este sitio.<span class="optph"> Consultas y pedidos sobre tus datos: <span class="ph">[EMAIL]</span>.</span></p>
+
+  <h2>Qué datos guardamos y para qué</h2>
+  <ul>
+   <li><b>Si enviás una pieza:</b> el título, el resumen, el texto o el archivo, tu email y, si firmás con tu nombre, tu nombre. Los usamos para revisar la pieza, escribirte sobre ella y publicarla. Si elegís el modo anónimo, <b>tu nombre no se guarda</b>; el email sí, solo para contactarte, y no se publica.</li>
+   <li><b>Si creás una cuenta:</b> tu email y las notas que guardes. Sirven para que puedas ingresar y volver a tus guardadas. No usamos contraseña: te mandamos un enlace al mail.</li>
+   <li><b>Si te suscribís:</b> tu email, para avisarte cuando sale un número nuevo. Tenés que confirmar desde tu casilla y podés darte de baja con un clic desde cualquier mail que te mandemos.</li>
+   <li><b>Si firmás una nota como autor/a:</b> tu nombre se publica junto a la nota, como acordaste al enviarla.</li>
+  </ul>
+  <p>No vendemos ni cedemos tus datos, no hacemos perfiles publicitarios y no usamos cookies de seguimiento. Guardamos en tu navegador solo lo necesario para que el sitio funcione (por ejemplo, tu sesión si ingresás).</p>
+
+  <h2>Con quién se comparten</h2>
+  <p>Usamos proveedores que procesan datos por nuestra cuenta: <b>Supabase</b> (base de datos y archivos), <b>GitHub</b> (alojamiento del sitio) y <b>Google</b> (la casilla de mail del club, para enviar los mensajes). Si una nota incluye un video de YouTube o Vimeo o un tuit de X, al verlo ese servicio puede recibir datos de tu navegador, según sus propias políticas.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Los datos de contacto de un envío, mientras dure la revisión y un tiempo razonable después, y las notas publicadas mientras estén en la revista. Tu email de suscripción o de cuenta, hasta que te des de baja o pidas borrarlo.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Podés pedir en cualquier momento acceder a tus datos, corregirlos o suprimirlos, y retirar tu consentimiento<span class="optph">, escribiendo a <span class="ph">[EMAIL]</span></span>. Conforme a la Ley 25.326 de Protección de los Datos Personales, el titular de los datos puede ejercer el derecho de acceso en forma gratuita a intervalos no inferiores a seis meses. La Agencia de Acceso a la Información Pública, órgano de control de esa ley, atiende denuncias y reclamos por incumplimientos.</p>
+
+  <h2>Menores y seguridad</h2>
+  <p>Este sitio no está dirigido a menores de 13 años. Aplicamos medidas razonables de seguridad: acceso restringido al equipo, conexiones cifradas y reglas de acceso a nivel de base de datos.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos esta política, publicamos la nueva versión acá con su fecha.</p>
+  <p class="note">Este es un texto estándar, no un asesoramiento legal. Conviene que lo revise la universidad antes de abrir la convocatoria.</p>
+ </div>
+</section>
+
 <!-- ===== SUSCRIPCIÓN: confirmar / baja ===== -->
 <section id="v-suscripcion" data-view="suscripcion" hidden>
  <div class="send">
@@ -421,6 +478,7 @@
  <div class="foot-in">
   <img src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">
   <span>ISSN <span class="ph">[ISSN]</span> · Contacto <span class="ph">[EMAIL]</span></span>
+  <a class="foot-a" href="#privacidad">Política de privacidad</a>
  </div>
 </footer>
 

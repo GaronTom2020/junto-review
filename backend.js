@@ -55,7 +55,8 @@ JR.loadPublic=function(){
    (vols[i.vol]=vols[i.vol]||{vol:i.vol,anio:i.anio,numeros:[]}).numeros.push({n:i.n,nombre:i.nombre,fecha:i.fecha||"[FECHA]",pdf:i.pdf||null,notas:ids});
   });
   var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
-  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off"};
+  var bios={};Object.keys(cfg).forEach(function(k){if(k.indexOf("bio:")===0&&cfg[k])bios[k.slice(4)]=cfg[k]});
+  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios};
  }).catch(function(){return null});
 };
 JR.adminSetting=function(key,value){return JR.db.from("site_settings").upsert({key:key,value:value},{onConflict:"key"}).then(need)};
@@ -78,7 +79,7 @@ JR.track=function(track,email){return JR.db.rpc("track_status",{p_track:track,p_
 JR.subscribe=function(email){return JR.db.rpc("subscribe",{p_email:email}).then(need)};
 JR.confirmSub=function(token){return JR.db.rpc("confirm_subscription",{p_token:token}).then(need)};
 JR.unsub=function(token){return JR.db.rpc("unsubscribe",{p_token:token}).then(need)};
-JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,confirmado,created_at,confirmado_en").order("created_at",{ascending:false}).then(need)};
+JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,token,confirmado,created_at,confirmado_en").order("created_at",{ascending:false}).then(need)};
 JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete().eq("email",email).then(need)};
 
 /* ---- Cuenta ---- */
@@ -117,7 +118,8 @@ JR.adminDeleteSubmission=function(s){
  return p.then(function(){return JR.db.from("submissions").delete().eq("id",s.id)}).then(need);
 };
 JR.adminOutbox=function(id){return JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need)};
-JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).then(need)};
+JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).select("estado").then(need)};
+JR.adminOutboxBySubject=function(asunto){return JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need)};
 JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}).then(need)};
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
 })();

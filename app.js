@@ -45,15 +45,15 @@ function lineCls(n){return n.linea==="Periodismo"?"line-p":"line-a"}
 function authorHTML(n,link){
  if(!n.autor)return '<span class="anon">Anónimo</span>';
  var inner=/^\[/.test(n.autor)?ph(n.autor):esc(n.autor);
- return link?'<a href="#portada?autor='+encodeURIComponent(n.autor)+'">'+inner+'</a>':inner;
+ return link&&!/^\[/.test(n.autor)?'<a href="#autor/'+encodeURIComponent(n.autor)+'">'+inner+'</a>':inner;
 }
 function authorPlain(n){return n.autor||"Anónimo"}
 function issueTag(n){var i=issueOf[n.id];return i?"Vol. "+i.vol+" · N.º "+i.n:""}
 
-var DEMO=true,MUESTRA=true,FAV={},JRX=window.JR||{enabled:false,on:function(){}};
+var DEMO=true,MUESTRA=true,BIOS={},FAV={},JRX=window.JR||{enabled:false,on:function(){}};
 function loadData(){
  return JRX.init().then(function(ok){return ok?JRX.loadPublic():null}).then(function(pub){
-  if(pub&&(pub.notas.length||pub.muestra===false)){DEMO=false;MUESTRA=pub.muestra!==false;return pub}
+  if(pub&&(pub.notas.length||pub.muestra===false)){DEMO=false;MUESTRA=pub.muestra!==false;BIOS=pub.bios||{};return pub}
   return fetch("data/notes.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
  });
 }
@@ -130,12 +130,13 @@ function buildAuthors(){
  var h='<option value="">Todos</option>'+names.map(function(a){return '<option value="'+esc(a)+'">'+esc(a)+'</option>'}).join("")+(anon?'<option value="__anon">Anónimo</option>':"");
  $("#f-autor").innerHTML=h;
 }
+function rowHTML(n,i){return '<li style="--i:'+i+'"><a class="row" href="#nota-'+n.id+'"><span class="num" aria-hidden="true">'+String(i+1).padStart(2,"0")+'</span><span class="row-body"><span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></span><span class="row-title">'+esc(n.titulo)+'</span><span class="row-meta">'+authorHTML(n,false)+' · '+n.min+' min</span></a></li>'}
 function renderList(){
  var items=NOTES.filter(function(n){
   return (F.linea==="Todo"||n.linea===F.linea)&&(!F.autor||(F.autor==="__anon"?!n.autor:n.autor===F.autor))&&(!F.tema||n.tags.indexOf(F.tema)>-1)&&(!F.q||matches(n,F.q));
  }),h="";
  items.forEach(function(n,i){
-  h+='<li style="--i:'+i+'"><a class="row" href="#nota-'+n.id+'"><span class="num" aria-hidden="true">'+String(i+1).padStart(2,"0")+'</span><span class="row-body"><span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></span><span class="row-title">'+esc(n.titulo)+'</span><span class="row-meta">'+authorHTML(n,false)+' · '+n.min+' min</span></a></li>';
+  h+=rowHTML(n,i);
  });
  var l=$("#list");l.innerHTML=h;hydrate(l);
  $("#list-empty").hidden=items.length>0;
@@ -282,6 +283,7 @@ window.JRPreview=function(n){var o=Object.assign({id:"vista-previa",tags:[],min:
    y cuando se completa pasa a la nota siguiente. Arriba hay lo mismo, hacia la nota anterior. */
 var queue=[],cur=0,view="portada",streamMode="feed",busy=false,gen=0;
 function related(id){var b=byId(id);return NOTES.filter(function(n){return n.id!==id}).map(function(n,i){return {n:n,i:i,s:n.tags.filter(function(t){return b.tags.indexOf(t)>-1}).length*2+(n.linea===b.linea?1:0)}}).sort(function(a,b){return b.s-a.s||a.i-b.i}).map(function(x){return x.n})}
+var SHARE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>';
 var SAVE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 function articleHTML(n,idx,prev){
  var chain="";
@@ -291,7 +293,7 @@ function articleHTML(n,idx,prev){
  '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
  '<p class="byline">'+authorHTML(n,true)+' · '+fechaNota(n)+' · '+n.min+' min de lectura'+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
- (JRX.enabled&&n.real?'<div class="art-tools"><button class="save" type="button" data-save="'+n.id+'" aria-pressed="'+(FAV[n.id]?"true":"false")+'">'+SAVE_ICON+'<span>'+(FAV[n.id]?"Guardada":"Guardar")+'</span></button></div>':'')+
+ (n.real?'<div class="art-tools"><button class="share" type="button" data-share="'+n.id+'">'+SHARE_ICON+'<span>Compartir</span></button>'+(JRX.enabled?'<button class="save" type="button" data-save="'+n.id+'" aria-pressed="'+(FAV[n.id]?"true":"false")+'">'+SAVE_ICON+'<span>'+(FAV[n.id]?"Guardada":"Guardar")+'</span></button>':'')+'</div>':'')+
  (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover"><img src="'+esc(n.img)+'" alt="" loading="eager"></figure>':'')+
  '<div class="dek"><p class="lbl">Resumen'+(n.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(f.resumen)+'</p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return '<li><a class="chip" href="#portada?tema='+encodeURIComponent(t)+'">'+esc(t)+'</a></li>'}).join("")+'</ul></div>'+
  '<div class="body">'+bodyHTML(n,false)+'</div>'+
@@ -398,6 +400,16 @@ document.addEventListener("click",function(e){
  (function step(t){var k=Math.min(1,(t-t0)/650);P.p=k;setRing(d,k);if(k<1)P.raf=requestAnimationFrame(step);else commit(d)})(t0);
 });
 
+/* el enlace que se comparte es la página estática (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
+function shareUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"n/"+encodeURIComponent(id)+"/"}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-share]");if(!b)return;
+ var n=byId(b.dataset.share);if(!n)return;
+ var url=shareUrl(n.id),lbl=b.lastChild;
+ function copiado(){lbl.textContent="Enlace copiado";sr("Enlace copiado");setTimeout(function(){lbl.textContent="Compartir"},2200)}
+ function copiar(){(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(copiado,function(){window.prompt("Copiá el enlace:",url)})}
+ if(navigator.share){navigator.share({title:n.titulo,url:url}).catch(function(err){if(err&&err.name!=="AbortError")copiar()})}else copiar();
+});
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-save]");if(!b)return;
  var id=b.dataset.save;
@@ -602,7 +614,7 @@ function renderResponder(tok){
 }
 
 /* ---------- Rutas por hash ---------- */
-var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",responder:"Responder un envío · Junto"};
+var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
 var firstRoute=true;
 function show(v,nav,title){
  view=v;
@@ -637,6 +649,17 @@ function route(){
   show("admin","",TITLES.admin);
   if(JRX.admin)window.JRAdmin.mount();else{$("#admin-mail").textContent=JRX.user.email||"";$("#admin-body").innerHTML='<p class="lead">Este mail no está en el equipo. Pedile a quien administra que lo agregue a la tabla <code>admins</code>.</p>'}
   return}
+ if(p.indexOf("autor/")===0){
+  var an="";try{an=decodeURIComponent(p.slice(6))}catch(x){}
+  var its=NOTES.filter(function(n){return n.autor===an});
+  if(its.length){
+   $("#au-name").textContent=an;
+   var bio=BIOS[an];$("#au-bio").hidden=!bio;$("#au-bio").textContent=bio||"";
+   $("#au-count").textContent=its.length+(its.length===1?" nota publicada":" notas publicadas");
+   var ah="";its.forEach(function(n,i){ah+=rowHTML(n,i)});$("#au-list").innerHTML=ah;hydrate($("#au-list"));
+   show("autor","",an+" · Junto");return}
+ }
+ if(p==="privacidad"){show("privacidad","",TITLES.privacidad);return}
  if(p==="nosotros"){show("nosotros","nosotros",TITLES.nosotros);return}
  if(p.indexOf("responder/")===0){renderResponder(p.slice(10));show("responder","",TITLES.responder);return}
  F={linea:["Periodismo","Académico"].indexOf(h.q.linea)>-1?h.q.linea:"Todo",autor:h.q.autor||"",tema:h.q.tema||"",q:h.q.q||""};

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Junto · Página no encontrada</title>
+<script>
+/* Una nota recién publicada puede no tener todavía su página para compartir: igual se abre en la lectura normal. */
+(function(){
+ var m=location.pathname.match(/^(.*\/)n\/([a-z0-9-]+)\/?$/);
+ if(m){location.replace(m[1]+"#nota-"+m[2]);return}
+ var p=location.pathname.split("/"),base=/github\.io$/.test(location.hostname)&&p[1]?"/"+p[1]+"/":"/";
+ document.addEventListener("DOMContentLoaded",function(){document.getElementById("home").href=base});
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:1rem;padding:2rem;background:#f2f0e7;color:#2a1f17;font:19px/1.6 Georgia,serif;text-align:left}h1{margin:0;font-weight:400;font-size:clamp(2rem,8vw,3.5rem);line-height:1.05}a{color:#8a3d2b;font:700 .9rem Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}</style>
+</head>
+<body>
+<h1>No encontramos esa página.</h1>
+<p>Puede que el enlace esté mal escrito o que la nota ya no esté publicada.</p>
+<a id="home" href="/">Ir a la portada</a>
+</body>
+</html>
