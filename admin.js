@@ -7,7 +7,7 @@ function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var LV=["","Abierto","Editado","Arbitrado"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
-var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
+var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
 function box(){return $("#admin-body")}
 function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function author(s){var a=s.submission_authors;return Array.isArray(a)?a[0]||{}:a||{}}
@@ -17,7 +17,7 @@ function fail(e){S.err=sqlHint(e)||"No se pudo completar. Probá de nuevo.";S.ms
 
 function load(){
  S.err="";
- return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3]}).catch(fail);
+ return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null}),JR.adminSettings().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3];if(r[4]===null)S.cfg=null;else{S.cfg={};r[4].forEach(function(x){S.cfg[x.key]=x.value})}}).catch(fail);
 }
 function mount(){
  $("#admin-mail").textContent=JR.user.email||"";
@@ -28,7 +28,7 @@ function mount(){
 
 /* ---------- vistas ---------- */
 function tabsHTML(){
- return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function msgHTML(){return (S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")}
 function enviosHTML(){
@@ -115,7 +115,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
  '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
  '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
- '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen y <code>@video https://…</code> un video de YouTube o Vimeo. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
+ '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button><button class="btn btn-line sm" type="button" data-act="tuit">Insertar tuit</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen , <code>@video https://…</code> un video de YouTube o Vimeo y <code>@tuit https://x.com/…/status/…</code> un tuit. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'<button class="btn btn-line only-m" type="button" data-act="toggle-prev">Ver vista previa</button></div></form>'+
@@ -128,6 +128,15 @@ function numerosHTML(){
  [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
  '<fieldset class="pick"><legend>Notas de este número</legend>'+(S.notes.length?S.notes.map(function(x){var inThis=S.iss&&S.iss._exists&&x.vol===S.iss.vol&&x.numero===S.iss.n,other=x.vol!=null&&!inThis;return '<label class="check-row"><input type="checkbox" data-nn="'+esc(x.id)+'"'+(inThis?" checked":"")+'> '+esc(x.titulo)+(other?' <span class="note" style="display:inline">(hoy en Vol. '+x.vol+' N.º '+x.numero+')</span>':'')+(x.publicada?'':' <span class="note" style="display:inline">(borrador)</span>')+'</label>'}).join(""):'<p class="note">Todavía no hay notas para sumar.</p>')+'</fieldset>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>';
+}
+function ajustesHTML(){
+ if(S.cfg===null)return '<p class="note">Los ajustes todavía no están instalados: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
+ var on=S.cfg.muestra!=="off";
+ return '<h2 class="adm-h">Modo de muestra</h2>'+
+ '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
+ '<p class="note">'+(on?'Encendido: si todavía no hay notas publicadas se ven las de ejemplo, y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan, y la cita bibliográfica no se muestra hasta que se decida el nombre de la revista. Si no hay notas, la portada lo dice.')+'</p>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
+ '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>';
 }
 function suscriptoresHTML(){
  if(S.suscr===null)return '<p class="note">Las suscripciones todavía no están instaladas: volvé a correr <code>supabase/schema.sql</code> en Supabase.</p>';
@@ -144,7 +153,7 @@ function draw(){
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
- else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():numerosHTML())}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)updatePrev();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
@@ -243,6 +252,13 @@ document.addEventListener("click",function(e){
   t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
  if(t.dataset.fmt){wrapSel($("#n-cuerpo"),t.dataset.fmt);return}
  var act=t.dataset.act;if(!act)return;
+ if(act==="toggle-muestra"){
+  var nxt=(S.cfg&&S.cfg.muestra==="off")?"on":"off";
+  t.disabled=true;JR.adminSetting("muestra",nxt).then(function(){return load()}).then(function(){say(nxt==="off"?"Modo de muestra apagado. Recargá el sitio para verlo.":"Modo de muestra encendido.")}).catch(fail);return}
+ if(act==="tuit"){
+  var tu=(window.prompt("Pegá el enlace del tuit (x.com o twitter.com, con /status/):")||"").trim();if(!tu)return;
+  if(!/^https:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w{1,15}\/status\/\d{5,25}/.test(tu)){$("#img-msg").textContent="Ese enlace no parece un tuit. Tiene que ser así: https://x.com/usuario/status/123…";return}
+  insertAtCursor($("#n-cuerpo"),"\n\n@tuit "+tu+"\n\n");$("#img-msg").textContent="Tuit insertado. Se carga desde X: en la vista previa puede tardar un momento.";updatePrev();return}
  if(act==="toggle-prev"){var pv=$("#ed-prev");pv.classList.toggle("show");t.textContent=pv.classList.contains("show")?"Ocultar vista previa":"Ver vista previa";if(pv.classList.contains("show"))pv.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(act==="img-body"||act==="img-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
  if(act==="video"){

@@ -38,12 +38,16 @@ JR.loadPublic=function(){
  if(!JR.db)return Promise.resolve(null);
  var notesQ=JR.db.from("notes").select("*").eq("publicada",true).order("orden",{ascending:true,nullsFirst:false}).order("publicada_en",{ascending:false})
   .then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
+ var setQ=JR.db.from("site_settings").select("key,value").then(function(r){return r.error?[]:(r.data||[])},function(){return []});
  return Promise.all([
   notesQ,
-  JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false})
+  JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}),
+  setQ
  ]).then(function(r){
-  var rows=r[0].data;if(r[0].error||!rows||!rows.length)return null;
-  var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",img:x.portada_img||null,real:true,vol:x.vol,numero:x.numero}});
+  if(r[0].error)return null;
+  var cfg={};(r[2]||[]).forEach(function(s){cfg[s.key]=s.value});
+  var rows=r[0].data||[];
+  var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",img:x.portada_img||null,pub:x.publicada_en||null,real:true,vol:x.vol,numero:x.numero}});
   var vols={};
   (r[1].data||[]).forEach(function(i){
    var ids=notas.filter(function(n){return n.vol===i.vol&&n.numero===i.n}).map(function(n){return n.id});
@@ -51,9 +55,11 @@ JR.loadPublic=function(){
    (vols[i.vol]=vols[i.vol]||{vol:i.vol,anio:i.anio,numeros:[]}).numeros.push({n:i.n,nombre:i.nombre,fecha:i.fecha||"[FECHA]",pdf:i.pdf||null,notas:ids});
   });
   var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
-  return {notas:notas,volumenes:volumenes};
+  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off"};
  }).catch(function(){return null});
 };
+JR.adminSetting=function(key,value){return JR.db.from("site_settings").upsert({key:key,value:value},{onConflict:"key"}).then(need)};
+JR.adminSettings=function(){return JR.db.from("site_settings").select("key,value").then(need)};
 
 /* ---- Envíos ---- */
 JR.submit=function(d){

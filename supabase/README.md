@@ -135,6 +135,15 @@ Si ya tenías el proyecto andando, copiá el contenido de `supabase/v7-imagenes-
 - **Orden:** en la pestaña Notas, Subir / Bajar / Poner en portada. La primera es la tapa. Las notas nuevas publicadas entran primero.
 - **Números:** al crear o editar un número, tildás las notas que lo componen.
 
+## Parte H · Modo de muestra y tuits (v9)
+
+Corré `supabase/v9-muestra.sql` en **SQL Editor → New query → Run** (se puede repetir). Después, en el panel (`#admin`) hay una pestaña **Ajustes** con el interruptor del **modo de muestra**:
+
+- **Encendido** (por defecto): si no hay notas publicadas se ven las de ejemplo, y los textos entre corchetes se ven como recordatorio.
+- **Apagado**: el sitio muestra solo lo publicado. Se ocultan los placeholders, los bloques de ejemplo y la cita bibliográfica (hasta que haya nombre de revista). Sin notas, la portada dice que todavía no hay.
+
+Para incrustar un tuit en una nota: «Insertar tuit» en el editor, o una línea `@tuit https://x.com/usuario/status/123…`. Carga el contenido desde X (un tercero), con la opción de no rastreo activada.
+
 ## Cómo está armado
 
 | Archivo | Para qué |

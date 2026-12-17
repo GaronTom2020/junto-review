@@ -596,3 +596,21 @@ html[data-device="desktop"] .body .lst{font-size:1.1rem}
 .fmtbar .btn{min-width:2.5rem;padding:0 .75rem}
 .b-body a{color:var(--lacre);text-decoration:underline;text-underline-offset:.2em}
 .b-body .lst{margin:0 0 var(--s4);padding-left:1.2em;font:400 1rem/1.85 var(--f-text)}
+
+/* Tuits incrustados */
+.tuit{margin:var(--s6) 0;max-width:34rem;display:grid;gap:var(--s2);justify-items:start}
+.tuit iframe{width:100%;height:30rem;border:0;background:var(--papel2)}
+.tuit-a{font:700 .8125rem/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--nogal);text-decoration:underline;text-underline-offset:.3em}
+
+/* Modo de muestra apagado: el sitio solo muestra lo publicado, sin placeholders ni textos de ejemplo */
+html[data-muestra="off"] .ph{display:none}
+html[data-muestra="off"] .facts>div:has(.ph),
+html[data-muestra="off"] .colophon dl>div:has(.ph),
+html[data-muestra="off"] tr:has(td>.ph:only-child),
+html[data-muestra="off"] .about-p:has(>.ph:only-child),
+html[data-muestra="off"] .ok p:has(>.ph:only-child),
+html[data-muestra="off"] .foot-in span:has(.ph),
+html[data-muestra="off"] .wide.two>div:has(>#h-detalles),
+html[data-muestra="off"] .cite{display:none}
+html[data-vacio] .index,html[data-vacio] #home-pull,html[data-vacio] .hero .kicker,html[data-vacio] #hero-meta,html[data-vacio] #hero-go,html[data-vacio] #hero-sample{display:none}
+.atabs{flex-wrap:wrap;gap:0 var(--s5)}

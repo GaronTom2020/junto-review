@@ -13,7 +13,11 @@ var C_LIGHT=["#8a3d2b","#8a6222","#3f6b5c"],C_DARK=["#d9876f","#d9ac5e","#8fbfa9
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function sr(t){var e=$("#sr");e.textContent="";setTimeout(function(){e.textContent=t},30)}
-function ph(t){return '<span class="ph">'+esc(t)+'</span>'}
+function ph(t){return /^\[.*\]$/.test(t)?'<span class="ph">'+esc(t)+'</span>':esc(t)}
+function fechaNota(n){
+ if(n&&n.pub){try{return esc(new Date(n.pub).toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"}))}catch(e){}}
+ return ph("[FECHA]");
+}
 var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
 function meter(n,dark){
  var c=dark?C_DARK:C_LIGHT,h='<svg class="m" viewBox="0 0 18 16" aria-hidden="true">';
@@ -46,10 +50,10 @@ function authorHTML(n,link){
 function authorPlain(n){return n.autor||"Anónimo"}
 function issueTag(n){var i=issueOf[n.id];return i?"Vol. "+i.vol+" · N.º "+i.n:""}
 
-var DEMO=true,FAV={},JRX=window.JR||{enabled:false,on:function(){}};
+var DEMO=true,MUESTRA=true,FAV={},JRX=window.JR||{enabled:false,on:function(){}};
 function loadData(){
  return JRX.init().then(function(ok){return ok?JRX.loadPublic():null}).then(function(pub){
-  if(pub){DEMO=false;return pub}
+  if(pub&&(pub.notas.length||pub.muestra===false)){DEMO=false;MUESTRA=pub.muestra!==false;return pub}
   return fetch("data/notes.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
  });
 }
@@ -68,6 +72,8 @@ loadData().then(function(d){
 
 function start(){
  detect();
+ document.documentElement.dataset.muestra=MUESTRA?"on":"off";
+ if(!NOTES.length)document.documentElement.dataset.vacio="1";
  heroRender();updateAcct();
  $$(".sub-box,.subscribe").forEach(function(b){b.hidden=!JRX.enabled});
  hemiciclo();
@@ -80,11 +86,12 @@ function start(){
 
 /* ---------- Portada: la nota de tapa es la primera de la lista ---------- */
 function heroRender(){
- var n=NOTES[0];if(!n)return;
+ var n=NOTES[0];
+ if(!n){$("#h-tapa").textContent="Todavía no hay notas publicadas.";return}
  $("#h-tapa").textContent=n.titulo;
  var m=$("#hero-meter");m.dataset.meter=n.nivel;m.innerHTML="";hydrate($("#hero-meter").parentNode);
  $("#hero-lv").textContent=LV[n.nivel];
- $("#hero-meta").innerHTML=authorHTML(n,false)+" · "+n.min+" min de lectura · "+ph("[FECHA]");
+ $("#hero-meta").innerHTML=authorHTML(n,false)+" · "+n.min+" min de lectura · "+fechaNota(n);
  $("#hero-go").href="#nota-"+n.id;
  $("#hero-sample").hidden=!DEMO;
 }
@@ -243,6 +250,7 @@ function parseBody(t){
   if(ls.length&&ls.every(function(l){return /^\d+[.)] /.test(l)}))return {t:"l",o:true,x:ls.map(function(l){return l.replace(/^\d+[.)] /,"").trim()})};
   if((m=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(c)))return {t:"i",x:m[1],u:m[2]};
   if((m=/^@video\s+(\S+)$/.exec(c))){var e=embedUrl(m[1]);if(e)return {t:"v",u:e}}
+  if((m=/^@tuit\s+(https:\/\/(?:www\.|mobile\.)?(?:twitter|x)\.com\/\w{1,15}\/status\/(\d{5,25}))\S*$/.exec(c)))return {t:"t",id:m[2],u:m[1]};
   return {t:"p",x:c.replace(/\n/g," ")};
  });
 }
@@ -252,11 +260,20 @@ function bodyHTML(n,book){
   if(b.t==="q")return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+inline(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+inline(b.x)+'</p></blockquote>';
   if(b.t==="i")return '<figure class="fig"><img src="'+esc(b.u)+'" alt="'+esc(b.x)+'" loading="lazy">'+(b.x?'<figcaption>'+esc(b.x)+'</figcaption>':'')+'</figure>';
   if(b.t==="v")return '<div class="video"><iframe src="'+esc(b.u)+'" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>';
+  if(b.t==="t")return '<div class="tuit"><iframe src="https://platform.twitter.com/embed/Tweet.html?id='+esc(b.id)+'&dnt=true&lang=es&theme=light" title="Publicación de X" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe><a class="tuit-a" href="'+esc(b.u)+'" target="_blank" rel="noopener noreferrer">Ver en X</a></div>';
   if(b.t==="l")return '<'+(b.o?"ol":"ul")+' class="lst">'+b.x.map(function(x){return '<li>'+inline(x)+'</li>'}).join("")+'</'+(b.o?"ol":"ul")+'>';
   return '<p>'+(n.real?inline(b.x):esc(b.x))+'</p>';
  }).join("");
 }
 
+/* los tuits avisan su alto real por mensaje: se ajusta el marco para que no queden cortados */
+addEventListener("message",function(e){
+ if(e.origin!=="https://platform.twitter.com")return;
+ var d=e.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
+ var m=d&&d["twttr.embed"];if(!m||m.method!=="twttr.private.resize"||!m.params||!m.params[0])return;
+ var h=+m.params[0].height;if(!(h>50&&h<3000))return;
+ $$(".tuit iframe").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.ceil(h)+"px"});
+});
 /* vista previa para el panel del equipo: la misma maqueta que ve el lector */
 window.JRPreview=function(n){var o=Object.assign({id:"vista-previa",tags:[],min:1,real:true},n);o.real=true;return '<div class="preview">'+articleHTML(o,0,null)+'</div>'};
 
@@ -273,7 +290,7 @@ function articleHTML(n,idx,prev){
  return chain+'<article class="art" data-id="'+n.id+'" aria-labelledby="t-'+n.id+'">'+
  '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
- '<p class="byline">'+authorHTML(n,true)+' · '+ph("[FECHA]")+' · '+n.min+' min de lectura'+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
+ '<p class="byline">'+authorHTML(n,true)+' · '+fechaNota(n)+' · '+n.min+' min de lectura'+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
  (JRX.enabled&&n.real?'<div class="art-tools"><button class="save" type="button" data-save="'+n.id+'" aria-pressed="'+(FAV[n.id]?"true":"false")+'">'+SAVE_ICON+'<span>'+(FAV[n.id]?"Guardada":"Guardar")+'</span></button></div>':'')+
  (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover"><img src="'+esc(n.img)+'" alt="" loading="eager"></figure>':'')+
  '<div class="dek"><p class="lbl">Resumen'+(n.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(f.resumen)+'</p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return '<li><a class="chip" href="#portada?tema='+encodeURIComponent(t)+'">'+esc(t)+'</a></li>'}).join("")+'</ul></div>'+
@@ -446,7 +463,7 @@ function renderIssue(vol,n){
  h+='<section class="sheet" aria-label="Índice"><h2 class="sec-head">Índice</h2><ol class="toc">'+items.map(function(a,i){return '<li><a href="'+base+'" data-jump="b-'+a.id+'"><span class="tn">'+String(i+1).padStart(2,"0")+'</span><span><span class="tt">'+esc(a.titulo)+'</span><span class="tm"><span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span><span>'+authorHTML(a,false)+'</span></span></span></a></li>'}).join("")+'</ol></section>';
  items.forEach(function(a){
   var fk=fake(a);
-  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec"><span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span></p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+ph("[FECHA]")+' · '+a.min+' min de lectura</p></header>'+
+  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec"><span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span></p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+fechaNota(a)+' · '+a.min+' min de lectura</p></header>'+
   '<div class="b-sum"><p class="lbl">Resumen'+(a.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(fk.resumen)+'</p></div>'+
   '<div class="b-body">'+bodyHTML(a,true)+'</div>'+
   (fk.notes.length?'<div class="b-notes">'+fk.notes.map(function(t,i){return '<p>'+(i+1)+'. '+esc(t)+'</p>'}).join("")+'</div>':'')+
@@ -606,7 +623,7 @@ function parseHash(){
 }
 function route(){
  var h=parseHash(),p=h.path,m;
- if(p==="feed"){show("nota","portada","Últimas notas · Junto");buildStream(null);return}
+ if(p==="feed"&&NOTES.length){show("nota","portada","Últimas notas · Junto");buildStream(null);return}
  if(p.indexOf("nota-")===0&&byId(p.slice(5))){show("nota","portada");buildStream(p.slice(5));return}
  if(p==="numeros"){renderVols();show("numeros","numeros",TITLES.numeros);return}
  if((m=/^numero-(\d+)-(\d+)$/.exec(p))&&findIssue(m[1],m[2])){renderIssue(m[1],m[2]);show("numero","numeros");if(h.q.imprimir==="1"){var go=function(){setTimeout(function(){window.print()},350)};document.fonts&&document.fonts.ready?document.fonts.ready.then(go):go()}return}
