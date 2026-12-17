@@ -31,6 +31,10 @@
    <a href="#nosotros" data-nav="nosotros">Nosotros</a>
   </nav>
   <div class="mast-actions">
+   <a class="icon-btn" id="acct" href="#ingresar" hidden aria-label="Ingresar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <span class="icon-lbl" id="acct-lbl">Ingresar</span>
+   </a>
    <button class="icon-btn" id="search-open" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="search-panel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
     <span class="icon-lbl">Buscar</span><kbd aria-hidden="true">/</kbd>
@@ -60,11 +64,11 @@
  <section class="hero on-dark" aria-labelledby="h-tapa">
   <svg id="hemi" viewBox="0 0 600 320" aria-hidden="true"></svg>
   <div class="hero-in">
-   <p class="kicker"><span>Nota de tapa</span><span data-meter="3" data-dark="1"></span><span>Arbitrado</span></p>
-   <h1 id="h-tapa" class="hero-title">Voto obligatorio y participación: una revisión de literatura</h1>
-   <p class="hero-meta"><span class="ph">[AUTOR/A 1]</span> · 18 min de lectura · <span class="ph">[FECHA]</span></p>
-   <a class="btn btn-light" href="#nota-voto-obligatorio">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-   <p class="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
+   <p class="kicker"><span>Nota de tapa</span><span id="hero-meter" data-meter="3" data-dark="1"></span><span id="hero-lv">Arbitrado</span></p>
+   <h1 id="h-tapa" class="hero-title"></h1>
+   <p class="hero-meta" id="hero-meta"></p>
+   <a class="btn btn-light" id="hero-go" href="#feed">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <p class="hero-sample" id="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
   </div>
  </section>
 
@@ -115,6 +119,7 @@
  <div class="read-wrap">
   <div class="read">
    <a class="back" href="#portada">← Portada</a>
+   <p class="feed-note" id="feed-note" hidden></p>
    <div class="pull-top" id="pull-prev" hidden><button class="ball" type="button" data-dir="-1" aria-label="Volver a la nota anterior"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><p class="pull-lbl"><span class="lbl">Nota anterior</span><span class="pull-t"></span></p></div>
    <div id="stream"></div>
    <div class="pull-end" id="pull-next" hidden><button class="ball" type="button" data-dir="1" aria-label="Pasar a la nota siguiente"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para pasar a</span><span class="pull-t"></span></p></div>
@@ -275,6 +280,16 @@
      <button class="btn btn-dark" id="submit" type="submit" disabled>Enviar a revisión</button>
     </div>
    </form>
+   <section class="proc-sec" id="track-box" aria-labelledby="h-track" hidden>
+    <h2 id="h-track">Consultar el estado</h2>
+    <p class="lead" style="margin-bottom:var(--s4)">Con el número de seguimiento y el mail que usaste al enviar.</p>
+    <form id="track-form" novalidate>
+     <div class="field"><label for="t-num">Número de seguimiento</label><input id="t-num" type="text" autocomplete="off" placeholder="JR-AAMMDD-XXXX"></div>
+     <div class="field"><label for="t-mail">Email</label><input id="t-mail" type="email" autocomplete="email"></div>
+     <div class="ok-actions"><button class="btn btn-dark" type="submit">Ver estado</button></div>
+    </form>
+    <p class="note" id="track-res" role="status" style="margin-top:var(--s4)"></p>
+   </section>
   </div>
 
   <section class="ok" id="ok" hidden tabindex="-1" aria-labelledby="h-ok">
@@ -282,6 +297,7 @@
    <p>Tu número de seguimiento es</p>
    <p class="track" id="track-n"></p>
    <p>Guardalo: es lo que vas a necesitar para cualquier consulta. Te escribimos a <b id="ok-mail"></b> para confirmarte la recepción.</p>
+   <p id="ok-hint" hidden>Con este número y tu mail podés consultar en qué etapa está, abajo de esta misma página de envío.</p>
    <p><span class="ph">[PLAZO DE RESPUESTA]</span></p>
    <div class="ok-actions"><button class="btn btn-line" type="button" id="track-copy">Copiar número</button><a class="btn btn-dark" href="#portada">Volver a la portada</a></div>
   </section>
@@ -343,6 +359,46 @@
  </div>
 </section>
 
+<!-- ===== INGRESAR ===== -->
+<section id="v-ingresar" data-view="ingresar" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-ingresar" tabindex="-1">Ingresar</h1>
+  <p class="lead">Sin contraseña: te mandamos un enlace al mail. Con tu cuenta guardás notas y el feed se ordena según lo que te interesa.</p>
+  <form id="login-form" novalidate>
+   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p></div>
+   <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el enlace</button></div>
+   <p class="err" id="login-err" hidden></p>
+  </form>
+  <section class="ok" id="login-ok" hidden>
+   <h2 id="h-login-ok" tabindex="-1">Revisá tu mail.</h2>
+   <p>Te mandamos un enlace a <b id="login-mail"></b>. Abrilo en este mismo navegador. Si no llega, mirá en spam.</p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== CUENTA ===== -->
+<section id="v-cuenta" data-view="cuenta" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" id="h-cuenta" tabindex="-1">Tu cuenta</h1>
+  <p class="lead" id="cuenta-mail"></p>
+  <div class="ok-actions"><a class="btn btn-dark" id="cuenta-admin" href="#admin" hidden>Panel del equipo</a><button class="btn btn-line" id="logout" type="button">Salir</button></div>
+  <section class="proc-sec" aria-labelledby="h-saved">
+   <h2 id="h-saved">Notas guardadas</h2>
+   <ol class="list" id="saved-list"></ol>
+   <p class="list-empty" id="saved-empty" hidden>Todavía no guardaste ninguna. Tocá «Guardar» al leer una nota. <a href="#feed">Ir a leer</a></p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== PANEL DEL EQUIPO ===== -->
+<section id="v-admin" data-view="admin" hidden>
+ <div class="admin">
+  <div class="admin-bar"><h1 class="admin-title" id="h-admin" tabindex="-1">Panel del equipo</h1><p class="admin-who"><span id="admin-mail"></span> <a class="link-dark" href="#cuenta">Mi cuenta</a></p></div>
+  <div id="admin-body"></div>
+ </div>
+</section>
+
 </main>
 
 <footer class="foot" id="foot">
@@ -352,6 +408,9 @@
  </div>
 </footer>
 
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script src="admin.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
