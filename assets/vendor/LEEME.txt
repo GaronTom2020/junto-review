@@ -1,0 +1,1 @@
+mammoth.js 1.13.1 (BSD-2-Clause) · https://github.com/mwilliamson/mammoth.js · se carga solo en el panel del equipo, para importar archivos .docx.

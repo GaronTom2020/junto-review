@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f2f0e7">
 <title>Junto Review</title>
+<meta name="description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Junto · Círculo de Ciencias Políticas · UCEMA">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Junto">
+<meta property="og:description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
+<meta property="og:image" content="https://garontom2020.github.io/junto-review/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="feed.xml">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
@@ -24,13 +33,15 @@
   </a>
   <nav class="nav" id="nav" aria-label="Principal">
    <a href="#portada" data-nav="portada">Portada</a>
-   <a href="#feed" data-nav="feed">Leer</a>
-   <a href="#numeros" data-nav="numeros">Números</a>
-   <a href="#proceso" data-nav="proceso">Proceso</a>
+   <a href="#numeros" data-nav="numeros">Hemeroteca</a>
    <a href="#enviar" data-nav="enviar">Enviar</a>
    <a href="#nosotros" data-nav="nosotros">Nosotros</a>
   </nav>
   <div class="mast-actions">
+   <a class="icon-btn" id="acct" href="#ingresar" hidden aria-label="Ingresar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <span class="icon-lbl" id="acct-lbl">Ingresar</span>
+   </a>
    <button class="icon-btn" id="search-open" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="search-panel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
     <span class="icon-lbl">Buscar</span><kbd aria-hidden="true">/</kbd>
@@ -60,11 +71,11 @@
  <section class="hero on-dark" aria-labelledby="h-tapa">
   <svg id="hemi" viewBox="0 0 600 320" aria-hidden="true"></svg>
   <div class="hero-in">
-   <p class="kicker"><span>Nota de tapa</span><span data-meter="3" data-dark="1"></span><span>Arbitrado</span></p>
-   <h1 id="h-tapa" class="hero-title">Voto obligatorio y participación: una revisión de literatura</h1>
-   <p class="hero-meta"><span class="ph">[AUTOR/A 1]</span> · 18 min de lectura · <span class="ph">[FECHA]</span></p>
-   <a class="btn btn-light" href="#nota-voto-obligatorio">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-   <p class="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
+   <p class="kicker"><span>Nota de tapa</span><span id="hero-meter" data-meter="3" data-dark="1"></span><span id="hero-lv">Arbitrado</span></p>
+   <h1 id="h-tapa" class="hero-title"></h1>
+   <p class="hero-meta" id="hero-meta"></p>
+   <a class="btn btn-light" id="hero-go" href="#feed">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <p class="hero-sample" id="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
   </div>
  </section>
 
@@ -82,7 +93,7 @@
     <select id="f-autor"><option value="">Todos</option></select>
    </div>
    <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
-   <a class="link-dark" href="#feed">Leer todo seguido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <a class="link-dark" href="#feed">Leer las últimas notas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
   <div>
    <ol class="list" id="list"></ol>
@@ -99,6 +110,19 @@
   </div>
  </section>
 
+ <section class="subscribe" aria-label="Suscripción">
+  <div class="sub-box" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-1">Tu email</label>
+    <input id="sub-email-1" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
+ </section>
+
  <section class="seals" aria-labelledby="h-sellos">
   <h2 id="h-sellos">Los tres sellos</h2>
   <dl>
@@ -106,8 +130,9 @@
    <div class="seal"><dt><span data-meter="2"></span>Editado</dt><dd>Un editor corrige y devuelve comentarios antes de publicar.</dd></div>
    <div class="seal"><dt><span data-meter="3"></span>Arbitrado</dt><dd>Dos revisores leen el trabajo. Es el camino de los textos académicos.</dd></div>
   </dl>
-  <a class="link-dark" href="#proceso">Cómo es el proceso completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  <a class="link-dark" href="#proceso">Cómo se revisa una pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
  </section>
+ <div class="pull-end" id="home-pull"><button class="ball" type="button" data-dir="1" aria-label="Pasar a leer las notas"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para leer las últimas notas</span><span class="pull-t" id="home-pull-t"></span></p></div>
 </section>
 
 <!-- ===== LECTURA (feed y notas) ===== -->
@@ -115,6 +140,7 @@
  <div class="read-wrap">
   <div class="read">
    <a class="back" href="#portada">← Portada</a>
+   <p class="feed-note" id="feed-note" hidden></p>
    <div class="pull-top" id="pull-prev" hidden><button class="ball" type="button" data-dir="-1" aria-label="Volver a la nota anterior"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><p class="pull-lbl"><span class="lbl">Nota anterior</span><span class="pull-t"></span></p></div>
    <div id="stream"></div>
    <div class="pull-end" id="pull-next" hidden><button class="ball" type="button" data-dir="1" aria-label="Pasar a la nota siguiente"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para pasar a</span><span class="pull-t"></span></p></div>
@@ -122,6 +148,16 @@
     <h2 id="h-fin">Llegaste al final.</h2>
     <p>Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
     <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
+   <div class="sub-box sub-in-end" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-2">Tu email</label>
+    <input id="sub-email-2" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
    </section>
   </div>
   <aside class="rail" id="rail" aria-label="A continuación">
@@ -135,7 +171,7 @@
 <!-- ===== NÚMEROS ===== -->
 <section id="v-numeros" data-view="numeros" hidden>
  <div class="page-wrap">
-  <h1 class="page-title" tabindex="-1">Números</h1>
+  <h1 class="page-title" tabindex="-1">Hemeroteca</h1>
   <p class="lead">Cada entrega queda archivada por volumen y número. Se puede leer en la pantalla o bajar en PDF.</p>
   <div id="vols"></div>
  </div>
@@ -146,18 +182,105 @@
  <div class="book" id="book"></div>
 </section>
 
-<!-- ===== PROCESO ===== -->
-<section id="v-proceso" data-view="proceso" hidden>
- <header class="band on-dark" aria-labelledby="h-proc">
-  <img class="band-arcs" src="assets/svg/arcos-marca.svg" alt="" aria-hidden="true">
-  <div class="band-in">
-   <p class="kicker">Proceso de revisión</p>
-   <h1 id="h-proc" class="band-title" tabindex="-1">Cómo se revisa una pieza</h1>
-   <p class="band-lead">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p>
+<!-- ===== ENVIAR ===== -->
+<section id="v-enviar" data-view="enviar" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <div id="form-wrap">
+   <h1 id="h-enviar" class="page-title" tabindex="-1">Enviar una pieza</h1>
+   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe. <a href="#proceso">Cómo se revisa</a>.</p>
+   <form id="form" novalidate>
+    <div class="field">
+     <label for="f-titulo">Título <span class="req">obligatorio</span></label>
+     <input id="f-titulo" name="titulo" type="text" autocomplete="off" aria-describedby="e-titulo">
+     <p class="err" id="e-titulo" hidden>Escribí un título de al menos 8 caracteres.</p>
+    </div>
+    <div class="field">
+     <label for="f-tipo">Tipo de pieza <span class="req">obligatorio</span></label>
+     <select id="f-tipo" name="tipo" aria-describedby="e-tipo">
+      <option value="">Elegí una opción</option>
+      <option data-linea="Periodismo">Crónica</option><option data-linea="Periodismo">Opinión</option><option data-linea="Periodismo">Entrevista</option><option data-linea="Periodismo">Reseña</option>
+      <option data-linea="Académico">Paper o trabajo de cátedra</option><option data-linea="Académico">Policy brief</option>
+     </select>
+     <p class="err" id="e-tipo" hidden>Elegí qué tipo de pieza enviás.</p>
+    </div>
+    <div class="field">
+     <label for="f-resumen">Resumen <span class="req">obligatorio</span></label>
+     <textarea id="f-resumen" name="resumen" maxlength="280" aria-describedby="e-resumen c-resumen"></textarea>
+     <p class="count" id="c-resumen">0 de 280</p>
+     <p class="err" id="e-resumen" hidden>Contá en al menos 40 caracteres de qué trata la pieza.</p>
+    </div>
+    <div class="field">
+     <label for="f-enlace">Tu texto <span class="req">obligatorio</span></label>
+     <input id="f-enlace" name="enlace" type="url" inputmode="url" placeholder="https://docs.google.com/..." aria-describedby="e-texto">
+     <p class="or">o subí un archivo .docx o .pdf</p>
+     <p class="count" style="text-align:left;margin:0 0 var(--s3)">Recomendamos Word (.docx): el equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces e imágenes. Si escribís en LaTeX, exportalo a Word o a PDF (en Overleaf: Menú → Descargar). El PDF se lee, pero no se convierte solo.</p>
+     <div class="file"><input id="f-archivo" name="archivo" type="file" accept=".docx,.pdf"><label class="btn btn-line" for="f-archivo">Elegir archivo</label><span id="file-name">Ningún archivo elegido</span></div>
+     <p class="err" id="e-texto" hidden>Pegá un enlace que empiece con https:// o subí un archivo.</p>
+    </div>
+    <fieldset class="levels">
+     <legend class="legend">Cuánta revisión querés</legend>
+     <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
+     <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor corrige y te devuelve comentarios.</span></span></label>
+     <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Arbitrado</b><span class="d">Dos revisores. Pensado para trabajos académicos.</span></span></label>
+    </fieldset>
+    <fieldset class="levels">
+     <legend class="legend">Cómo querés figurar</legend>
+     <label class="level plain" for="m-nombre"><input type="radio" id="m-nombre" name="modo" value="nombre" checked><span class="dot" aria-hidden="true"></span><span><b>Con mi nombre</b><span class="d">Tu nombre aparece en la nota y se puede usar para filtrar.</span></span></label>
+     <label class="level plain" for="m-anon"><input type="radio" id="m-anon" name="modo" value="anonimo"><span class="dot" aria-hidden="true"></span><span><b>De forma anónima</b><span class="d">La nota sale como Anónimo. Tu nombre no está en la nota ni en el mail que recibe el equipo.</span></span></label>
+    </fieldset>
+    <div class="field" id="wrap-nombre">
+     <label for="f-nombre">Nombre y apellido <span class="req">obligatorio</span></label>
+     <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="e-nombre">
+     <p class="err" id="e-nombre" hidden>Escribí tu nombre para que figure en la nota.</p>
+    </div>
+    <div class="field">
+     <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
+     <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
+     <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
+     <p class="count" style="text-align:left">Usamos tu mail solo para responderte sobre tu pieza. No se publica. <a href="#privacidad">Política de privacidad</a>.</p>
+    </div>
+    <div class="field">
+     <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
+     <label class="check" for="f-licencia"><input id="f-licencia" name="licencia" type="checkbox"><span>Autorizo a la revista a publicarlo. Sigue siendo mío. <span class="req">obligatorio</span></span></label>
+    </div>
+    <input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
+    <div class="submit-row">
+     <p class="falta" id="falta" aria-live="polite"></p>
+     <button class="btn btn-dark" id="submit" type="submit" disabled>Enviar a revisión</button>
+    </div>
+   </form>
+   <section class="proc-sec" id="track-box" aria-labelledby="h-track" hidden>
+    <h2 id="h-track">Consultar el estado</h2>
+    <p class="lead" style="margin-bottom:var(--s4)">Con el número de seguimiento y el mail que usaste al enviar.</p>
+    <form id="track-form" novalidate>
+     <div class="field"><label for="t-num">Número de seguimiento</label><input id="t-num" type="text" autocomplete="off" placeholder="JR-AAMMDD-XXXX"></div>
+     <div class="field"><label for="t-mail">Email</label><input id="t-mail" type="email" autocomplete="email"></div>
+     <div class="ok-actions"><button class="btn btn-dark" type="submit">Ver estado</button></div>
+    </form>
+    <p class="note" id="track-res" role="status" style="margin-top:var(--s4)"></p>
+   </section>
   </div>
- </header>
 
- <section class="wide" aria-labelledby="h-etapas">
+  <section class="ok" id="ok" hidden tabindex="-1" aria-labelledby="h-ok">
+   <h2 id="h-ok" tabindex="-1">Pieza recibida.</h2>
+   <p>Tu número de seguimiento es</p>
+   <p class="track" id="track-n"></p>
+   <p>Guardalo: es lo que vas a necesitar para cualquier consulta. Te escribimos a <b id="ok-mail"></b> para confirmarte la recepción.</p>
+   <p id="ok-hint" hidden>Con este número y tu mail podés consultar en qué etapa está, abajo de esta misma página de envío.</p>
+   <p><span class="ph">[PLAZO DE RESPUESTA]</span></p>
+   <div class="ok-actions"><button class="btn btn-line" type="button" id="track-copy">Copiar número</button><a class="btn btn-dark" href="#portada">Volver a la portada</a></div>
+  </section>
+
+  <section class="ok fail" id="fail" hidden tabindex="-1" aria-labelledby="h-fail">
+   <h2 id="h-fail" tabindex="-1">No pudimos enviarla desde acá.</h2>
+   <p>Tu pieza no se perdió: sigue en el formulario. Podés reintentar o mandarla desde tu correo, con el mismo número de seguimiento <b id="fail-n"></b>.</p>
+   <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
+  </section>
+ </div>
+<div id="proc-wrap">
+ <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p></div>
+<section class="wide" aria-labelledby="h-etapas">
   <h2 class="wide-h" id="h-etapas">Qué pasa después de enviar</h2>
   <ol class="flow">
    <li><span class="fn" aria-hidden="true">1</span><h3>Recibimos tu pieza</h3><p>Te damos un número de seguimiento y te escribimos al mail que dejaste para confirmarlo.</p></li>
@@ -200,98 +323,7 @@
    </dl>
   </div>
  </section>
-
- <section class="call on-dark" aria-labelledby="h-proc-cta">
-  <div class="call-in">
-   <h2 id="h-proc-cta">Elegí tu sello y mandá la pieza.</h2>
-   <a class="link-light" href="#enviar">Enviar mi pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-  </div>
- </section>
-</section>
-
-<!-- ===== ENVIAR ===== -->
-<section id="v-enviar" data-view="enviar" hidden>
- <div class="send">
-  <a class="back" href="#portada">← Portada</a>
-  <div id="form-wrap">
-   <h1 id="h-enviar" class="page-title" tabindex="-1">Enviar una pieza</h1>
-   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe.</p>
-   <form id="form" novalidate>
-    <div class="field">
-     <label for="f-titulo">Título <span class="req">obligatorio</span></label>
-     <input id="f-titulo" name="titulo" type="text" autocomplete="off" aria-describedby="e-titulo">
-     <p class="err" id="e-titulo" hidden>Escribí un título de al menos 8 caracteres.</p>
-    </div>
-    <div class="field">
-     <label for="f-tipo">Tipo de pieza <span class="req">obligatorio</span></label>
-     <select id="f-tipo" name="tipo" aria-describedby="e-tipo">
-      <option value="">Elegí una opción</option>
-      <option data-linea="Periodismo">Crónica</option><option data-linea="Periodismo">Opinión</option><option data-linea="Periodismo">Entrevista</option><option data-linea="Periodismo">Reseña</option>
-      <option data-linea="Académico">Paper o trabajo de cátedra</option><option data-linea="Académico">Policy brief</option>
-     </select>
-     <p class="err" id="e-tipo" hidden>Elegí qué tipo de pieza enviás.</p>
-    </div>
-    <div class="field">
-     <label for="f-resumen">Resumen <span class="req">obligatorio</span></label>
-     <textarea id="f-resumen" name="resumen" maxlength="280" aria-describedby="e-resumen c-resumen"></textarea>
-     <p class="count" id="c-resumen">0 de 280</p>
-     <p class="err" id="e-resumen" hidden>Contá en al menos 40 caracteres de qué trata la pieza.</p>
-    </div>
-    <div class="field">
-     <label for="f-enlace">Tu texto <span class="req">obligatorio</span></label>
-     <input id="f-enlace" name="enlace" type="url" inputmode="url" placeholder="https://docs.google.com/..." aria-describedby="e-texto">
-     <p class="or">o subí un archivo .docx o .pdf</p>
-     <div class="file"><input id="f-archivo" name="archivo" type="file" accept=".docx,.pdf"><label class="btn btn-line" for="f-archivo">Elegir archivo</label><span id="file-name">Ningún archivo elegido</span></div>
-     <p class="err" id="e-texto" hidden>Pegá un enlace que empiece con https:// o subí un archivo.</p>
-    </div>
-    <fieldset class="levels">
-     <legend class="legend">Cuánta revisión querés</legend>
-     <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
-     <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor corrige y te devuelve comentarios.</span></span></label>
-     <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Arbitrado</b><span class="d">Dos revisores. Pensado para trabajos académicos.</span></span></label>
-    </fieldset>
-    <fieldset class="levels">
-     <legend class="legend">Cómo querés figurar</legend>
-     <label class="level plain" for="m-nombre"><input type="radio" id="m-nombre" name="modo" value="nombre" checked><span class="dot" aria-hidden="true"></span><span><b>Con mi nombre</b><span class="d">Tu nombre aparece en la nota y se puede usar para filtrar.</span></span></label>
-     <label class="level plain" for="m-anon"><input type="radio" id="m-anon" name="modo" value="anonimo"><span class="dot" aria-hidden="true"></span><span><b>De forma anónima</b><span class="d">La nota sale como Anónimo. Tu nombre no está en la nota ni en el mail que recibe el equipo.</span></span></label>
-    </fieldset>
-    <div class="field" id="wrap-nombre">
-     <label for="f-nombre">Nombre y apellido <span class="req">obligatorio</span></label>
-     <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="e-nombre">
-     <p class="err" id="e-nombre" hidden>Escribí tu nombre para que figure en la nota.</p>
-    </div>
-    <div class="field">
-     <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
-     <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
-     <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
-    </div>
-    <div class="field">
-     <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
-     <label class="check" for="f-licencia"><input id="f-licencia" name="licencia" type="checkbox"><span>Autorizo a la revista a publicarlo. Sigue siendo mío. <span class="req">obligatorio</span></span></label>
-    </div>
-    <input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
-    <div class="submit-row">
-     <p class="falta" id="falta" aria-live="polite"></p>
-     <button class="btn btn-dark" id="submit" type="submit" disabled>Enviar a revisión</button>
-    </div>
-   </form>
-  </div>
-
-  <section class="ok" id="ok" hidden tabindex="-1" aria-labelledby="h-ok">
-   <h2 id="h-ok" tabindex="-1">Pieza recibida.</h2>
-   <p>Tu número de seguimiento es</p>
-   <p class="track" id="track-n"></p>
-   <p>Guardalo: es lo que vas a necesitar para cualquier consulta. Te escribimos a <b id="ok-mail"></b> para confirmarte la recepción.</p>
-   <p><span class="ph">[PLAZO DE RESPUESTA]</span></p>
-   <div class="ok-actions"><button class="btn btn-line" type="button" id="track-copy">Copiar número</button><a class="btn btn-dark" href="#portada">Volver a la portada</a></div>
-  </section>
-
-  <section class="ok fail" id="fail" hidden tabindex="-1" aria-labelledby="h-fail">
-   <h2 id="h-fail" tabindex="-1">No pudimos enviarla desde acá.</h2>
-   <p>Tu pieza no se perdió: sigue en el formulario. Podés reintentar o mandarla desde tu correo, con el mismo número de seguimiento <b id="fail-n"></b>.</p>
-   <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
-  </section>
- </div>
+</div>
 </section>
 
 <!-- ===== RESPONDER (solo administración) ===== -->
@@ -343,15 +375,116 @@
  </div>
 </section>
 
+<!-- ===== INGRESAR ===== -->
+<section id="v-ingresar" data-view="ingresar" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-ingresar" tabindex="-1">Ingresar</h1>
+  <p class="lead">Sin contraseña: te mandamos un enlace al mail. Con tu cuenta guardás notas y el feed se ordena según lo que te interesa.</p>
+  <form id="login-form" novalidate>
+   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p><p class="count" style="text-align:left">Usamos tu mail solo para que puedas ingresar y guardar notas.</p></div>
+   <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el enlace</button></div>
+   <p class="err" id="login-err" hidden></p>
+  </form>
+  <section class="ok" id="login-ok" hidden>
+   <h2 id="h-login-ok" tabindex="-1">Revisá tu mail.</h2>
+   <p>Te mandamos un enlace a <b id="login-mail"></b>. Abrilo en este mismo navegador. Si no llega, mirá en spam.</p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== CUENTA ===== -->
+<section id="v-cuenta" data-view="cuenta" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" id="h-cuenta" tabindex="-1">Tu cuenta</h1>
+  <p class="lead" id="cuenta-mail"></p>
+  <div class="ok-actions"><a class="btn btn-dark" id="cuenta-admin" href="#admin" hidden>Panel del equipo</a><button class="btn btn-line" id="logout" type="button">Salir</button></div>
+  <section class="proc-sec" aria-labelledby="h-saved">
+   <h2 id="h-saved">Notas guardadas</h2>
+   <ol class="list" id="saved-list"></ol>
+   <p class="list-empty" id="saved-empty" hidden>Todavía no guardaste ninguna. Tocá «Guardar» al leer una nota. <a href="#feed">Ir a leer</a></p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== PANEL DEL EQUIPO ===== -->
+<section id="v-admin" data-view="admin" hidden>
+ <div class="admin">
+  <div class="admin-bar"><h1 class="admin-title" id="h-admin" tabindex="-1">Panel del equipo</h1><p class="admin-who"><span id="admin-mail"></span> <a class="link-dark" href="#cuenta">Mi cuenta</a></p></div>
+  <div id="admin-body"></div>
+ </div>
+</section>
+
+<!-- ===== AUTOR/A ===== -->
+<section id="v-autor" data-view="autor" hidden>
+ <div class="page-wrap">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="au-name" tabindex="-1"></h1>
+  <p class="lead" id="au-bio" hidden></p>
+  <p class="note" id="au-count" role="status"></p>
+  <ol class="list" id="au-list"></ol>
+ </div>
+</section>
+
+<!-- ===== PRIVACIDAD ===== -->
+<section id="v-privacidad" data-view="privacidad" hidden>
+ <div class="page-wrap legal">
+  <h1 class="page-title" tabindex="-1">Política de privacidad</h1>
+  <p class="lead">Qué datos guardamos, para qué y cómo podés pedir que los corrijamos o los borremos. <span class="optph"> Vigente desde <span class="ph">[FECHA]</span>.</span></p>
+
+  <h2>Quién es responsable</h2>
+  <p>El Círculo de Ciencias Políticas de UCEMA (club Junto) es responsable del tratamiento de los datos que se piden en este sitio.<span class="optph"> Consultas y pedidos sobre tus datos: <span class="ph">[EMAIL]</span>.</span></p>
+
+  <h2>Qué datos guardamos y para qué</h2>
+  <ul>
+   <li><b>Si enviás una pieza:</b> el título, el resumen, el texto o el archivo, tu email y, si firmás con tu nombre, tu nombre. Los usamos para revisar la pieza, escribirte sobre ella y publicarla. Si elegís el modo anónimo, <b>tu nombre no se guarda</b>; el email sí, solo para contactarte, y no se publica.</li>
+   <li><b>Si creás una cuenta:</b> tu email y las notas que guardes. Sirven para que puedas ingresar y volver a tus guardadas. No usamos contraseña: te mandamos un enlace al mail.</li>
+   <li><b>Si te suscribís:</b> tu email, para avisarte cuando sale un número nuevo. Tenés que confirmar desde tu casilla y podés darte de baja con un clic desde cualquier mail que te mandemos.</li>
+   <li><b>Si firmás una nota como autor/a:</b> tu nombre se publica junto a la nota, como acordaste al enviarla.</li>
+  </ul>
+  <p>No vendemos ni cedemos tus datos, no hacemos perfiles publicitarios y no usamos cookies de seguimiento. Guardamos en tu navegador solo lo necesario para que el sitio funcione (por ejemplo, tu sesión si ingresás).</p>
+
+  <h2>Con quién se comparten</h2>
+  <p>Usamos proveedores que procesan datos por nuestra cuenta: <b>Supabase</b> (base de datos y archivos), <b>GitHub</b> (alojamiento del sitio) y <b>Google</b> (la casilla de mail del club, para enviar los mensajes). Si una nota incluye un video de YouTube o Vimeo o un tuit de X, al verlo ese servicio puede recibir datos de tu navegador, según sus propias políticas.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Los datos de contacto de un envío, mientras dure la revisión y un tiempo razonable después, y las notas publicadas mientras estén en la revista. Tu email de suscripción o de cuenta, hasta que te des de baja o pidas borrarlo.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Podés pedir en cualquier momento acceder a tus datos, corregirlos o suprimirlos, y retirar tu consentimiento<span class="optph">, escribiendo a <span class="ph">[EMAIL]</span></span>. Conforme a la Ley 25.326 de Protección de los Datos Personales, el titular de los datos puede ejercer el derecho de acceso en forma gratuita a intervalos no inferiores a seis meses. La Agencia de Acceso a la Información Pública, órgano de control de esa ley, atiende denuncias y reclamos por incumplimientos.</p>
+
+  <h2>Menores y seguridad</h2>
+  <p>Este sitio no está dirigido a menores de 13 años. Aplicamos medidas razonables de seguridad: acceso restringido al equipo, conexiones cifradas y reglas de acceso a nivel de base de datos.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos esta política, publicamos la nueva versión acá con su fecha.</p>
+  <p class="note">Este es un texto estándar, no un asesoramiento legal. Conviene que lo revise la universidad antes de abrir la convocatoria.</p>
+ </div>
+</section>
+
+<!-- ===== SUSCRIPCIÓN: confirmar / baja ===== -->
+<section id="v-suscripcion" data-view="suscripcion" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-susc" tabindex="-1">Suscripción</h1>
+  <p class="lead" id="susc-msg">Un momento…</p>
+  <div class="ok-actions"><button class="btn btn-dark" id="susc-baja" type="button" hidden>Darme de baja</button></div>
+ </div>
+</section>
+
 </main>
 
 <footer class="foot" id="foot">
  <div class="foot-in">
   <img src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">
   <span>ISSN <span class="ph">[ISSN]</span> · Contacto <span class="ph">[EMAIL]</span></span>
+  <a class="foot-a" href="#privacidad">Política de privacidad</a>
  </div>
 </footer>
 
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script src="admin.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
