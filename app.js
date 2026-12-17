@@ -213,10 +213,19 @@ function fake(n){
  var notes=[];if(ac)for(var i=0;i<6;i++)notes.push("Lorem, "+String.fromCharCode(65+i)+". ("+(2008+i*2)+"). "+sentence(r,4,4).replace(/\.$/,"")+". Ipsum Editorial.");
  n._f={resumen:n.resumen||para(r),blocks:blocks,notes:notes};return n._f;
 }
+function embedUrl(u){
+ var m;u=String(u).trim();
+ if((m=/^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|embed\/)([\w-]{11})/.exec(u))||(m=/^https:\/\/youtu\.be\/([\w-]{11})/.exec(u)))return "https://www.youtube-nocookie.com/embed/"+m[1];
+ if((m=/^https:\/\/(?:www\.)?vimeo\.com\/(?:video\/)?(\d{5,12})/.exec(u)))return "https://player.vimeo.com/video/"+m[1];
+ return null;
+}
 function parseBody(t){
  return String(t).replace(/\r/g,"").split(/\n{2,}/).map(function(c){return c.trim()}).filter(Boolean).map(function(c){
+  var m;
   if(/^## /.test(c))return {t:"h",x:c.slice(3).trim()};
   if(/^> /.test(c))return {t:"q",x:c.replace(/^> ?/gm,"").replace(/\n/g," ").trim()};
+  if((m=/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(c)))return {t:"i",x:m[1],u:m[2]};
+  if((m=/^@video\s+(\S+)$/.exec(c))){var e=embedUrl(m[1]);if(e)return {t:"v",u:e}}
   return {t:"p",x:c.replace(/\n/g," ")};
  });
 }
@@ -224,9 +233,14 @@ function bodyHTML(n,book){
  return fake(n).blocks.map(function(b){
   if(b.t==="h")return '<h2 class="'+(book?"b-sub":"sub")+'">'+esc(b.x)+'</h2>';
   if(b.t==="q")return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+esc(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+esc(b.x)+'</p></blockquote>';
+  if(b.t==="i")return '<figure class="fig"><img src="'+esc(b.u)+'" alt="'+esc(b.x)+'" loading="lazy">'+(b.x?'<figcaption>'+esc(b.x)+'</figcaption>':'')+'</figure>';
+  if(b.t==="v")return '<div class="video"><iframe src="'+esc(b.u)+'" title="Video" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen"></iframe></div>';
   return '<p>'+esc(b.x)+'</p>';
  }).join("");
 }
+
+/* vista previa para el panel del equipo: la misma maqueta que ve el lector */
+window.JRPreview=function(n){var o=Object.assign({id:"vista-previa",tags:[],min:1,real:true},n);o.real=true;return '<div class="preview">'+articleHTML(o,0,null)+'</div>'};
 
 /* ---------- Lectura: una nota por pantalla y pase al estilo feed ----------
    Al llegar al final de una nota aparece una bola con flecha. Si seguís deslizando hacia abajo, su aro se va llenando
@@ -242,7 +256,8 @@ function articleHTML(n,idx,prev){
  '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
  '<p class="byline">'+authorHTML(n,true)+' · '+ph("[FECHA]")+' · '+n.min+' min de lectura'+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
- (JRX.enabled?'<div class="art-tools"><button class="save" type="button" data-save="'+n.id+'" aria-pressed="'+(FAV[n.id]?"true":"false")+'">'+SAVE_ICON+'<span>'+(FAV[n.id]?"Guardada":"Guardar")+'</span></button></div>':'')+
+ (JRX.enabled&&n.real?'<div class="art-tools"><button class="save" type="button" data-save="'+n.id+'" aria-pressed="'+(FAV[n.id]?"true":"false")+'">'+SAVE_ICON+'<span>'+(FAV[n.id]?"Guardada":"Guardar")+'</span></button></div>':'')+
+ (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover"><img src="'+esc(n.img)+'" alt="" loading="eager"></figure>':'')+
  '<div class="dek"><p class="lbl">Resumen'+(n.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(f.resumen)+'</p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return '<li><a class="chip" href="#portada?tema='+encodeURIComponent(t)+'">'+esc(t)+'</a></li>'}).join("")+'</ul></div>'+
  '<div class="body">'+bodyHTML(n,false)+'</div>'+
  '<aside class="cite" aria-label="Cómo citar"><p class="lbl">Cómo citar</p><p id="c-'+n.id+'">'+(n.autor?ph("[APELLIDO, N.]"):"Anónimo")+' ('+ph("[AÑO]")+'). '+esc(n.titulo)+'. '+ph("[NOMBRE DE LA REVISTA]")+', '+ph("[VOL.]")+'('+ph("[N.º]")+'). '+ph("[ENLACE]")+'</p><button class="btn btn-line" type="button" data-copy="c-'+n.id+'">Copiar cita</button></aside></article>';

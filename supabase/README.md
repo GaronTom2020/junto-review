@@ -126,6 +126,15 @@ on conflict (key) do update set value = excluded.value;
 
 500 MB de base, 1 GB de archivos, 5 GB de transferencia por mes y hasta 50.000 usuarios activos al mes. Para un club alcanza con mucho margen.
 
+## Parte G · Imágenes, videos y orden de las notas (v7)
+
+Si ya tenías el proyecto andando, copiá el contenido de `supabase/v7-imagenes-orden.sql` en **SQL Editor → New query → Run** (se puede correr más de una vez). Agrega la imagen de portada de cada nota, el orden en el sitio y un bucket público `imagenes`. Hasta que lo corras, el sitio sigue funcionando igual y el panel te avisa qué falta cuando intentás guardar con imágenes u orden.
+
+- **Imágenes:** en el panel, dentro de una nota, «Insertar imagen» o «Subir imagen de portada». Se achican en el navegador (máx. 1600 px, JPG) antes de subirse: unos 200 a 400 KB cada una, así que el 1 GB gratis rinde para miles. Solo el equipo puede subir.
+- **Videos:** no se suben. Pegás un enlace de YouTube o Vimeo con «Insertar video» y la nota lo incrusta.
+- **Orden:** en la pestaña Notas, Subir / Bajar / Poner en portada. La primera es la tapa. Las notas nuevas publicadas entran primero.
+- **Números:** al crear o editar un número, tildás las notas que lo componen.
+
 ## Cómo está armado
 
 | Archivo | Para qué |

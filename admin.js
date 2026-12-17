@@ -13,7 +13,7 @@ function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeri
 function author(s){var a=s.submission_authors;return Array.isArray(a)?a[0]||{}:a||{}}
 function slug(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nota"}
 function sure(t){return window.confirm(t)}
-function fail(e){S.err=(e&&e.message)||"No se pudo completar. Probá de nuevo.";S.msg="";draw()}
+function fail(e){S.err=sqlHint(e)||"No se pudo completar. Probá de nuevo.";S.msg="";draw()}
 
 function load(){
  S.err="";
@@ -83,15 +83,29 @@ function loadHist(){
  var s=S.sel;if(!s)return;
  JR.adminOutbox(s.id).then(function(r){S.hist=r}).catch(function(e){S.hist=(e&&(e.code==="42P01"||/outbox/.test(e.message||"")))?"off":null}).then(function(){var h=$("#a-hist");if(h&&S.sel&&S.sel.id===s.id)h.innerHTML=histHTML(S.hist)});
 }
+function pubOrder(){
+ return S.notes.filter(function(n){return n.publicada}).sort(function(a,b){
+  var ao=a.orden==null?1e9:a.orden,bo=b.orden==null?1e9:b.orden;
+  return ao-bo||(new Date(b.publicada_en||0)-new Date(a.publicada_en||0));
+ });
+}
 function notasHTML(){
+ var pub=pubOrder(),dr=S.notes.filter(function(n){return !n.publicada});
+ function row(n,i,isPub){
+  var pos=isPub?(i===0?"Portada":"N.º "+(i+1))+" · ":"";
+  var ctl=isPub?'<div class="ord"><button class="btn btn-line sm" type="button" data-mv="up" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Subir «'+esc(n.titulo)+'»">Subir</button><button class="btn btn-line sm" type="button" data-mv="down" data-id="'+esc(n.id)+'"'+(i===pub.length-1?" disabled":"")+' aria-label="Bajar «'+esc(n.titulo)+'»">Bajar</button><button class="btn btn-line sm" type="button" data-mv="top" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Poner «'+esc(n.titulo)+'» en portada">Poner en portada</button></div>':"";
+  return '<li><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+pos+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button>'+ctl+'</li>';
+ }
  return '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="new-note">Nueva nota</button></div>'+
- (S.notes.length?'<ul class="adm-list">'+S.notes.map(function(n){return '<li><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay notas. Publicá una desde un envío o creá una nueva.</p>');
+ (pub.length?'<h2 class="adm-h">En el sitio, en este orden</h2><p class="note">La primera es la nota de tapa de la portada y la que abre «Leer las últimas notas».</p><ul class="adm-list">'+pub.map(function(n,i){return row(n,i,true)}).join("")+'</ul>':"")+
+ (dr.length?'<h2 class="adm-h">Borradores</h2><ul class="adm-list">'+dr.map(function(n,i){return row(n,i,false)}).join("")+'</ul>':"")+
+ (S.notes.length?"":'<p class="list-empty">Todavía no hay notas. Publicá una desde un envío o creá una nueva.</p>');
 }
 function editorHTML(n){
  var isNew=!n._exists;
  var opts='<option value="">Sin número</option>'+S.issues.map(function(i){var v=i.vol+"-"+i.n;return '<option value="'+v+'"'+((n.vol===i.vol&&n.numero===i.n)?" selected":"")+'>Vol. '+i.vol+' · N.º '+i.n+' · '+esc(i.nombre)+'</option>'}).join("");
  return '<button class="back" type="button" data-act="back">← Notas</button><h2 class="adm-h">'+(isNew?"Nueva nota":"Editar nota")+'</h2>'+msgHTML()+
- '<form id="note-form" novalidate>'+
+ '<div class="ed-grid"><form id="note-form" novalidate>'+
  '<div class="field"><label for="n-titulo">Título</label><input id="n-titulo" type="text" value="'+esc(n.titulo)+'"></div>'+
  '<div class="field"><label for="n-id">Dirección de la nota (id)</label><input id="n-id" type="text" value="'+esc(n.id)+'"'+(isNew?"":" readonly")+'><p class="count" style="text-align:left">Queda como #nota-<i>id</i>. No se puede cambiar después.</p></div>'+
  '<div class="field"><label for="n-linea">Línea</label><select id="n-linea"><option'+(n.linea==="Periodismo"?" selected":"")+'>Periodismo</option><option'+(n.linea==="Académico"?" selected":"")+'>Académico</option></select></div>'+
@@ -100,16 +114,19 @@ function editorHTML(n){
  '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
  '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
- '<div class="field"><label for="n-cuerpo">Texto</label><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Una línea que empieza con «## » es un intertítulo; con «&gt; », una cita destacada.</p></div>'+
+ '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
+ '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button></div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. «## » al principio es un intertítulo; «&gt; », una cita destacada; <code>![pie de foto](https://…)</code> una imagen; <code>@video https://…</code> un video de YouTube o Vimeo.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
- '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'</div></form>';
+ '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'<button class="btn btn-line only-m" type="button" data-act="toggle-prev">Ver vista previa</button></div></form>'+
+ '<aside class="ed-prev" id="ed-prev" aria-label="Vista previa"><p class="lbl">Vista previa</p><div id="prev-body"></div></aside></div>';
 }
 function numerosHTML(){
  var i=S.iss||{vol:"",anio:new Date().getFullYear(),n:"",nombre:"",fecha:"",pdf:""};
  return (S.issues.length?'<ul class="adm-list">'+S.issues.map(function(x){return '<li><button class="adm-row" type="button" data-iss="'+x.vol+'-'+x.n+'"><span class="ar-t">Vol. '+x.vol+' · N.º '+x.n+' · '+esc(x.nombre)+'</span><span class="ar-m">'+x.anio+(x.fecha?' · '+esc(x.fecha):'')+'</span></button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay números.</p>')+
  msgHTML()+'<h2 class="adm-h">'+(S.iss&&S.iss._exists?"Editar número":"Agregar número")+'</h2><form id="iss-form" novalidate>'+
  [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
+ '<fieldset class="pick"><legend>Notas de este número</legend>'+(S.notes.length?S.notes.map(function(x){var inThis=S.iss&&S.iss._exists&&x.vol===S.iss.vol&&x.numero===S.iss.n,other=x.vol!=null&&!inThis;return '<label class="check-row"><input type="checkbox" data-nn="'+esc(x.id)+'"'+(inThis?" checked":"")+'> '+esc(x.titulo)+(other?' <span class="note" style="display:inline">(hoy en Vol. '+x.vol+' N.º '+x.numero+')</span>':'')+(x.publicada?'':' <span class="note" style="display:inline">(borrador)</span>')+'</label>'}).join(""):'<p class="note">Todavía no hay notas para sumar.</p>')+'</fieldset>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>';
 }
 function suscriptoresHTML(){
@@ -123,11 +140,13 @@ function suscriptoresHTML(){
 }
 function draw(){
  var b=box();if(!b)return;
+ if(S.tab==="notas"&&S.ed)syncEd();
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
  else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():numerosHTML())}
  b.innerHTML=h;
+ if(S.tab==="notas"&&S.ed)updatePrev();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
   var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
@@ -142,8 +161,20 @@ function noteFromForm(){
  var mins=parseInt($("#n-min").value,10)||Math.max(1,Math.ceil(words/200));
  return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,titulo:$("#n-titulo").value.trim(),
   autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
-  resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null};
+  resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null,portada_img:($("#n-portada").value.trim()||null),orden:S.ed?S.ed.orden:undefined};
 }
+function syncEd(){if(S.ed&&$("#note-form")){var keep=S.ed,v=noteFromForm();S.ed=Object.assign({},keep,v,{_exists:keep._exists})}}
+function frontOrder(){var os=S.notes.map(function(n){return n.orden}).filter(function(o){return o!=null});return os.length?Math.min.apply(null,os)-10:0}
+var prevT=0;
+function updatePrev(){
+ clearTimeout(prevT);prevT=setTimeout(function(){
+  var b=$("#prev-body");if(!b||!$("#note-form")||!window.JRPreview)return;
+  var n=noteFromForm();b.innerHTML=window.JRPreview({titulo:n.titulo||"Sin título",linea:n.linea,nivel:n.nivel,autor:n.autor,tags:n.tags,min:n.min,resumen:n.resumen,cuerpo:n.cuerpo,img:n.portada_img});
+ },120);
+}
+function compress(file){return new Promise(function(res,rej){var img=new Image,u=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(function(b){b?res(b):rej(new Error("No se pudo procesar la imagen."))},"image/jpeg",.82)};img.onerror=function(){URL.revokeObjectURL(u);rej(new Error("Ese archivo no parece una imagen."))};img.src=u})}
+function insertAtCursor(ta,txt){var p=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p)+txt+ta.value.slice(ta.selectionEnd==null?p:ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=p+txt.length}
+function sqlHint(e){var m=(e&&e.message)||"";return /portada_img|orden|imagenes|bucket/i.test(m)?"Falta instalar lo nuevo en Supabase: corré supabase/v7-imagenes-orden.sql en el SQL Editor y probá de nuevo.":m}
 function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
@@ -161,10 +192,21 @@ document.addEventListener("click",function(e){
  if(t.dataset.sub){S.hist=null;S.sel=S.subs.filter(function(s){return s.id===t.dataset.sub})[0]||null;S.msg="";S.err="";draw();window.scrollTo(0,0);return}
  if(t.dataset.note){var n=S.notes.filter(function(x){return x.id===t.dataset.note})[0];if(n){S.ed=Object.assign({_exists:true},n);S.msg="";S.err="";draw();window.scrollTo(0,0)}return}
  if(t.dataset.iss){var p=parseIssue(t.dataset.iss),i=S.issues.filter(function(x){return x.vol===p.vol&&x.n===p.numero})[0];if(i){S.iss=Object.assign({_exists:true},i);S.msg="";draw()}return}
+ if(t.dataset.mv){
+  var ids=pubOrder().map(function(n){return n.id}),ix=ids.indexOf(t.dataset.id);if(ix<0)return;
+  var it=ids.splice(ix,1)[0];
+  if(t.dataset.mv==="up")ids.splice(Math.max(0,ix-1),0,it);else if(t.dataset.mv==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
+  t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
  var act=t.dataset.act;if(!act)return;
+ if(act==="toggle-prev"){var pv=$("#ed-prev");pv.classList.toggle("show");t.textContent=pv.classList.contains("show")?"Ocultar vista previa":"Ver vista previa";if(pv.classList.contains("show"))pv.scrollIntoView({behavior:"smooth",block:"start"});return}
+ if(act==="img-body"||act==="img-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
+ if(act==="video"){
+  var vu=(window.prompt("Pegá el enlace del video (YouTube o Vimeo):")||"").trim();if(!vu)return;
+  if(!/^https:\/\/((www\.|m\.)?youtube\.com\/|youtu\.be\/|(www\.)?vimeo\.com\/)/.test(vu)){$("#img-msg").textContent="Ese enlace no es de YouTube ni de Vimeo, o no empieza con https.";return}
+  insertAtCursor($("#n-cuerpo"),"\n\n@video "+vu+"\n\n");$("#img-msg").textContent="Video insertado. Mirá la vista previa.";updatePrev();return}
  if(act==="back"){S.sel=null;S.ed=null;S.msg="";S.err="";draw();return}
  if(act==="iss-new"){S.iss=null;S.msg="";draw();return}
- if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false};S.msg="";draw();return}
+ if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false,orden:null,portada_img:null};S.msg="";draw();return}
  if(act==="save-sub"&&S.sel){
   var s=S.sel,patch={estado:$("#a-estado").value,notas_internas:$("#a-notas").value};
   JR.adminUpdateSubmission(s.id,patch).then(function(){s.estado=patch.estado;s.notas_internas=patch.notas_internas;say("Guardado.")}).catch(fail);return}
@@ -199,19 +241,33 @@ document.addEventListener("submit",function(e){
   if(!/^[a-z0-9-]+$/.test(n.id)){S.err="La dirección solo puede tener minúsculas, números y guiones.";draw();return}
   if(!S.ed._exists&&S.notes.some(function(x){return x.id===n.id})){S.err="Ya hay una nota con esa dirección.";draw();return}
   var sub=n.submission_id;
+  if(n.publicada&&n.orden==null)n.orden=frontOrder();
   JR.adminSaveNote(n).then(function(){return sub&&n.publicada?JR.adminUpdateSubmission(sub,{estado:"publicado"}):null}).then(function(){return load()}).then(function(){S.ed=null;S.tab="notas";say(n.publicada?"Nota guardada y publicada.":"Nota guardada como borrador.")}).catch(fail);
  }
  if(e.target.id==="iss-form"){
   e.preventDefault();
   var r={vol:parseInt($("#i-vol").value,10),n:parseInt($("#i-n").value,10),anio:parseInt($("#i-anio").value,10),nombre:$("#i-nombre").value.trim(),fecha:$("#i-fecha").value.trim()||null,pdf:$("#i-pdf").value.trim()||null};
   if(isNaN(r.vol)||isNaN(r.n)||isNaN(r.anio)||!r.nombre){S.err="Completá volumen, número, año y nombre.";draw();return}
-  JR.adminSaveIssue(r).then(function(){return load()}).then(function(){S.iss=null;say("Número guardado.")}).catch(fail);
+  var checked=[].slice.call(document.querySelectorAll("#iss-form [data-nn]:checked")).map(function(x){return x.dataset.nn});
+  var current=S.notes.filter(function(x){return x.vol===r.vol&&x.numero===r.n}).map(function(x){return x.id});
+  var add=checked.filter(function(id){return current.indexOf(id)<0}),rem=current.filter(function(id){return checked.indexOf(id)<0});
+  JR.adminSaveIssue(r).then(function(){return JR.adminAssign(r.vol,r.n,add,rem)}).then(function(){return load()}).then(function(){S.iss=null;say("Número guardado"+(add.length||rem.length?" con sus notas.":"."))}).catch(fail);
  }
 });
 document.addEventListener("change",function(e){
  if(e.target.id!=="m-tpl"||!S.sel)return;
  var t=TPL[e.target.value];if(!t)return;var au=author(S.sel);
  $("#m-asunto").value=t.a(S.sel,au);$("#m-cuerpo").value=t.c(S.sel,au);
+});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#note-form"))updatePrev()});
+document.addEventListener("change",function(e){
+ if(e.target.id!=="img-file"||!e.target.files||!e.target.files[0])return;
+ var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
+ m.textContent="Achicando y subiendo…";
+ compress(f).then(function(bl){return JR.uploadImage(bl).then(function(u){return {u:u,kb:Math.round(bl.size/1024)}})}).then(function(r){
+  if(mode==="img-cover"){$("#n-portada").value=r.u}else insertAtCursor($("#n-cuerpo"),"\n\n![]("+r.u+")\n\n");
+  m.textContent="Imagen subida ("+r.kb+" KB)."+(mode==="img-cover"?"":" Escribí el pie de foto entre los corchetes, o dejalo vacío.");updatePrev();
+ }).catch(function(err){m.textContent=sqlHint(err)||"No se pudo subir la imagen."});
 });
 window.JRAdmin={mount:mount};
 })();

@@ -36,12 +36,14 @@ JR.init=function(){
 /* ---- Público: notas y números publicados (con la forma de data/notes.json) ---- */
 JR.loadPublic=function(){
  if(!JR.db)return Promise.resolve(null);
+ var notesQ=JR.db.from("notes").select("*").eq("publicada",true).order("orden",{ascending:true,nullsFirst:false}).order("publicada_en",{ascending:false})
+  .then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
  return Promise.all([
-  JR.db.from("notes").select("id,linea,nivel,titulo,tags,min,autor,resumen,cuerpo,vol,numero,publicada_en").eq("publicada",true).order("publicada_en",{ascending:false}),
+  notesQ,
   JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false})
  ]).then(function(r){
   var rows=r[0].data;if(r[0].error||!rows||!rows.length)return null;
-  var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",real:true,vol:x.vol,numero:x.numero}});
+  var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",img:x.portada_img||null,real:true,vol:x.vol,numero:x.numero}});
   var vols={};
   (r[1].data||[]).forEach(function(i){
    var ids=notas.filter(function(n){return n.vol===i.vol&&n.numero===i.n}).map(function(n){return n.id});
@@ -91,6 +93,17 @@ JR.adminUpdateSubmission=function(id,patch){return JR.db.from("submissions").upd
 JR.adminFileUrl=function(path){return JR.db.storage.from("envios").createSignedUrl(path,600).then(need).then(function(d){return d.signedUrl})};
 JR.adminNotes=function(){return JR.db.from("notes").select("*").order("created_at",{ascending:false}).then(need)};
 JR.adminSaveNote=function(row){return JR.db.from("notes").upsert(row,{onConflict:"id"}).then(need)};
+JR.adminReorder=function(ids){return Promise.all(ids.map(function(id,i){return JR.db.from("notes").update({orden:(i+1)*10}).eq("id",id).then(need)}))};
+JR.adminAssign=function(vol,n,addIds,removeIds){
+ var jobs=[];
+ if(addIds.length)jobs.push(JR.db.from("notes").update({vol:vol,numero:n}).in("id",addIds).then(need));
+ if(removeIds.length)jobs.push(JR.db.from("notes").update({vol:null,numero:null}).in("id",removeIds).then(need));
+ return Promise.all(jobs);
+};
+JR.uploadImage=function(blob){
+ var path=uuid()+".jpg";
+ return JR.db.storage.from("imagenes").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return JR.db.storage.from("imagenes").getPublicUrl(path).data.publicUrl});
+};
 JR.adminDeleteNote=function(id){return JR.db.from("notes").delete().eq("id",id).then(need)};
 JR.adminDeleteIssue=function(vol,n){return JR.db.from("issues").delete().eq("vol",vol).eq("n",n).then(need)};
 JR.adminDeleteSubmission=function(s){
