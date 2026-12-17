@@ -1,0 +1,18 @@
+# Evita que Supabase pause el proyecto gratuito por inactividad: una vez por semana hace una consulta de lectura.
+# No usa secretos: lee la URL y la clave públicas de config.js.
+name: Mantener activo Supabase
+on:
+  schedule:
+    - cron: "17 12 * * 1"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consulta liviana a la base
+        run: |
+          URL=$(sed -n 's/.*supabaseUrl:"\([^"]*\)".*/\1/p' config.js)
+          KEY=$(sed -n 's/.*supabaseKey:"\([^"]*\)".*/\1/p' config.js)
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js todavía no está completo; no hay nada que mantener activo."; exit 0; fi
+          curl -fsS "$URL/rest/v1/issues?select=vol&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"

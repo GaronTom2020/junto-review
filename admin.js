@@ -1,0 +1,217 @@
+/* Junto Review · panel del equipo (#admin). Solo funciona con backend y con un mail que esté en la tabla admins.
+   Envíos (leer, cambiar estado, responder, publicar), notas publicadas (editar, despublicar) y números. */
+(function(){
+"use strict";
+var JR=window.JR;
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var LV=["","Abierto","Editado","Arbitrado"];
+var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
+var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
+function box(){return $("#admin-body")}
+function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
+function author(s){var a=s.submission_authors;return Array.isArray(a)?a[0]||{}:a||{}}
+function slug(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nota"}
+function sure(t){return window.confirm(t)}
+function fail(e){S.err=(e&&e.message)||"No se pudo completar. Probá de nuevo.";S.msg="";draw()}
+
+function load(){
+ S.err="";
+ return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3]}).catch(fail);
+}
+function mount(){
+ $("#admin-mail").textContent=JR.user.email||"";
+ S.tab="envios";S.sel=null;S.ed=null;S.iss=null;S.msg="";
+ box().innerHTML='<p class="note">Cargando…</p>';
+ load().then(draw);
+}
+
+/* ---------- vistas ---------- */
+function tabsHTML(){
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+}
+function msgHTML(){return (S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")}
+function enviosHTML(){
+ var counts={};S.subs.forEach(function(s){counts[s.estado]=(counts[s.estado]||0)+1});
+ var chips='<div class="chips-row"><button class="chip" type="button" data-filtro="" aria-pressed="'+(S.filtro==="")+'">Todas '+S.subs.length+'</button>'+Object.keys(ESTADOS).map(function(k){return '<button class="chip" type="button" data-filtro="'+k+'" aria-pressed="'+(S.filtro===k)+'">'+ESTADOS[k]+' '+(counts[k]||0)+'</button>'}).join("")+'</div>';
+ var list=S.subs.filter(function(s){return !S.filtro||s.estado===S.filtro});
+ if(!list.length)return chips+'<p class="list-empty">No hay envíos en esta vista.</p>';
+ return chips+'<ul class="adm-list">'+list.map(function(s){
+  return '<li><button class="adm-row" type="button" data-sub="'+esc(s.id)+'"><span class="ar-t">'+esc(s.titulo)+'</span><span class="ar-m">'+esc(s.track)+' · '+esc(s.linea||s.tipo)+' · '+LV[s.nivel]+' · '+(s.modo==="anonimo"?"Anónimo":"Con nombre")+' · '+fecha(s.created_at)+'</span><span class="ar-s st-'+esc(s.estado)+'">'+esc(ESTADOS[s.estado]||s.estado)+'</span></button></li>';
+ }).join("")+'</ul>';
+}
+function replyLink(s){
+ var a=author(s),site=location.origin+location.pathname;
+ var body=(a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\nRecibimos tu pieza «"+s.titulo+"». Tu número de seguimiento es "+s.track+".\n\nPodés ver en qué etapa está entrando a "+site+"#enviar, en «Consultar el estado», con ese número y este mail.\n\nEquipo editorial de Junto\nCírculo de Ciencias Políticas · UCEMA";
+ return "https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(a.email||"")+"&su="+encodeURIComponent("Junto · Tu pieza · Seguimiento "+s.track)+"&body="+encodeURIComponent(body);
+}
+function detailHTML(s){
+ var a=author(s);
+ var texto=s.enlace?'<a href="'+esc(s.enlace)+'" target="_blank" rel="noopener">'+esc(s.enlace)+'</a>':(s.archivo?'<a id="a-file" href="#" target="_blank" rel="noopener">'+esc(s.archivo_nombre||"Archivo adjunto")+' (generando enlace…)</a>':"—");
+ return '<button class="back" type="button" data-act="back">← Envíos</button>'+
+ '<h2 class="adm-h">'+esc(s.titulo)+'</h2>'+msgHTML()+
+ '<dl class="facts"><div><dt>Seguimiento</dt><dd>'+esc(s.track)+'</dd></div><div><dt>Tipo</dt><dd>'+esc(s.tipo)+' · '+esc(s.linea||"")+'</dd></div><div><dt>Sello pedido</dt><dd>'+LV[s.nivel]+'</dd></div>'+
+ '<div><dt>Cómo figura</dt><dd>'+(s.modo==="anonimo"?"Anónimo (no mostrar el nombre en la nota)":"Con nombre")+'</dd></div>'+
+ '<div><dt>Contacto (solo equipo)</dt><dd>'+(a.nombre?esc(a.nombre)+' · ':"")+esc(a.email||"")+'</dd></div>'+
+ '<div><dt>Resumen</dt><dd>'+esc(s.resumen)+'</dd></div><div><dt>Texto</dt><dd>'+texto+'</dd></div><div><dt>Recibida</dt><dd>'+fecha(s.created_at)+'</dd></div></dl>'+
+ '<div class="field"><label for="a-estado">Estado</label><select id="a-estado">'+Object.keys(ESTADOS).map(function(k){return '<option value="'+k+'"'+(k===s.estado?" selected":"")+'>'+ESTADOS[k]+'</option>'}).join("")+'</select></div>'+
+ '<div class="field"><label for="a-notas">Notas internas (no las ve el autor)</label><textarea id="a-notas">'+esc(s.notas_internas||"")+'</textarea></div>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="save-sub">Guardar estado y notas</button><a class="btn btn-line" href="'+replyLink(s)+'" target="_blank" rel="noopener">Responder al autor</a><button class="btn btn-line" type="button" data-act="publish">Publicar como nota</button></div>'+
+ '<h3 class="adm-h">Enviar un mail al autor</h3>'+
+ '<p class="note">Sale desde la casilla del club y queda registrado acá abajo. Para: <b>'+esc(a.email||"")+'</b></p>'+
+ '<div class="field"><label for="m-tpl">Plantilla</label><select id="m-tpl"><option value="">Escribir desde cero</option>'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join("")+'</select></div>'+
+ '<div class="field"><label for="m-asunto">Asunto</label><input id="m-asunto" type="text"></div>'+
+ '<div class="field"><label for="m-cuerpo">Mensaje</label><textarea id="m-cuerpo" style="min-height:11rem"></textarea></div>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="send-mail">Enviar mail</button></div>'+
+ '<div id="a-hist" class="hist" aria-live="polite"></div>'+
+ '<h3 class="adm-h">Zona de riesgo</h3><div class="ok-actions"><button class="btn btn-danger" type="button" data-act="del-sub">Eliminar este envío</button></div>';
+}
+var TPL={
+ recibida:{n:"Recibimos tu pieza",a:function(s,a){return "Junto · Recibimos tu pieza · Seguimiento "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\nRecibimos tu pieza «"+s.titulo+"». Tu número de seguimiento es "+s.track+".\n\nPodés ver en qué etapa está entrando a "+location.origin+location.pathname+"#enviar, en «Consultar el estado», con ese número y este mail.\n\nEquipo editorial de Junto\nCírculo de Ciencias Políticas · UCEMA"}},
+ devuelta:{n:"Devolución con comentarios",a:function(s,a){return "Junto · Comentarios sobre tu pieza · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\nLeímos «"+s.titulo+"» y te dejamos estos comentarios para que la ajustes:\n\n[COMENTARIOS]\n\nCuando la tengas, respondé a este mail con la nueva versión.\n\nEquipo editorial de Junto"}},
+ aceptada:{n:"Pieza aceptada",a:function(s,a){return "Junto · Tu pieza fue aceptada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n¡Buenas noticias! «"+s.titulo+"» fue aceptada y va a salir en el número [VOL./N.º].\n\nTe avisamos cuando esté publicada.\n\nEquipo editorial de Junto"}},
+ publicada:{n:"Pieza publicada",a:function(s,a){return "Junto · Tu pieza ya está publicada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n«"+s.titulo+"» ya está publicada: "+location.origin+location.pathname+"\n\n¡Gracias por escribir!\n\nEquipo editorial de Junto"}}
+};
+var ESTADO_MAIL={entregado:"Entregado al servicio de mails",sin_configurar:"No salió: falta configurar el servicio de mails",en_cola:"En cola"};
+function histHTML(rows){
+ if(rows===null)return "";
+ if(rows==="off")return '<p class="note">El envío de mails desde el panel todavía no está instalado (Parte F de la guía). Mientras tanto, usá «Responder al autor».</p>';
+ if(!rows.length)return '<p class="note">Todavía no se mandó ningún mail por este envío.</p>';
+ return '<h4 class="hist-h">Mails enviados</h4><ul class="adm-list">'+rows.map(function(r){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(r.asunto)+'</span><span class="ar-m">'+fecha(r.created_at)+' · por '+esc(r.enviado_por||"")+' · a '+esc(r.para)+'</span><span class="ar-s st-'+(r.estado==="entregado"?"publicado":"recibido")+'">'+esc(ESTADO_MAIL[r.estado]||r.estado)+'</span></div></li>'}).join("")+'</ul>';
+}
+function loadHist(){
+ var s=S.sel;if(!s)return;
+ JR.adminOutbox(s.id).then(function(r){S.hist=r}).catch(function(e){S.hist=(e&&(e.code==="42P01"||/outbox/.test(e.message||"")))?"off":null}).then(function(){var h=$("#a-hist");if(h&&S.sel&&S.sel.id===s.id)h.innerHTML=histHTML(S.hist)});
+}
+function notasHTML(){
+ return '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="new-note">Nueva nota</button></div>'+
+ (S.notes.length?'<ul class="adm-list">'+S.notes.map(function(n){return '<li><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay notas. Publicá una desde un envío o creá una nueva.</p>');
+}
+function editorHTML(n){
+ var isNew=!n._exists;
+ var opts='<option value="">Sin número</option>'+S.issues.map(function(i){var v=i.vol+"-"+i.n;return '<option value="'+v+'"'+((n.vol===i.vol&&n.numero===i.n)?" selected":"")+'>Vol. '+i.vol+' · N.º '+i.n+' · '+esc(i.nombre)+'</option>'}).join("");
+ return '<button class="back" type="button" data-act="back">← Notas</button><h2 class="adm-h">'+(isNew?"Nueva nota":"Editar nota")+'</h2>'+msgHTML()+
+ '<form id="note-form" novalidate>'+
+ '<div class="field"><label for="n-titulo">Título</label><input id="n-titulo" type="text" value="'+esc(n.titulo)+'"></div>'+
+ '<div class="field"><label for="n-id">Dirección de la nota (id)</label><input id="n-id" type="text" value="'+esc(n.id)+'"'+(isNew?"":" readonly")+'><p class="count" style="text-align:left">Queda como #nota-<i>id</i>. No se puede cambiar después.</p></div>'+
+ '<div class="field"><label for="n-linea">Línea</label><select id="n-linea"><option'+(n.linea==="Periodismo"?" selected":"")+'>Periodismo</option><option'+(n.linea==="Académico"?" selected":"")+'>Académico</option></select></div>'+
+ '<div class="field"><label for="n-nivel">Sello</label><select id="n-nivel">'+[1,2,3].map(function(k){return '<option value="'+k+'"'+(+n.nivel===k?" selected":"")+'>'+LV[k]+'</option>'}).join("")+'</select></div>'+
+ '<div class="field"><label for="n-autor">Autor/a (vacío = Anónimo)</label><input id="n-autor" type="text" value="'+esc(n.autor||"")+'"></div>'+
+ '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
+ '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
+ '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
+ '<div class="field"><label for="n-cuerpo">Texto</label><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Una línea que empieza con «## » es un intertítulo; con «&gt; », una cita destacada.</p></div>'+
+ '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
+ '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'</div></form>';
+}
+function numerosHTML(){
+ var i=S.iss||{vol:"",anio:new Date().getFullYear(),n:"",nombre:"",fecha:"",pdf:""};
+ return (S.issues.length?'<ul class="adm-list">'+S.issues.map(function(x){return '<li><button class="adm-row" type="button" data-iss="'+x.vol+'-'+x.n+'"><span class="ar-t">Vol. '+x.vol+' · N.º '+x.n+' · '+esc(x.nombre)+'</span><span class="ar-m">'+x.anio+(x.fecha?' · '+esc(x.fecha):'')+'</span></button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay números.</p>')+
+ msgHTML()+'<h2 class="adm-h">'+(S.iss&&S.iss._exists?"Editar número":"Agregar número")+'</h2><form id="iss-form" novalidate>'+
+ [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
+ '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>';
+}
+function suscriptoresHTML(){
+ if(S.suscr===null)return '<p class="note">Las suscripciones todavía no están instaladas: volvé a correr <code>supabase/schema.sql</code> en Supabase.</p>';
+ var ok=S.suscr.filter(function(x){return x.confirmado}),pend=S.suscr.length-ok.length;
+ return '<p class="note">'+ok.length+' confirmados · '+pend+' pendientes de confirmar. Solo los confirmados aceptaron recibir mails.</p>'+
+ '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="copy-subs">Copiar mails confirmados</button><button class="btn btn-line" type="button" data-act="csv-subs">Descargar CSV</button></div>'+
+ '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde la casilla del club (Gmail permite unos 500 por día). Gmail no deja personalizar la baja: pedí que respondan «baja» y borralos acá.</p>'+
+ '<p class="note" id="subs-msg" role="status"></p>'+
+ (S.suscr.length?'<ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
+}
+function draw(){
+ var b=box();if(!b)return;
+ var h="";
+ if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
+ else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():numerosHTML())}
+ b.innerHTML=h;
+ if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
+ if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
+  var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
+ }
+}
+
+/* ---------- acciones ---------- */
+function say(t){S.msg=t;S.err="";draw();window.scrollTo(0,0)}
+function parseIssue(v){var p=String(v).split("-");return p.length===2?{vol:+p[0],numero:+p[1]}:{vol:null,numero:null}}
+function noteFromForm(){
+ var num=parseIssue($("#n-num").value),body=$("#n-cuerpo").value,words=body.trim()?body.trim().split(/\s+/).length:0;
+ var mins=parseInt($("#n-min").value,10)||Math.max(1,Math.ceil(words/200));
+ return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,titulo:$("#n-titulo").value.trim(),
+  autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
+  resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null};
+}
+function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
+document.addEventListener("click",function(e){
+ var b=box();if(!b||!b.contains(e.target))return;
+ var t=e.target.closest("button,a");if(!t)return;
+ if(t.dataset.delsub){if(!sure("¿Eliminar a "+t.dataset.delsub+" de la lista?"))return;JR.adminDeleteSubscriber(t.dataset.delsub).then(function(){return load()}).then(function(){say("Suscriptor eliminado.")}).catch(fail);return}
+ if(t.dataset.act==="copy-subs"||t.dataset.act==="csv-subs"){
+  var okm=(S.suscr||[]).filter(function(x){return x.confirmado}).map(function(x){return x.email});
+  var mm=$("#subs-msg");
+  if(!okm.length){mm.textContent="No hay suscriptores confirmados.";return}
+  if(t.dataset.act==="csv-subs"){var bl=new Blob(["email,confirmado,fecha\n"+(S.suscr||[]).map(function(x){return x.email+","+x.confirmado+","+x.created_at}).join("\n")],{type:"text/csv"}),u=URL.createObjectURL(bl),an=document.createElement("a");an.href=u;an.download="suscriptores.csv";document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);mm.textContent="Descargado.";return}
+  var txt=okm.join(", ");
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){mm.textContent=okm.length+" mails copiados."},function(){mm.textContent="Tu navegador no dejó copiar solo: copiá los mails de la ventana que se abrió.";window.prompt("Copiá los mails:",txt)});return}
+ if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();return}
+ if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}
+ if(t.dataset.sub){S.hist=null;S.sel=S.subs.filter(function(s){return s.id===t.dataset.sub})[0]||null;S.msg="";S.err="";draw();window.scrollTo(0,0);return}
+ if(t.dataset.note){var n=S.notes.filter(function(x){return x.id===t.dataset.note})[0];if(n){S.ed=Object.assign({_exists:true},n);S.msg="";S.err="";draw();window.scrollTo(0,0)}return}
+ if(t.dataset.iss){var p=parseIssue(t.dataset.iss),i=S.issues.filter(function(x){return x.vol===p.vol&&x.n===p.numero})[0];if(i){S.iss=Object.assign({_exists:true},i);S.msg="";draw()}return}
+ var act=t.dataset.act;if(!act)return;
+ if(act==="back"){S.sel=null;S.ed=null;S.msg="";S.err="";draw();return}
+ if(act==="iss-new"){S.iss=null;S.msg="";draw();return}
+ if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false};S.msg="";draw();return}
+ if(act==="save-sub"&&S.sel){
+  var s=S.sel,patch={estado:$("#a-estado").value,notas_internas:$("#a-notas").value};
+  JR.adminUpdateSubmission(s.id,patch).then(function(){s.estado=patch.estado;s.notas_internas=patch.notas_internas;say("Guardado.")}).catch(fail);return}
+ if(act==="del-sub"&&S.sel){
+  if(!sure("¿Eliminar para siempre este envío, su contacto y su archivo? Esto no se puede deshacer."))return;
+  var ds=S.sel;JR.adminDeleteSubmission(ds).then(function(){return load()}).then(function(){S.sel=null;say("Envío eliminado.")}).catch(fail);return}
+ if(act==="del-note"&&S.ed){
+  if(!sure("¿Eliminar la nota «"+S.ed.titulo+"»? Deja de verse en el sitio y se borra de las guardadas de los lectores. No se puede deshacer."))return;
+  var dn=S.ed.id;JR.adminDeleteNote(dn).then(function(){return load()}).then(function(){S.ed=null;say("Nota eliminada.")}).catch(fail);return}
+ if(act==="del-iss"&&S.iss){
+  if(!sure("¿Eliminar el número «"+S.iss.nombre+"»? Sus notas no se borran: quedan sin número."))return;
+  var di=S.iss;JR.adminDeleteIssue(di.vol,di.n).then(function(){return load()}).then(function(){S.iss=null;say("Número eliminado.")}).catch(fail);return}
+ if(act==="send-mail"&&S.sel){
+  var ms=S.sel,au=author(ms),subj=$("#m-asunto").value.trim(),body=$("#m-cuerpo").value.trim();
+  if(!au.email){S.err="Este envío no tiene mail de contacto.";draw();return}
+  if(!subj||body.length<10){var hh=$("#a-hist");hh.innerHTML='<p class="err" role="alert">Completá el asunto y el mensaje.</p>';return}
+  if(/\[[A-ZÁÉÍÓÚ\/\.º ]+\]/.test(body)&&!sure("El mensaje todavía tiene algo entre corchetes sin completar. ¿Enviarlo igual?"))return;
+  if(!sure("¿Enviar este mail a "+au.email+"?"))return;
+  t.disabled=true;
+  JR.adminSendMail({para:au.email,asunto:subj,cuerpo:body,submission_id:ms.id}).then(function(){S.hist=null;return JR.adminOutbox(ms.id)}).then(function(r){S.hist=r;var h=$("#a-hist");if(h)h.innerHTML=histHTML(r);t.disabled=false}).catch(function(e){t.disabled=false;var h=$("#a-hist");if(h)h.innerHTML='<p class="err" role="alert">'+((e&&(e.code==="42P01"||/outbox/.test(e.message||"")))?"El envío de mails todavía no está instalado (Parte F de la guía).":"No se pudo enviar. Probá de nuevo.")+'</p>'});
+  return}
+ if(act==="publish"&&S.sel){
+  var s2=S.sel,a=author(s2);
+  S.tab="notas";S.sel=null;
+  S.ed={_exists:false,id:uniqueId(slug(s2.titulo)),titulo:s2.titulo,linea:s2.linea||"Periodismo",nivel:s2.nivel,autor:s2.modo==="nombre"?(a.nombre||""):"",tags:[],min:"",resumen:s2.resumen,cuerpo:"",vol:null,numero:null,publicada:false,submission_id:s2.id};
+  S.msg="Revisá los campos, pegá el texto final y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";draw();window.scrollTo(0,0);return}
+});
+document.addEventListener("submit",function(e){
+ if(e.target.id==="note-form"){
+  e.preventDefault();var n=noteFromForm();
+  if(n.titulo.length<4){S.err="Falta el título.";draw();return}
+  if(!/^[a-z0-9-]+$/.test(n.id)){S.err="La dirección solo puede tener minúsculas, números y guiones.";draw();return}
+  if(!S.ed._exists&&S.notes.some(function(x){return x.id===n.id})){S.err="Ya hay una nota con esa dirección.";draw();return}
+  var sub=n.submission_id;
+  JR.adminSaveNote(n).then(function(){return sub&&n.publicada?JR.adminUpdateSubmission(sub,{estado:"publicado"}):null}).then(function(){return load()}).then(function(){S.ed=null;S.tab="notas";say(n.publicada?"Nota guardada y publicada.":"Nota guardada como borrador.")}).catch(fail);
+ }
+ if(e.target.id==="iss-form"){
+  e.preventDefault();
+  var r={vol:parseInt($("#i-vol").value,10),n:parseInt($("#i-n").value,10),anio:parseInt($("#i-anio").value,10),nombre:$("#i-nombre").value.trim(),fecha:$("#i-fecha").value.trim()||null,pdf:$("#i-pdf").value.trim()||null};
+  if(isNaN(r.vol)||isNaN(r.n)||isNaN(r.anio)||!r.nombre){S.err="Completá volumen, número, año y nombre.";draw();return}
+  JR.adminSaveIssue(r).then(function(){return load()}).then(function(){S.iss=null;say("Número guardado.")}).catch(fail);
+ }
+});
+document.addEventListener("change",function(e){
+ if(e.target.id!=="m-tpl"||!S.sel)return;
+ var t=TPL[e.target.value];if(!t)return;var au=author(S.sel);
+ $("#m-asunto").value=t.a(S.sel,au);$("#m-cuerpo").value=t.c(S.sel,au);
+});
+window.JRAdmin={mount:mount};
+})();
