@@ -24,9 +24,7 @@
   </a>
   <nav class="nav" id="nav" aria-label="Principal">
    <a href="#portada" data-nav="portada">Portada</a>
-   <a href="#feed" data-nav="feed">Leer</a>
-   <a href="#numeros" data-nav="numeros">Números</a>
-   <a href="#proceso" data-nav="proceso">Proceso</a>
+   <a href="#numeros" data-nav="numeros">Hemeroteca</a>
    <a href="#enviar" data-nav="enviar">Enviar</a>
    <a href="#nosotros" data-nav="nosotros">Nosotros</a>
   </nav>
@@ -86,7 +84,7 @@
     <select id="f-autor"><option value="">Todos</option></select>
    </div>
    <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
-   <a class="link-dark" href="#feed">Leer todo seguido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <a class="link-dark" href="#feed">Leer las últimas notas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
   <div>
    <ol class="list" id="list"></ol>
@@ -123,8 +121,9 @@
    <div class="seal"><dt><span data-meter="2"></span>Editado</dt><dd>Un editor corrige y devuelve comentarios antes de publicar.</dd></div>
    <div class="seal"><dt><span data-meter="3"></span>Arbitrado</dt><dd>Dos revisores leen el trabajo. Es el camino de los textos académicos.</dd></div>
   </dl>
-  <a class="link-dark" href="#proceso">Cómo es el proceso completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  <a class="link-dark" href="#proceso">Cómo se revisa una pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
  </section>
+ <div class="pull-end" id="home-pull"><button class="ball" type="button" data-dir="1" aria-label="Pasar a leer las notas"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para leer las últimas notas</span><span class="pull-t" id="home-pull-t"></span></p></div>
 </section>
 
 <!-- ===== LECTURA (feed y notas) ===== -->
@@ -163,7 +162,7 @@
 <!-- ===== NÚMEROS ===== -->
 <section id="v-numeros" data-view="numeros" hidden>
  <div class="page-wrap">
-  <h1 class="page-title" tabindex="-1">Números</h1>
+  <h1 class="page-title" tabindex="-1">Hemeroteca</h1>
   <p class="lead">Cada entrega queda archivada por volumen y número. Se puede leer en la pantalla o bajar en PDF.</p>
   <div id="vols"></div>
  </div>
@@ -174,76 +173,13 @@
  <div class="book" id="book"></div>
 </section>
 
-<!-- ===== PROCESO ===== -->
-<section id="v-proceso" data-view="proceso" hidden>
- <header class="band on-dark" aria-labelledby="h-proc">
-  <img class="band-arcs" src="assets/svg/arcos-marca.svg" alt="" aria-hidden="true">
-  <div class="band-in">
-   <p class="kicker">Proceso de revisión</p>
-   <h1 id="h-proc" class="band-title" tabindex="-1">Cómo se revisa una pieza</h1>
-   <p class="band-lead">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p>
-  </div>
- </header>
-
- <section class="wide" aria-labelledby="h-etapas">
-  <h2 class="wide-h" id="h-etapas">Qué pasa después de enviar</h2>
-  <ol class="flow">
-   <li><span class="fn" aria-hidden="true">1</span><h3>Recibimos tu pieza</h3><p>Te damos un número de seguimiento y te escribimos al mail que dejaste para confirmarlo.</p></li>
-   <li><span class="fn" aria-hidden="true">2</span><h3>Revisión de formato</h3><p>Chequeamos extensión, citas y que el texto se pueda leer bien en pantalla. Pasa en los tres sellos.</p></li>
-   <li><span class="fn" aria-hidden="true">3</span><h3>Edición o arbitraje</h3><p>Solo si lo elegiste. Es lo que distingue un sello de otro, como se ve más abajo.</p></li>
-   <li><span class="fn" aria-hidden="true">4</span><h3>Publicación</h3><p>La pieza sale en el feed y en el número que corresponda, con su sello y con tu nombre o de forma anónima, como decidiste.</p></li>
-  </ol>
- </section>
-
- <section class="wide tone" aria-labelledby="h-caminos">
-  <h2 class="wide-h" id="h-caminos">Los tres sellos, lado a lado</h2>
-  <div class="cmp-wrap"><table class="cmp">
-   <thead><tr><td></td>
-    <th scope="col"><span data-meter="1"></span>Abierto</th>
-    <th scope="col"><span data-meter="2"></span>Editado</th>
-    <th scope="col"><span data-meter="3"></span>Arbitrado</th></tr></thead>
-   <tbody>
-    <tr><th scope="row">En una frase</th><td data-l="Abierto">Revisión mínima de formato. Es el camino más rápido.</td><td data-l="Editado">Un editor lee el texto y devuelve comentarios antes de publicar.</td><td data-l="Arbitrado">Dos revisores leen el trabajo. Es el camino de los textos académicos.</td></tr>
-    <tr><th scope="row">Quién revisa</th><td data-l="Abierto">El equipo editorial, solo el formato.</td><td data-l="Editado">Un editor.</td><td data-l="Arbitrado">Dos revisores. <span class="ph">[¿DOBLE CIEGO?]</span></td></tr>
-    <tr><th scope="row">Qué recibís</th><td data-l="Abierto">La pieza publicada. <span class="ph">[¿COMENTARIOS DE FORMATO?]</span></td><td data-l="Editado">Comentarios para ajustar la pieza. <span class="ph">[RONDAS]</span></td><td data-l="Arbitrado">Dos informes con observaciones. <span class="ph">[RONDAS]</span></td></tr>
-    <tr><th scope="row">Plazo</th><td data-l="Abierto"><span class="ph">[PLAZO]</span></td><td data-l="Editado"><span class="ph">[PLAZO]</span></td><td data-l="Arbitrado"><span class="ph">[PLAZO]</span></td></tr>
-   </tbody>
-  </table></div>
- </section>
-
- <section class="wide two" aria-labelledby="h-lineas">
-  <div>
-   <h2 class="wide-h" id="h-lineas">Dos líneas</h2>
-   <dl class="facts">
-    <div><dt>Periodismo</dt><dd>De 600 a 1.500 palabras.</dd></div>
-    <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
-   </dl>
-  </div>
-  <div>
-   <h2 class="wide-h" id="h-detalles">Todavía sin definir</h2>
-   <dl class="facts">
-    <div><dt>Criterios de evaluación</dt><dd><span class="ph">[CRITERIOS]</span></dd></div>
-    <div><dt>Política de uso de IA</dt><dd><span class="ph">[POLÍTICA DE IA]</span></dd></div>
-    <div><dt>Licencia</dt><dd><span class="ph">[LICENCIA]</span></dd></div>
-   </dl>
-  </div>
- </section>
-
- <section class="call on-dark" aria-labelledby="h-proc-cta">
-  <div class="call-in">
-   <h2 id="h-proc-cta">Elegí tu sello y mandá la pieza.</h2>
-   <a class="link-light" href="#enviar">Enviar mi pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-  </div>
- </section>
-</section>
-
 <!-- ===== ENVIAR ===== -->
 <section id="v-enviar" data-view="enviar" hidden>
  <div class="send">
   <a class="back" href="#portada">← Portada</a>
   <div id="form-wrap">
    <h1 id="h-enviar" class="page-title" tabindex="-1">Enviar una pieza</h1>
-   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe.</p>
+   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe. <a href="#proceso">Cómo se revisa</a>.</p>
    <form id="form" novalidate>
     <div class="field">
      <label for="f-titulo">Título <span class="req">obligatorio</span></label>
@@ -332,6 +268,52 @@
    <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
   </section>
  </div>
+<div id="proc-wrap">
+ <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p></div>
+<section class="wide" aria-labelledby="h-etapas">
+  <h2 class="wide-h" id="h-etapas">Qué pasa después de enviar</h2>
+  <ol class="flow">
+   <li><span class="fn" aria-hidden="true">1</span><h3>Recibimos tu pieza</h3><p>Te damos un número de seguimiento y te escribimos al mail que dejaste para confirmarlo.</p></li>
+   <li><span class="fn" aria-hidden="true">2</span><h3>Revisión de formato</h3><p>Chequeamos extensión, citas y que el texto se pueda leer bien en pantalla. Pasa en los tres sellos.</p></li>
+   <li><span class="fn" aria-hidden="true">3</span><h3>Edición o arbitraje</h3><p>Solo si lo elegiste. Es lo que distingue un sello de otro, como se ve más abajo.</p></li>
+   <li><span class="fn" aria-hidden="true">4</span><h3>Publicación</h3><p>La pieza sale en el feed y en el número que corresponda, con su sello y con tu nombre o de forma anónima, como decidiste.</p></li>
+  </ol>
+ </section>
+
+ <section class="wide tone" aria-labelledby="h-caminos">
+  <h2 class="wide-h" id="h-caminos">Los tres sellos, lado a lado</h2>
+  <div class="cmp-wrap"><table class="cmp">
+   <thead><tr><td></td>
+    <th scope="col"><span data-meter="1"></span>Abierto</th>
+    <th scope="col"><span data-meter="2"></span>Editado</th>
+    <th scope="col"><span data-meter="3"></span>Arbitrado</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">En una frase</th><td data-l="Abierto">Revisión mínima de formato. Es el camino más rápido.</td><td data-l="Editado">Un editor lee el texto y devuelve comentarios antes de publicar.</td><td data-l="Arbitrado">Dos revisores leen el trabajo. Es el camino de los textos académicos.</td></tr>
+    <tr><th scope="row">Quién revisa</th><td data-l="Abierto">El equipo editorial, solo el formato.</td><td data-l="Editado">Un editor.</td><td data-l="Arbitrado">Dos revisores. <span class="ph">[¿DOBLE CIEGO?]</span></td></tr>
+    <tr><th scope="row">Qué recibís</th><td data-l="Abierto">La pieza publicada. <span class="ph">[¿COMENTARIOS DE FORMATO?]</span></td><td data-l="Editado">Comentarios para ajustar la pieza. <span class="ph">[RONDAS]</span></td><td data-l="Arbitrado">Dos informes con observaciones. <span class="ph">[RONDAS]</span></td></tr>
+    <tr><th scope="row">Plazo</th><td data-l="Abierto"><span class="ph">[PLAZO]</span></td><td data-l="Editado"><span class="ph">[PLAZO]</span></td><td data-l="Arbitrado"><span class="ph">[PLAZO]</span></td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section class="wide two" aria-labelledby="h-lineas">
+  <div>
+   <h2 class="wide-h" id="h-lineas">Dos líneas</h2>
+   <dl class="facts">
+    <div><dt>Periodismo</dt><dd>De 600 a 1.500 palabras.</dd></div>
+    <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
+   </dl>
+  </div>
+  <div>
+   <h2 class="wide-h" id="h-detalles">Todavía sin definir</h2>
+   <dl class="facts">
+    <div><dt>Criterios de evaluación</dt><dd><span class="ph">[CRITERIOS]</span></dd></div>
+    <div><dt>Política de uso de IA</dt><dd><span class="ph">[POLÍTICA DE IA]</span></dd></div>
+    <div><dt>Licencia</dt><dd><span class="ph">[LICENCIA]</span></dd></div>
+   </dl>
+  </div>
+ </section>
+</div>
 </section>
 
 <!-- ===== RESPONDER (solo administración) ===== -->

@@ -554,3 +554,10 @@ html[data-device="desktop"] .admin .facts>div{grid-template-columns:14rem 1fr}
 .sub-in-end{margin-top:var(--s6);padding:var(--s5) 0 0;border-top:1px solid var(--linea)}
 html[data-device="desktop"] .sub-box{max-width:88rem;padding-left:var(--s6);padding-right:var(--s6)}
 .subscribe .sub-box{background:none}
+
+/* Barra a todo el ancho en escritorio; el resto del contenido conserva su medida */
+html[data-device="desktop"] .mast-in{max-width:none;padding-left:clamp(1.5rem,4vw,5rem);padding-right:clamp(1.5rem,4vw,5rem)}
+.proc-head{display:grid;gap:var(--s3);padding-bottom:0}
+#proc-wrap{border-top:1px solid var(--linea);margin-top:var(--s5)}
+.lead a,.about-p a{color:var(--lacre);text-underline-offset:.2em}
+.lead a:hover,.about-p a:hover{color:var(--cuero)}
