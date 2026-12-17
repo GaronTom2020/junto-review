@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+<title>Junto · Círculo de Ciencias Políticas · UCEMA</title>
+<link>https://garontom2020.github.io/junto-review/</link>
+<description>Notas y artículos del Círculo de Ciencias Políticas de UCEMA.</description>
+<language>es-AR</language>
+<atom:link href="https://garontom2020.github.io/junto-review/feed.xml" rel="self" type="application/rss+xml"/>
+
+</channel>
+</rss>
