@@ -1,0 +1,26 @@
+{
+  "_nota": "Datos de ejemplo. Los títulos son ilustrativos y lo que va entre corchetes es un placeholder. autor: null significa que la pieza se publica de forma anónima.",
+  "notas": [
+    {"id":"voto-obligatorio","linea":"Académico","nivel":3,"titulo":"Voto obligatorio y participación: una revisión de literatura","tags":["participación","voto","literatura"],"min":18,"autor":"[AUTOR/A 1]"},
+    {"id":"reforma-electoral","linea":"Periodismo","nivel":2,"titulo":"Lo que dejó el debate sobre la reforma electoral","tags":["participación","reforma","congreso"],"min":6,"autor":"[AUTOR/A 2]"},
+    {"id":"simulacion","linea":"Periodismo","nivel":1,"titulo":"Crónica de nuestra primera simulación de comisión","tags":["debate","simulación","congreso"],"min":4,"autor":"[AUTOR/A 3]"},
+    {"id":"agenda-legislativa","linea":"Académico","nivel":2,"titulo":"Policy brief: transparencia en la agenda legislativa","tags":["transparencia","congreso","reforma"],"min":11,"autor":"[AUTOR/A 1]"},
+    {"id":"graduada","linea":"Periodismo","nivel":2,"titulo":"Entrevista a una graduada de Ciencias Políticas","tags":["entrevista","carrera","debate"],"min":7,"autor":null},
+    {"id":"coaliciones","linea":"Académico","nivel":1,"titulo":"Por qué se rompen las coaliciones: notas de lectura","tags":["coaliciones","congreso","literatura"],"min":9,"autor":"[AUTOR/A 2]"}
+  ],
+  "volumenes": [
+    {
+      "vol": 1,
+      "anio": 2026,
+      "numeros": [
+        {
+          "n": 0,
+          "nombre": "Número cero",
+          "fecha": "[FECHA]",
+          "notas": ["voto-obligatorio","reforma-electoral","simulacion","agenda-legislativa","graduada","coaliciones"],
+          "pdf": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,125 +1,73 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-device="desktop" data-input="mouse">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f2f0e7">
 <title>Junto Review</title>
-<meta name="claude:search" content="Maqueta navegable de una revista digital estudiantil de ciencias políticas, pensada primero para celular. Se hojea una portada con índice filtrable, se lee en un scroll continuo que propone notas similares y se envía una pieza con un formulario corto. Estilo editorial en papel, nogal y verde musgo, con tres hebras de color como sello de nivel de revisión.">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
-<style>
-:root{
- /* Idea: portada asimétrica en verde musgo (color dominante), lacre como único acento, papel y nogal como neutros.
-    Los tres sellos de nivel son las tres hebras del manual: lacre, ocre y verde mar. */
- --nogal:#2a1f17;--cuero:#5b3a26;--salvia:#b4c8a8;--musgo:#3f5a3a;--papel:#f2f0e7;--papel2:#e7e3d4;
- --lacre:#8a3d2b;--ocre:#8a6222;--mar:#3f6b5c;--lacre-l:#d9876f;--ocre-l:#d9ac5e;--mar-l:#8fbfa9;
- --muted:#5a4d41;--linea:rgba(42,31,23,.22);
- --f-display:"Libre Caslon Display",Georgia,serif;--f-text:Georgia,serif;--f-ui:Arial,sans-serif;
- --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.5,.64,1);
- --s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.5rem;--s6:2.5rem;--s7:4.5rem;color-scheme:light}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--papel);color:var(--nogal);font:400 1.0625rem/1.6 var(--f-text)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<style>
-.skip{position:absolute;left:var(--s4);top:-5rem;background:var(--nogal);color:var(--papel);padding:var(--s3) var(--s4);font:700 .875rem var(--f-ui);z-index:100}
-.skip:focus{top:var(--s3)}
-a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lacre);outline-offset:3px}
-.on-dark a:focus-visible,.on-dark button:focus-visible{outline-color:var(--salvia)}
-main:focus{outline:none}
-#progress{position:fixed;inset:0 0 auto 0;height:3px;background:var(--lacre);transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
-.mast{position:sticky;top:0;z-index:50;background:var(--papel);border-bottom:1px solid var(--linea)}
-.mast-in{max-width:70rem;margin:0 auto;padding:0 var(--s4);min-height:3.5rem;display:flex;align-items:center;justify-content:space-between;gap:var(--s4)}
-.brand{display:flex;align-items:center;gap:var(--s3);color:inherit;text-decoration:none;min-height:2.75rem}
-.brand svg{width:1.75rem;height:1.75rem;flex:none}
-.wm{font:400 1.75rem/1 var(--f-display);letter-spacing:-.01em}
-.desc{display:none;font:700 .6875rem/1.2 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-left:var(--s3);border-left:1px solid var(--linea)}
-.mast nav{display:flex;gap:var(--s2)}
-.mast nav a{position:relative;font:700 .8125rem/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--nogal);text-decoration:none;padding:1.05rem .75rem}
-.mast nav a::after{content:"";position:absolute;left:.75rem;right:.75rem;bottom:.6rem;height:2px;background:var(--lacre);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
-.mast nav a:hover::after,.mast nav a[aria-current="page"]::after{transform:scaleX(1)}
-@media (min-width:48rem){.desc{display:block}}
-</style>
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <div id="progress" aria-hidden="true"></div>
 <p id="sr" class="vh" role="status" aria-live="polite"></p>
-<header class="mast">
+
+<header class="mast" id="mast">
  <div class="mast-in">
   <a class="brand" href="#portada" aria-label="Junto, ir a la portada">
-   <svg viewBox="0 0 32 32" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M19 3V16A3 3 0 0 1 13 16" stroke="#8a3d2b"/><path d="M21.5 3V16A5.5 5.5 0 0 1 10.5 16" stroke="#8a6222"/><path d="M24 3V16A8 8 0 0 1 8 16" stroke="#3f6b5c"/></svg>
-   <span class="wm">Junto</span><span class="desc">Círculo de Ciencias Políticas · UCEMA</span>
+   <img src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto">
+   <span class="desc">Círculo de Ciencias Políticas · UCEMA</span>
   </a>
-  <nav aria-label="Principal"><a href="#portada" data-nav="portada">Portada</a><a href="#enviar" data-nav="enviar">Enviar pieza</a></nav>
+  <nav class="nav" id="nav" aria-label="Principal">
+   <a href="#portada" data-nav="portada">Portada</a>
+   <a href="#feed" data-nav="feed">Leer</a>
+   <a href="#numeros" data-nav="numeros">Números</a>
+   <a href="#proceso" data-nav="proceso">Proceso</a>
+   <a href="#enviar" data-nav="enviar">Enviar</a>
+   <a href="#nosotros" data-nav="nosotros">Nosotros</a>
+  </nav>
+  <div class="mast-actions">
+   <button class="icon-btn" id="search-open" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="search-panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <span class="icon-lbl">Buscar</span><kbd aria-hidden="true">/</kbd>
+   </button>
+   <button class="icon-btn menu-btn" id="menu-open" type="button" aria-label="Abrir el menú" aria-expanded="false" aria-controls="nav">
+    <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+   </button>
+  </div>
+ </div>
+ <div class="search-panel" id="search-panel" role="search" hidden>
+  <div class="search-in">
+   <label class="vh" for="q">Buscar en la revista</label>
+   <input id="q" type="search" placeholder="Título, tema o autor/a" autocomplete="off" enterkeyhint="search">
+   <button class="icon-btn" id="search-close" type="button" aria-label="Cerrar la búsqueda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="search-chips" id="search-chips" hidden></div>
+  <ul class="results" id="results"></ul>
+  <p class="search-empty" id="search-empty" hidden>No hay piezas con eso.</p>
  </div>
 </header>
 
 <main id="contenido" tabindex="-1">
 
 <!-- ===== PORTADA ===== -->
-<style>
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.enter{animation:rise .6s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-.ph{font-family:var(--f-ui);font-size:.8em;font-weight:700;letter-spacing:.02em;border-bottom:1px dashed var(--ocre)}
-.on-dark .ph{border-color:var(--salvia)}
-.kicker{display:flex;align-items:center;gap:var(--s3);margin:0;font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
-.m{width:1.1rem;height:1rem;flex:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s3);min-height:3.25rem;padding:0 1.5rem;font:700 .9375rem/1 var(--f-ui);letter-spacing:.02em;text-decoration:none;border:2px solid transparent;border-radius:2px;cursor:pointer;transition:transform .4s var(--spring),background-color .2s,color .2s}
-.btn svg{width:1.1rem;height:1.1rem;transition:transform .45s var(--spring)}
-.btn:hover svg{transform:translateX(4px)}
-.btn:active{transform:scale(.97)}
-.btn-light{background:var(--papel);color:var(--nogal)}.btn-light:hover{background:var(--salvia)}
-.btn-dark{background:var(--nogal);color:var(--papel)}.btn-dark:hover{background:var(--cuero)}
-.btn-line{border-color:var(--nogal);color:var(--nogal);background:transparent}.btn-line:hover{background:var(--nogal);color:var(--papel)}
-.btn[disabled]{background:var(--papel2);color:#6a5d50;border-color:var(--linea);cursor:not-allowed}
-.btn[disabled]:active{transform:none}
-.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--musgo);color:var(--papel)}
-.hero::before{content:"";position:absolute;inset:0;z-index:-2;background-image:radial-gradient(rgba(242,240,231,.18) 1px,transparent 1.3px);background-size:14px 14px}
-#hemi{position:absolute;z-index:-1;right:-24%;top:1rem;width:132%;max-width:44rem;height:auto;opacity:.75}
-#hemi circle{transform-box:fill-box;transform-origin:center;animation:seat .7s var(--spring) both;animation-delay:var(--d)}
-@keyframes seat{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
-.hero-in{max-width:70rem;margin:0 auto;padding:11.5rem var(--s4) var(--s6);display:flex;flex-direction:column;align-items:flex-start;gap:var(--s5)}
-.hero-title{margin:0;font:400 clamp(2.5rem,9.5vw,5.5rem)/1.02 var(--f-display);letter-spacing:-.015em;text-wrap:balance;max-width:13em}
-.hero-meta{margin:0;font:400 .9375rem/1.4 var(--f-ui);color:#e4e0d0}
-.hero-sample{margin:var(--s4) 0 0;font:400 .8125rem/1.5 var(--f-ui);color:#d6d9c8;max-width:40ch}
-@media (min-width:56rem){.hero-in{padding-top:9rem;padding-bottom:var(--s7)}#hemi{right:-4%;top:-1rem;width:62%}}
-</style>
 <section id="v-portada" data-view="portada">
  <section class="hero on-dark" aria-labelledby="h-tapa">
   <svg id="hemi" viewBox="0 0 600 320" aria-hidden="true"></svg>
   <div class="hero-in">
    <p class="kicker"><span>Nota de tapa</span><span data-meter="3" data-dark="1"></span><span>Arbitrado</span></p>
    <h1 id="h-tapa" class="hero-title">Voto obligatorio y participación: una revisión de literatura</h1>
-   <p class="hero-meta"><span class="ph">[AUTOR/A]</span> · 18 min de lectura · <span class="ph">[FECHA]</span></p>
+   <p class="hero-meta"><span class="ph">[AUTOR/A 1]</span> · 18 min de lectura · <span class="ph">[FECHA]</span></p>
    <a class="btn btn-light" href="#nota-voto-obligatorio">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
    <p class="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
   </div>
  </section>
 
-<style>
-.index{max-width:70rem;margin:0 auto;padding:var(--s7) var(--s4) var(--s6);display:grid;gap:var(--s5)}
-.index h2,.seals h2{font:400 clamp(2.25rem,7vw,3.5rem)/1 var(--f-display);margin:0 0 var(--s4)}
-.tabs{position:relative;display:flex;border-bottom:1px solid var(--linea)}
-.tab{background:none;border:0;padding:.9rem .25rem;margin-right:var(--s5);min-height:2.75rem;font:700 .9375rem/1 var(--f-ui);color:var(--muted);cursor:pointer;transition:color .2s}
-.tab:hover,.tab[aria-pressed="true"]{color:var(--nogal)}
-.tab-ind{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--lacre);transition:transform .55s var(--spring),width .55s var(--spring)}
-.list{list-style:none;margin:0;padding:0}
-.list li{border-bottom:1px solid var(--linea);animation:rise .6s var(--ease) both;animation-delay:calc(var(--i)*60ms)}
-.row{display:grid;grid-template-columns:3.25rem 1fr;gap:var(--s3);padding:var(--s5) 0;color:inherit;text-decoration:none}
-.num{font:400 2.5rem/1 var(--f-display);color:var(--cuero);transition:transform .5s var(--spring),color .2s}
-.row:hover .num{transform:translateY(-3px);color:var(--lacre)}
-.row-body{display:grid;gap:var(--s2);align-content:start}
-.row-top{display:flex;align-items:center;gap:var(--s3);font:700 .75rem/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase}
-.line-p{color:var(--lacre)}.line-a{color:var(--mar)}
-.lvname{color:var(--muted);letter-spacing:.08em}
-.row-title{font:700 1.375rem/1.2 var(--f-text);text-wrap:balance;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-color:transparent;transition:text-decoration-color .25s}
-.row:hover .row-title{text-decoration-color:var(--lacre)}
-.row-meta{font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
-@media (min-width:56rem){.index{grid-template-columns:17rem 1fr;gap:var(--s7)}.index-head{position:sticky;top:5rem;align-self:start}.row{grid-template-columns:5rem 1fr}.num{font-size:3.5rem}.row-title{font-size:1.75rem}}
-</style>
  <section class="index" aria-labelledby="h-indice">
   <div class="index-head">
    <h2 id="h-indice">Índice</h2>
@@ -129,34 +77,19 @@ main:focus{outline:none}
     <button class="tab" type="button" aria-pressed="false" data-f="Académico">Académico</button>
     <span class="tab-ind" aria-hidden="true"></span>
    </div>
+   <div class="filters">
+    <label class="lbl" for="f-autor">Autor/a</label>
+    <select id="f-autor"><option value="">Todos</option></select>
+   </div>
+   <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
+   <a class="link-dark" href="#feed">Leer todo seguido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
-  <ol class="list" id="list"></ol>
+  <div>
+   <ol class="list" id="list"></ol>
+   <p class="list-empty" id="list-empty" hidden>No hay piezas con esos filtros. <a href="#portada">Ver todo</a></p>
+  </div>
  </section>
 
-<style>
-.call{position:relative;isolation:isolate;background:var(--nogal);color:var(--papel)}
-.call::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(242,240,231,.12) 1px,transparent 1.3px);background-size:14px 14px}
-.call-in{max-width:70rem;margin:0 auto;padding:var(--s7) var(--s4);display:grid;gap:var(--s5);justify-items:start}
-.call h2{margin:0;font:400 clamp(2.5rem,9vw,5rem)/1 var(--f-display);max-width:11ch;text-wrap:balance}
-.call p{margin:0}
-.call .lead{max-width:36ch;color:#e5dfd0}
-.call .kicker{color:var(--ocre-l)}
-.link-light{display:inline-flex;align-items:center;gap:var(--s3);min-height:2.75rem;color:var(--papel);font:700 1rem/1 var(--f-ui);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em;text-decoration-color:var(--ocre-l);transition:text-decoration-color .2s}
-.link-light:hover{text-decoration-color:var(--papel)}
-.link-light svg{width:1.1rem;height:1.1rem;transition:transform .45s var(--spring)}
-.link-light:hover svg{transform:translateX(5px)}
-.seals{max-width:70rem;margin:0 auto;padding:var(--s7) var(--s4)}
-.seals dl{margin:0;display:grid}
-.seal{display:grid;gap:var(--s2);padding:var(--s5) 0;border-top:1px solid var(--linea)}
-.seal:last-child{border-bottom:1px solid var(--linea)}
-.seal dt{display:flex;align-items:center;gap:var(--s3);font:700 .9375rem/1 var(--f-ui)}
-.seal dt .m{width:1.6rem;height:1.45rem}
-.seal dd{margin:0;max-width:46ch;color:var(--muted)}
-@media (min-width:56rem){.seal{grid-template-columns:17rem 1fr;gap:var(--s7);align-items:center}}
-.foot{border-top:1px solid var(--linea)}
-.foot-in{max-width:70rem;margin:0 auto;padding:var(--s5) var(--s4) var(--s6);display:grid;gap:var(--s2);font:400 .875rem/1.5 var(--f-ui);color:var(--muted)}
-.foot-in .wm{color:var(--nogal)}
-</style>
  <section class="call on-dark" aria-labelledby="h-call">
   <div class="call-in">
    <p class="kicker">Convocatoria abierta</p>
@@ -165,6 +98,7 @@ main:focus{outline:none}
    <a class="link-light" href="#enviar">Enviar mi pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
  </section>
+
  <section class="seals" aria-labelledby="h-sellos">
   <h2 id="h-sellos">Los tres sellos</h2>
   <dl>
@@ -172,61 +106,29 @@ main:focus{outline:none}
    <div class="seal"><dt><span data-meter="2"></span>Editado</dt><dd>Un editor corrige y devuelve comentarios antes de publicar.</dd></div>
    <div class="seal"><dt><span data-meter="3"></span>Arbitrado</dt><dd>Dos revisores leen el trabajo. Es el camino de los textos académicos.</dd></div>
   </dl>
+  <a class="link-dark" href="#proceso">Cómo es el proceso completo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
  </section>
- <footer class="foot"><div class="foot-in"><span class="wm">Junto</span><span>Círculo de Ciencias Políticas · UCEMA</span><span>ISSN <span class="ph">[ISSN]</span> · Contacto <span class="ph">[EMAIL]</span></span></div></footer>
 </section>
 
-<!-- ===== NOTA (scroll continuo) ===== -->
-<style>
-.read{max-width:44rem;margin:0 auto;padding:var(--s4) var(--s4) 8rem}
-.back{display:inline-flex;align-items:center;min-height:2.75rem;font:700 .8125rem/1 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--nogal);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.4em;text-decoration-thickness:2px;transition:text-decoration-color .2s}
-.back:hover{text-decoration-color:var(--lacre)}
-.chain{margin:var(--s7) 0 var(--s4);padding-top:var(--s4);border-top:3px solid var(--nogal);font:700 .75rem/1.4 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--lacre)}
-.art{scroll-margin-top:4rem;animation:rise .6s var(--ease) both}
-.art-title{margin:var(--s5) 0 var(--s4);font:400 clamp(2.25rem,8vw,3.75rem)/1.04 var(--f-display);letter-spacing:-.01em;text-wrap:balance}
-.byline{margin:0 0 var(--s5);font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
-.dek{padding:var(--s4) 0;margin-bottom:var(--s5);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-.lbl{margin:0 0 var(--s2);font:700 .6875rem/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.dek p:not(.lbl){margin:0}
-.tags{display:flex;flex-wrap:wrap;gap:var(--s2);list-style:none;margin:var(--s3) 0 0;padding:0}
-.tags li{font:700 .75rem/1 var(--f-ui);padding:.45rem .7rem;border:1px solid var(--linea)}
-.body p{margin:0 0 var(--s5);max-width:65ch;font-size:1.1875rem;line-height:1.7}
-.pull{margin:var(--s6) 0;padding:0;display:grid;gap:var(--s3)}
-.pull svg{width:2.25rem;height:1.8rem;color:var(--lacre)}
-.pull p{margin:0;font:400 clamp(1.625rem,5.5vw,2.25rem)/1.2 var(--f-display);max-width:22ch}
-.cite{margin-top:var(--s6);padding:var(--s5);background:var(--papel2);display:grid;gap:var(--s3);justify-items:start}
-.cite p:not(.lbl){margin:0;font-size:1rem;line-height:1.6}
-.cite .btn{min-height:3rem}
-.loading{display:flex;align-items:center;gap:var(--s3);margin:var(--s6) 0 0;font:700 .8125rem/1 var(--f-ui);color:var(--muted)}
-.loading i{width:.5rem;height:.5rem;border-radius:50%;background:var(--lacre);animation:pulse 1s var(--ease) infinite}
-.loading i:nth-child(2){animation-delay:.15s}.loading i:nth-child(3){animation-delay:.3s}
-@keyframes pulse{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1);opacity:1}}
-.end{margin-top:var(--s7);padding-top:var(--s5);border-top:3px solid var(--nogal);display:grid;gap:var(--s4);justify-items:start}
-.end h2{margin:0;font:400 clamp(2rem,7vw,3rem)/1.05 var(--f-display)}
-.end p{margin:0;max-width:40ch;color:var(--muted)}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--nogal);color:var(--papel);animation:dock-in .6s var(--spring) both}
-.dock[hidden],.end[hidden],.loading[hidden]{display:none}
-@keyframes dock-in{from{transform:translateY(100%)}to{transform:none}}
-.dock-in{max-width:44rem;margin:0 auto;display:flex;align-items:center;gap:var(--s4);padding:.75rem var(--s4)}
-.dock-txt{flex:1;min-width:0;display:grid;gap:.35rem}
-.dock .lbl{margin:0;color:var(--ocre-l)}
-.dock-title{font:700 1rem/1.25 var(--f-text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.dock-btn{flex:none;width:3.25rem;height:3.25rem;border:0;border-radius:50%;background:var(--salvia);color:var(--nogal);display:grid;place-items:center;cursor:pointer;transition:transform .4s var(--spring),background-color .2s}
-.dock-btn:hover{background:var(--papel);transform:translateY(3px)}
-.dock-btn:active{transform:scale(.94)}
-.dock-btn svg{width:1.3rem;height:1.3rem}
-</style>
+<!-- ===== LECTURA (feed y notas) ===== -->
 <section id="v-nota" data-view="nota" hidden>
- <div class="read">
-  <a class="back" href="#portada">← Portada</a>
-  <div id="stream"></div>
-  <p id="loading" class="loading" hidden><i></i><i></i><i></i><span>Cargando la siguiente nota</span></p>
-  <div id="sentinel" aria-hidden="true"></div>
-  <section id="fin" class="end" hidden aria-labelledby="h-fin">
-   <h2 id="h-fin">Llegaste al final del número.</h2>
-   <p>Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
-   <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
-  </section>
+ <div class="read-wrap">
+  <div class="read">
+   <a class="back" href="#portada">← Portada</a>
+   <div id="stream"></div>
+   <p id="loading" class="loading" hidden><i></i><i></i><i></i><span>Cargando la siguiente nota</span></p>
+   <div id="sentinel" aria-hidden="true"></div>
+   <section id="fin" class="end" hidden aria-labelledby="h-fin">
+    <h2 id="h-fin">Llegaste al final.</h2>
+    <p>Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
+    <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
+   </section>
+  </div>
+  <aside class="rail" id="rail" aria-label="A continuación">
+   <p class="lbl">A continuación</p>
+   <ol class="rail-list" id="rail-list"></ol>
+   <a class="link-dark" id="rail-go" href="#feed">Seguir leyendo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+  </aside>
  </div>
 </section>
 <div class="dock on-dark" id="dock" hidden>
@@ -236,59 +138,89 @@ main:focus{outline:none}
  </div>
 </div>
 
+<!-- ===== NÚMEROS ===== -->
+<section id="v-numeros" data-view="numeros" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" tabindex="-1">Números</h1>
+  <p class="lead">Cada entrega queda archivada por volumen y número. Se puede leer en la pantalla o bajar en PDF.</p>
+  <div id="vols"></div>
+ </div>
+</section>
+
+<!-- ===== NÚMERO (lectura tipo libro) ===== -->
+<section id="v-numero" data-view="numero" hidden>
+ <div class="book" id="book"></div>
+</section>
+
+<!-- ===== PROCESO ===== -->
+<section id="v-proceso" data-view="proceso" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" tabindex="-1">Cómo se revisa una pieza</h1>
+  <p class="lead">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p>
+
+  <section class="proc-sec" aria-labelledby="h-etapas">
+   <h2 id="h-etapas">Qué pasa después de enviar</h2>
+   <ol class="steps">
+    <li><b>Recibimos tu pieza.</b> Te damos un número de seguimiento y te escribimos al mail que dejaste para confirmarlo.</li>
+    <li><b>Revisión de formato.</b> Chequeamos extensión, citas y que el texto se pueda leer bien en pantalla. Pasa en los tres sellos.</li>
+    <li><b>Edición o arbitraje, si lo elegiste.</b> Es lo que distingue un sello de otro, como se ve más abajo.</li>
+    <li><b>Publicación.</b> La pieza sale en el feed y en el número que corresponda, con su sello y con tu nombre o de forma anónima, como decidiste.</li>
+   </ol>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-caminos">
+   <h2 id="h-caminos">Los tres caminos</h2>
+   <div class="paths">
+    <article class="path">
+     <header><span data-meter="1"></span><h3>Abierto</h3></header>
+     <p>Revisión mínima de formato. Es el camino más rápido.</p>
+     <p class="path-do"><span class="lbl">Quién revisa</span>El equipo editorial, solo el formato.</p>
+     <p class="path-do"><span class="lbl">Qué recibís</span>La pieza publicada. <span class="ph">[¿SE DEVUELVEN COMENTARIOS DE FORMATO?]</span></p>
+    </article>
+    <article class="path">
+     <header><span data-meter="2"></span><h3>Editado</h3></header>
+     <p>Un editor lee el texto y te devuelve comentarios antes de publicar.</p>
+     <p class="path-do"><span class="lbl">Quién revisa</span>Un editor.</p>
+     <p class="path-do"><span class="lbl">Qué recibís</span>Comentarios para ajustar la pieza. <span class="ph">[CANTIDAD DE RONDAS]</span></p>
+    </article>
+    <article class="path">
+     <header><span data-meter="3"></span><h3>Arbitrado</h3></header>
+     <p>Dos revisores leen el trabajo. Es el camino de los textos académicos.</p>
+     <p class="path-do"><span class="lbl">Quién revisa</span>Dos revisores. <span class="ph">[¿DOBLE CIEGO?]</span></p>
+     <p class="path-do"><span class="lbl">Qué recibís</span>Dos informes con observaciones. <span class="ph">[CANTIDAD DE RONDAS]</span></p>
+    </article>
+   </div>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-lineas">
+   <h2 id="h-lineas">Dos líneas</h2>
+   <dl class="facts">
+    <div><dt>Periodismo</dt><dd>De 600 a 1.500 palabras.</dd></div>
+    <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
+   </dl>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-detalles">
+   <h2 id="h-detalles">Lo que todavía no está definido</h2>
+   <dl class="facts">
+    <div><dt>Criterios de evaluación</dt><dd><span class="ph">[CRITERIOS]</span></dd></div>
+    <div><dt>Plazo de respuesta</dt><dd><span class="ph">[PLAZO]</span></dd></div>
+    <div><dt>Política de uso de IA</dt><dd><span class="ph">[POLÍTICA DE IA]</span></dd></div>
+    <div><dt>Licencia</dt><dd><span class="ph">[LICENCIA]</span></dd></div>
+   </dl>
+  </section>
+
+  <div class="proc-cta"><a class="btn btn-dark" href="#enviar">Enviar mi pieza</a></div>
+ </div>
+</section>
+
 <!-- ===== ENVIAR ===== -->
-<style>
-.send{max-width:40rem;margin:0 auto;padding:var(--s4) var(--s4) var(--s7)}
-.send h1{margin:var(--s5) 0 var(--s3);font:400 clamp(2.5rem,9vw,4rem)/1 var(--f-display)}
-.send h1:focus{outline:none}
-.send .lead{margin:0 0 var(--s6);max-width:44ch;color:var(--muted)}
-.field{display:grid;gap:var(--s2);margin-bottom:var(--s5)}
-.field label,.legend{font:700 .9375rem/1.3 var(--f-ui)}
-.req{margin-left:var(--s2);font-weight:400;font-size:.8125rem;color:var(--muted)}
-input[type=text],input[type=url],select,textarea{width:100%;min-height:3rem;padding:.8rem .9rem;font:400 1rem/1.4 var(--f-ui);color:var(--nogal);background:#fbfaf4;border:1.5px solid var(--nogal);border-radius:2px;transition:box-shadow .3s var(--ease),background-color .2s}
-textarea{resize:vertical;min-height:7rem}
-input:hover,select:hover,textarea:hover{background:#fff}
-[aria-invalid="true"]{border-color:var(--lacre);box-shadow:inset 0 -3px 0 var(--lacre)}
-select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1f17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;background-size:1.1rem}
-.err{margin:0;color:var(--lacre);font:700 .8125rem/1.4 var(--f-ui)}
-.err[hidden]{display:none}
-.count{margin:0;text-align:right;font:400 .8125rem/1 var(--f-ui);color:var(--muted)}
-.file{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
-.file .btn{min-height:3rem}
-#f-archivo{position:absolute;width:1px;height:1px;opacity:0}
-#f-archivo:focus-visible+label{outline:3px solid var(--lacre);outline-offset:3px}
-#file-name{font:400 .875rem/1.3 var(--f-ui);color:var(--muted)}
-.or{margin:0;font:400 .8125rem/1 var(--f-ui);color:var(--muted)}
-.levels{border:0;padding:0;margin:0 0 var(--s5)}
-.levels legend{padding:0 0 var(--s3)}
-.level{position:relative;display:grid;grid-template-columns:2rem 1fr;gap:var(--s4);align-items:center;padding:var(--s4);border-top:1px solid var(--linea);cursor:pointer;transition:background-color .3s}
-.level:last-of-type{border-bottom:1px solid var(--linea)}
-.level:hover{background:var(--papel2)}
-.level input{position:absolute;opacity:0;width:1px;height:1px}
-.level:has(input:checked){background:var(--papel2);box-shadow:inset 0 0 0 2px var(--nogal)}
-.level:has(input:focus-visible){outline:3px solid var(--lacre);outline-offset:3px}
-.level .m{width:1.8rem;height:1.6rem;transition:transform .45s var(--spring)}
-.level:has(input:checked) .m{transform:scale(1.15)}
-.level b{display:block;font:700 1rem/1.3 var(--f-ui)}
-.level span.d{display:block;font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
-.field label.check{font-weight:400;display:grid;grid-template-columns:1.5rem 1fr;gap:var(--s3);align-items:start;margin-bottom:var(--s3);font:400 .9375rem/1.45 var(--f-ui)}
-.check input{width:1.4rem;height:1.4rem;margin:0;accent-color:var(--musgo)}
-.submit-row{display:grid;gap:var(--s3);margin-top:var(--s5)}
-.falta{margin:0;font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
-.submit-row .btn{width:100%}
-.ok{display:grid;gap:var(--s4);justify-items:start;padding-top:var(--s5);border-top:3px solid var(--nogal)}
-.ok[hidden]{display:none}
-.ok h2{margin:0;font:400 clamp(2rem,7vw,3rem)/1.05 var(--f-display)}
-.ok h2:focus{outline:none}
-.ok p{margin:0;max-width:44ch}
-@media (min-width:40rem){.submit-row .btn{width:auto;justify-self:start}}
-</style>
 <section id="v-enviar" data-view="enviar" hidden>
  <div class="send">
   <a class="back" href="#portada">← Portada</a>
   <div id="form-wrap">
-   <h1 id="h-enviar" tabindex="-1">Enviar una pieza</h1>
-   <p class="lead">Se publica siempre. Elegís cuánta revisión querés y el equipo editorial te escribe. Esta maqueta no envía nada.</p>
+   <h1 id="h-enviar" class="page-title" tabindex="-1">Enviar una pieza</h1>
+   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe.</p>
    <form id="form" novalidate>
     <div class="field">
      <label for="f-titulo">Título <span class="req">obligatorio</span></label>
@@ -298,7 +230,9 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
     <div class="field">
      <label for="f-tipo">Tipo de pieza <span class="req">obligatorio</span></label>
      <select id="f-tipo" name="tipo" aria-describedby="e-tipo">
-      <option value="">Elegí una opción</option><option>Crónica</option><option>Opinión</option><option>Entrevista</option><option>Reseña</option><option>Paper o trabajo de cátedra</option><option>Policy brief</option>
+      <option value="">Elegí una opción</option>
+      <option data-linea="Periodismo">Crónica</option><option data-linea="Periodismo">Opinión</option><option data-linea="Periodismo">Entrevista</option><option data-linea="Periodismo">Reseña</option>
+      <option data-linea="Académico">Paper o trabajo de cátedra</option><option data-linea="Académico">Policy brief</option>
      </select>
      <p class="err" id="e-tipo" hidden>Elegí qué tipo de pieza enviás.</p>
     </div>
@@ -321,205 +255,108 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
      <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor corrige y te devuelve comentarios.</span></span></label>
      <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Arbitrado</b><span class="d">Dos revisores. Pensado para trabajos académicos.</span></span></label>
     </fieldset>
+    <fieldset class="levels">
+     <legend class="legend">Cómo querés figurar</legend>
+     <label class="level plain" for="m-nombre"><input type="radio" id="m-nombre" name="modo" value="nombre" checked><span class="dot" aria-hidden="true"></span><span><b>Con mi nombre</b><span class="d">Tu nombre aparece en la nota y se puede usar para filtrar.</span></span></label>
+     <label class="level plain" for="m-anon"><input type="radio" id="m-anon" name="modo" value="anonimo"><span class="dot" aria-hidden="true"></span><span><b>De forma anónima</b><span class="d">La nota sale como Anónimo. Tu nombre no está en la nota ni en el mail que recibe el equipo.</span></span></label>
+    </fieldset>
+    <div class="field" id="wrap-nombre">
+     <label for="f-nombre">Nombre y apellido <span class="req">obligatorio</span></label>
+     <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="e-nombre">
+     <p class="err" id="e-nombre" hidden>Escribí tu nombre para que figure en la nota.</p>
+    </div>
+    <div class="field">
+     <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
+     <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
+     <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
+    </div>
     <div class="field">
      <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
      <label class="check" for="f-licencia"><input id="f-licencia" name="licencia" type="checkbox"><span>Autorizo a la revista a publicarlo. Sigue siendo mío. <span class="req">obligatorio</span></span></label>
     </div>
+    <input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
     <div class="submit-row">
      <p class="falta" id="falta" aria-live="polite"></p>
      <button class="btn btn-dark" id="submit" type="submit" disabled>Enviar a revisión</button>
     </div>
    </form>
   </div>
+
   <section class="ok" id="ok" hidden tabindex="-1" aria-labelledby="h-ok">
    <h2 id="h-ok" tabindex="-1">Pieza recibida.</h2>
-   <p><span class="ph">[MENSAJE DE CONFIRMACIÓN Y PLAZO DE RESPUESTA]</span></p>
-   <p>Maqueta: no se envió nada.</p>
-   <a class="btn btn-dark" href="#portada">Volver a la portada</a>
+   <p>Tu número de seguimiento es</p>
+   <p class="track" id="track-n"></p>
+   <p>Guardalo: es lo que vas a necesitar para cualquier consulta. Te escribimos a <b id="ok-mail"></b> para confirmarte la recepción.</p>
+   <p><span class="ph">[PLAZO DE RESPUESTA]</span></p>
+   <div class="ok-actions"><button class="btn btn-line" type="button" id="track-copy">Copiar número</button><a class="btn btn-dark" href="#portada">Volver a la portada</a></div>
+  </section>
+
+  <section class="ok fail" id="fail" hidden tabindex="-1" aria-labelledby="h-fail">
+   <h2 id="h-fail" tabindex="-1">No pudimos enviarla desde acá.</h2>
+   <p>Tu pieza no se perdió: sigue en el formulario. Podés reintentar o mandarla desde tu correo, con el mismo número de seguimiento <b id="fail-n"></b>.</p>
+   <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
+  </section>
+ </div>
+</section>
+
+<!-- ===== RESPONDER (solo administración) ===== -->
+<section id="v-responder" data-view="responder" hidden>
+ <div class="send">
+  <h1 class="page-title" tabindex="-1">Responder un envío</h1>
+  <div id="resp-body"></div>
+ </div>
+</section>
+
+<!-- ===== NOSOTROS ===== -->
+<section id="v-nosotros" data-view="nosotros" hidden>
+ <div class="page-wrap about">
+  <h1 class="page-title" tabindex="-1">Sobre nosotros</h1>
+  <p class="lead">Junto es el Círculo de Ciencias Políticas de la UCEMA. Nació de la fusión de tres clubes: Rotterdam, Giovanni Sartori y Levellers.</p>
+
+  <section class="proc-sec" aria-labelledby="h-sec">
+   <h2 id="h-sec">Las tres secretarías</h2>
+   <ul class="secs">
+    <li class="sec sec-r"><img src="assets/img/rotterdam-tinta.webp" width="700" height="271" alt="Junto · Secretaría de Debate y Oratoria · Rotterdam"><p><span class="ph">[DESCRIPCIÓN DE ROTTERDAM]</span></p></li>
+    <li class="sec sec-s"><img src="assets/img/sartori-tinta.webp" width="700" height="279" alt="Junto · Secretaría de Análisis Político · Sartori"><p><span class="ph">[DESCRIPCIÓN DE SARTORI]</span></p></li>
+    <li class="sec sec-l"><img src="assets/img/levellers-tinta.webp" width="700" height="288" alt="Junto · Secretaría de Ciencia Política · Levellers"><p><span class="ph">[DESCRIPCIÓN DE LEVELLERS]</span></p></li>
+   </ul>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-rev">
+   <h2 id="h-rev">La revista</h2>
+   <p class="about-p">Un lugar donde estudiantes del club y de afuera publican piezas periodísticas y académicas. Todo se publica; cambia el sello según cuánta revisión elija cada autor. <a href="#proceso">Ver el proceso.</a></p>
+   <p class="about-p"><span class="ph">[MISIÓN DE LA REVISTA]</span></p>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-eq">
+   <h2 id="h-eq">Equipo</h2>
+   <dl class="facts">
+    <div><dt>Dirección</dt><dd><span class="ph">[NOMBRE]</span></dd></div>
+    <div><dt>Edición</dt><dd><span class="ph">[NOMBRE]</span></dd></div>
+    <div><dt>Comité de revisores</dt><dd><span class="ph">[NOMBRES]</span></dd></div>
+   </dl>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-con">
+   <h2 id="h-con">Contacto</h2>
+   <dl class="facts">
+    <div><dt>Email</dt><dd><span class="ph">[EMAIL]</span></dd></div>
+    <div><dt>Redes</dt><dd><span class="ph">[ENLACES]</span></dd></div>
+    <div><dt>ISSN</dt><dd><span class="ph">[ISSN]</span></dd></div>
+   </dl>
   </section>
  </div>
 </section>
 
 </main>
 
-<script>
-(function(){
-"use strict";
-var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-var reduce=matchMedia("(prefers-reduced-motion: reduce)");
-var NOTES=[
- {id:"voto-obligatorio",line:"Académico",level:3,title:"Voto obligatorio y participación: una revisión de literatura",tags:["participación","voto","literatura"],read:18},
- {id:"reforma-electoral",line:"Periodismo",level:2,title:"Lo que dejó el debate sobre la reforma electoral",tags:["participación","reforma","congreso"],read:6},
- {id:"simulacion",line:"Periodismo",level:1,title:"Crónica de nuestra primera simulación de comisión",tags:["debate","simulación","congreso"],read:4},
- {id:"agenda-legislativa",line:"Académico",level:2,title:"Policy brief: transparencia en la agenda legislativa",tags:["transparencia","congreso","reforma"],read:11},
- {id:"graduada",line:"Periodismo",level:2,title:"Entrevista a una graduada de Ciencias Políticas",tags:["entrevista","carrera","debate"],read:7},
- {id:"coaliciones",line:"Académico",level:1,title:"Por qué se rompen las coaliciones: notas de lectura",tags:["coaliciones","congreso","literatura"],read:9}
-];
-var LV=["","Abierto","Editado","Arbitrado"];
-var C_LIGHT=["#8a3d2b","#8a6222","#3f6b5c"],C_DARK=["#d9876f","#d9ac5e","#8fbfa9"];
-var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
-var QUOTE='<svg viewBox="0 0 40 32" fill="currentColor" aria-hidden="true"><path d="M0 32V19C0 8 5 1 16 0v6c-5 1-7 4-7 8h7v18H0zm24 0V19C24 8 29 1 40 0v6c-5 1-7 4-7 8h7v18H24z"/></svg>';
-function byId(id){return NOTES.filter(function(n){return n.id===id})[0]}
-function meter(n,dark){
- var c=dark?C_DARK:C_LIGHT,h='<svg class="m" viewBox="0 0 18 16" aria-hidden="true">';
- for(var i=0;i<3;i++){h+= i<n ? '<rect x="'+(i*7)+'" y="1" width="4" height="14" rx="1" fill="'+c[i]+'"/>' : '<rect x="'+(i*7+.5)+'" y="1.5" width="3" height="13" rx="1" fill="none" stroke="currentColor" stroke-opacity=".55"/>';}
- return h+'</svg>';
-}
-function hydrate(root){$$("[data-meter]",root).forEach(function(el){el.innerHTML=meter(+el.dataset.meter,!!el.dataset.dark);el.style.display="inline-flex"})}
-function sr(t){var e=$("#sr");e.textContent="";setTimeout(function(){e.textContent=t},30)}
+<footer class="foot" id="foot">
+ <div class="foot-in">
+  <img src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">
+  <span>ISSN <span class="ph">[ISSN]</span> · Contacto <span class="ph">[EMAIL]</span></span>
+ </div>
+</footer>
 
-/* Hemiciclo: bancas en arcos, tres bloques de color (las tres hebras) */
-(function(){var cx=300,cy=308,rows=[[110,11],[150,15],[190,19],[230,23],[270,27]],k=0,h="",col=["var(--lacre-l)","var(--ocre-l)","var(--mar-l)"];
- rows.forEach(function(r){var n=r[1];for(var i=0;i<n;i++){var a=Math.PI*(1-i/(n-1)),x=cx+r[0]*Math.cos(a),y=cy-r[0]*Math.sin(a),g=Math.min(2,Math.floor(i/n*3));h+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5" fill="'+col[g]+'" style="--d:'+(k++*8)+'ms"/>'}});
- $("#hemi").innerHTML=h})();
-
-/* Índice con filtro */
-var filter="Todo",tabs=$$(".tab"),ind=$(".tab-ind");
-function moveInd(){var b=tabs.filter(function(t){return t.getAttribute("aria-pressed")==="true"})[0];if(!b)return;ind.style.width=b.offsetWidth+"px";ind.style.transform="translateX("+b.offsetLeft+"px)"}
-function renderList(){
- var items=NOTES.filter(function(n){return filter==="Todo"||n.line===filter}),h="";
- items.forEach(function(n,i){
-  h+='<li style="--i:'+i+'"><a class="row" href="#nota-'+n.id+'"><span class="num" aria-hidden="true">'+String(i+1).padStart(2,"0")+'</span><span class="row-body"><span class="row-top"><span class="'+(n.line==="Periodismo"?"line-p":"line-a")+'">'+n.line+'</span><span data-meter="'+n.level+'"></span><span class="lvname">'+LV[n.level]+'</span></span><span class="row-title">'+n.title+'</span><span class="row-meta"><span class="ph">[AUTOR/A]</span> · '+n.read+' min</span></span></a></li>';
- });
- var l=$("#list");l.innerHTML=h;hydrate(l);
-}
-tabs.forEach(function(t){t.addEventListener("click",function(){filter=t.dataset.f;tabs.forEach(function(x){x.setAttribute("aria-pressed",String(x===t))});moveInd();renderList();sr("Mostrando "+(filter==="Todo"?"todas las piezas":filter.toLowerCase()))})});
-window.addEventListener("resize",moveInd);
-
-/* Notas en scroll continuo */
-var queue=[],appended=0,curIdx=0,view="portada",busy=false;
-function related(id){var b=byId(id);return NOTES.filter(function(n){return n.id!==id}).map(function(n,i){return {n:n,i:i,s:n.tags.filter(function(t){return b.tags.indexOf(t)>-1}).length*2+(n.line===b.line?1:0)}}).sort(function(a,b){return b.s-a.s||a.i-b.i}).map(function(x){return x.n})}
-function articleHTML(n,idx,prev){
- var rng=n.line==="Periodismo"?"600 a 1.500":"2.500 a 6.000",H=idx===0?"h1":"h2",chain="";
- if(idx>0){var sh=n.tags.filter(function(t){return prev.tags.indexOf(t)>-1})[0];chain='<div class="chain">Siguiente nota · '+(sh?"Porque leíste sobre "+sh:"Más de "+n.line.toLowerCase())+'</div>'}
- return chain+'<article class="art" data-id="'+n.id+'" aria-labelledby="t-'+n.id+'">'+
- '<p class="kicker"><span class="'+(n.line==="Periodismo"?"line-p":"line-a")+'">'+n.line+'</span><span data-meter="'+n.level+'"></span><span class="lvname">'+LV[n.level]+'</span></p>'+
- '<'+H+' class="art-title" id="t-'+n.id+'">'+n.title+'</'+H+'>'+
- '<p class="byline"><span class="ph">[AUTOR/A]</span> · <span class="ph">[FECHA]</span> · '+n.read+' min de lectura</p>'+
- '<div class="dek"><p class="lbl">Resumen</p><p><span class="ph">[RESUMEN DE 120 A 150 PALABRAS]</span></p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return "<li>"+t+"</li>"}).join("")+'</ul></div>'+
- '<div class="body"><p><span class="ph">[CUERPO DE LA NOTA]</span> Texto del autor, de '+rng+' palabras.</p><blockquote class="pull">'+QUOTE+'<p><span class="ph">[CITA DESTACADA]</span></p></blockquote><p><span class="ph">[SEGUNDO BLOQUE DEL TEXTO]</span></p></div>'+
- '<aside class="cite" aria-label="Cómo citar"><p class="lbl">Cómo citar</p><p id="c-'+n.id+'"><span class="ph">[APELLIDO, N.]</span> (<span class="ph">[AÑO]</span>). '+n.title+'. <span class="ph">[NOMBRE DE LA REVISTA]</span>, <span class="ph">[VOL.]</span>(<span class="ph">[N.º]</span>). <span class="ph">[ENLACE]</span></p><button class="btn btn-line" type="button" data-copy="c-'+n.id+'">Copiar cita</button></aside></article>';
-}
-function appendNext(){
- var id=queue[appended];if(!id){$("#fin").hidden=false;return false}
- var n=byId(id),prev=appended?byId(queue[appended-1]):null,s=$("#stream");
- s.insertAdjacentHTML("beforeend",articleHTML(n,appended,prev));hydrate(s.lastElementChild);appended++;
- if(appended>=queue.length)$("#fin").hidden=false;
- updateDock();return true;
-}
-function buildStream(id){
- $("#stream").innerHTML="";$("#fin").hidden=true;$("#loading").hidden=true;busy=false;
- queue=[id].concat(related(id).map(function(n){return n.id}));appended=0;curIdx=0;appendNext();
- document.title=byId(id).title+" · Junto";
-}
-function updateDock(){
- var nid=queue[curIdx+1];
- $("#dock-lbl").textContent=nid?"Siguiente nota":"Fin del número";
- $("#dock-title").textContent=nid?byId(nid).title:"Enviá tu pieza para el próximo número.";
-}
-$("#dock-go").addEventListener("click",function(){
- var nid=queue[curIdx+1];if(!nid){location.hash="enviar";return}
- if(curIdx+1>=appended)appendNext();
- var el=$('.art[data-id="'+nid+'"]');if(el)el.scrollIntoView({behavior:reduce.matches?"auto":"smooth",block:"start"});
-});
-var sent=$("#sentinel"),io=null;
-if("IntersectionObserver" in window){io=new IntersectionObserver(function(es){
- if(!es[0].isIntersecting||view!=="nota"||busy)return;
- if(appended>=queue.length){$("#fin").hidden=false;return}
- busy=true;$("#loading").hidden=false;
- setTimeout(function(){appendNext();$("#loading").hidden=true;busy=false;io.unobserve(sent);io.observe(sent)},reduce.matches?0:450);
-},{rootMargin:"0px 0px 500px 0px"});io.observe(sent)}
-
-/* Progreso de lectura y nota actual */
-var prog=$("#progress"),tick=false;
-function onScroll(){
- if(tick)return;tick=true;
- requestAnimationFrame(function(){
-  tick=false;
-  if(view!=="nota"){prog.style.transform="scaleX(0)";return}
-  var arts=$$(".art"),cur=0;
-  arts.forEach(function(a,i){if(a.getBoundingClientRect().top<=140)cur=i});
-  var r=arts[cur].getBoundingClientRect(),tot=Math.max(r.height-innerHeight*.6,1);
-  prog.style.transform="scaleX("+Math.max(0,Math.min(1,(120-r.top)/tot))+")";
-  if(cur!==curIdx){curIdx=cur;updateDock();var id=arts[cur].dataset.id;document.title=byId(id).title+" · Junto";try{history.replaceState(null,"","#nota-"+id)}catch(e){}}
- });
-}
-addEventListener("scroll",onScroll,{passive:true});
-
-/* Copiar cita */
-document.addEventListener("click",function(e){
- var b=e.target.closest("[data-copy]");if(!b)return;
- var el=document.getElementById(b.dataset.copy),txt=el.textContent.trim();
- function back(t){b.textContent=t;setTimeout(function(){b.textContent="Copiar cita"},1900)}
- function fail(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);sr("Cita seleccionada. Copiala con el menú del navegador.");back("Cita seleccionada")}
- try{navigator.clipboard.writeText(txt).then(function(){sr("Cita copiada");back("Copiada")},fail)}catch(err){fail()}
-});
-
-/* Rutas por hash */
-function show(v,id){
- view=v;
- $$("[data-view]").forEach(function(s){s.hidden=s.dataset.view!==v});
- $("#dock").hidden=v!=="nota";
- $$("[data-nav]").forEach(function(a){var on=(a.dataset.nav==="portada"&&v!=="enviar")||(a.dataset.nav==="enviar"&&v==="enviar");on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
- document.title=v==="enviar"?"Enviar una pieza · Junto":"Junto Review";
- var sec=$('[data-view="'+v+'"]');sec.classList.remove("enter");void sec.offsetWidth;sec.classList.add("enter");
- window.scrollTo(0,0);prog.style.transform="scaleX(0)";
- if(v==="nota")buildStream(id);
- if(v==="portada")moveInd();
- if(!firstRoute){try{$("#contenido").focus({preventScroll:true})}catch(e){}}
- firstRoute=false;
-}
-var firstRoute=true;
-function route(){
- var h=location.hash.slice(1)||"portada";
- if(h==="enviar")return show("enviar");
- if(h.indexOf("nota-")===0&&byId(h.slice(5)))return show("nota",h.slice(5));
- show("portada");
-}
-var lastHash=null;
-addEventListener("hashchange",function(){
- var h=location.hash.slice(1);
- if(view==="nota"&&h.indexOf("nota-")===0&&$('.art[data-id="'+h.slice(5)+'"]'))return;
- route();
-});
-
-/* Formulario */
-var F={t:$("#f-titulo"),tipo:$("#f-tipo"),r:$("#f-resumen"),u:$("#f-enlace"),f:$("#f-archivo"),a:$("#f-autoria"),l:$("#f-licencia")},touched={};
-var rules=[
- ["titulo","el título",function(){return F.t.value.trim().length>=8},[F.t],"e-titulo"],
- ["tipo","el tipo de pieza",function(){return F.tipo.value!==""},[F.tipo],"e-tipo"],
- ["resumen","el resumen",function(){return F.r.value.trim().length>=40},[F.r],"e-resumen"],
- ["texto","el enlace o el archivo",function(){return /^https?:\/\/\S+\.\S+/.test(F.u.value.trim())||F.f.files.length>0},[F.u],"e-texto"],
- ["declaraciones","las dos declaraciones",function(){return F.a.checked&&F.l.checked},[],null]
-];
-function validate(){
- var missing=[];
- rules.forEach(function(r){var ok=r[2]();if(!ok)missing.push(r[1]);
-  if(r[4]){var show=touched[r[0]]&&!ok;$("#"+r[4]).hidden=!show;r[3].forEach(function(x){show?x.setAttribute("aria-invalid","true"):x.removeAttribute("aria-invalid")})}});
- $("#submit").disabled=missing.length>0;
- $("#falta").textContent=missing.length?"Falta completar: "+missing.join(", ")+".":"Todo listo para enviar.";
- $("#c-resumen").textContent=F.r.value.length+" de 280";
- return missing.length===0;
-}
-[["titulo",F.t],["tipo",F.tipo],["resumen",F.r],["texto",F.u]].forEach(function(p){
- p[1].addEventListener("blur",function(){touched[p[0]]=true;validate()});
- p[1].addEventListener("input",validate);p[1].addEventListener("change",validate);
-});
-F.f.addEventListener("change",function(){$("#file-name").textContent=F.f.files.length?F.f.files[0].name:"Ningún archivo elegido";touched.texto=true;validate()});
-[F.a,F.l].forEach(function(x){x.addEventListener("change",validate)});
-$("#form").addEventListener("submit",function(e){
- e.preventDefault();touched={titulo:1,tipo:1,resumen:1,texto:1};
- if(!validate()){var bad=$('[aria-invalid="true"]');if(bad)bad.focus();return}
- $("#form-wrap").hidden=true;$("#ok").hidden=false;$("#h-ok").focus();window.scrollTo(0,0);
- $("#form").reset();touched={};$("#file-name").textContent="Ningún archivo elegido";validate();
-});
-$$('[href="#enviar"],[data-nav="enviar"]').forEach(function(a){a.addEventListener("click",function(){$("#form-wrap").hidden=false;$("#ok").hidden=true})});
-
-hydrate(document);renderList();validate();route();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
-requestAnimationFrame(moveInd);
-})();
-</script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="app.js"></script>
 </body>
 </html>
