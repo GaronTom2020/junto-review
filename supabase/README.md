@@ -1,0 +1,170 @@
+# Poner en marcha el backend de Junto Review (gratis y listo para el público)
+
+Todo esto usa planes gratuitos: GitHub Pages (el sitio), Supabase (base de datos, archivos y cuentas), Gmail (los mails de ingreso) y GitHub Actions (mantener el proyecto activo). Tiempo total: unos 40 minutos, en este orden.
+
+**Antes de empezar, tené a mano:** el acceso a `clubrotterdamucema@gmail.com` y la computadora con GitHub Desktop.
+
+---
+
+## Parte A · Subir este parche al sitio (GitHub Desktop)
+
+1. Descomprimí el zip y **copiá todo su contenido sobre `C:\Users\tomas.garona\Documents\GitHub\junto-review`**, aceptando reemplazar los archivos. Aparecen archivos nuevos (`backend.js`, `admin.js`, `config.js`, `supabase/`, `.github/`).
+2. En GitHub Desktop: *Current Branch* → *New Branch* → nombre `backend` → *Create*.
+3. Abajo a la izquierda escribí un resumen («Backend con Supabase») → *Commit to backend*.
+4. *Publish branch*. Después *Create Pull Request*, y en GitHub, *Merge pull request*.
+5. Si GitHub rechaza el archivo `.github/workflows/keepalive.yml` (a veces pasa con los permisos), borrá esa carpeta, repetí el commit y listo: es opcional (ver Parte E).
+
+Hasta acá el sitio sigue igual que hoy: sin Supabase configurado funciona como maqueta.
+
+## Parte B · Crear el proyecto en Supabase
+
+1. Entrá a **supabase.com** → *Start your project* → ingresá con el Gmail del club.
+2. *New project*: nombre `junto-review`, región **South America (São Paulo)**, plan **Free**. Inventá una contraseña de base y **guardala** (la pide rara vez, pero no se puede recuperar).
+3. Esperá un par de minutos a que diga que está listo.
+4. Menú izquierdo → *SQL Editor* → *New query* → pegá **todo** el contenido de `supabase/schema.sql` → *Run*. Tiene que decir «Success». Se puede correr de nuevo sin romper nada.
+5. Menú → *Project Settings* → *API*. Copiá:
+   - **Project URL**
+   - La clave **anon public**. *No uses la `service_role`: esa es secreta y nunca va al sitio.*
+6. Abrí `config.js` y pegalas entre las comillas:
+   ```js
+   supabaseUrl:"https://xxxxxxxx.supabase.co",
+   supabaseKey:"eyJ...."
+   ```
+   (La clave anon es pública por diseño. Lo que protege los datos son las reglas del paso 4.)
+7. Menú → *Authentication* → *URL Configuration*:
+   - **Site URL:** `https://garontom2020.github.io/junto-review/`
+   - **Redirect URLs:** agregá `https://garontom2020.github.io/junto-review/**` y, si probás en tu compu, `http://localhost:8000/**`.
+8. Dar permisos al equipo: *SQL Editor* → *New query* y corré, con el mail de cada persona del equipo (el mismo con el que va a ingresar):
+   ```sql
+   insert into public.admins (email) values ('mail-uno@gmail.com'), ('mail-dos@gmail.com');
+   ```
+9. Subí `config.js` con el mismo procedimiento de GitHub Desktop (commit → publish → pull request → merge).
+
+## Parte C · Mails de ingreso gratis y sin tope bajo
+
+El servicio de mails que trae Supabase manda solo unos pocos por hora: sirve para probar, no para el público. La alternativa gratuita más simple es usar el Gmail del club, que admite unos 500 mails por día.
+
+1. Entrá a `clubrotterdamucema@gmail.com` → *Gestionar tu cuenta de Google* → *Seguridad*. Activá la **verificación en dos pasos** si no la tiene.
+2. Buscá **Contraseñas de aplicaciones** (myaccount.google.com/apppasswords), creá una llamada `Junto` y copiá las 16 letras.
+3. En Supabase → *Authentication* → *Emails* → *SMTP Settings* → activar *Enable custom SMTP*:
+   - **Sender email:** `clubrotterdamucema@gmail.com`
+   - **Sender name:** `Junto`
+   - **Host:** `smtp.gmail.com` · **Port:** `465`
+   - **Username:** `clubrotterdamucema@gmail.com`
+   - **Password:** las 16 letras de la contraseña de aplicación
+4. *Authentication* → *Rate Limits*: subí «Rate limit for sending emails» a **60** por hora.
+5. *Authentication* → *Emails* → *Templates*: hay dos plantillas que se usan, *Confirm signup* (la primera vez que alguien ingresa) y *Magic Link* (las siguientes). En las dos, poné este **asunto** y este **cuerpo** (el `{{ .ConfirmationURL }}` no se toca):
+   - Asunto: `Tu enlace para ingresar a Junto`
+   - Cuerpo:
+     ```html
+     <p>Hola:</p>
+     <p>Entrá a Junto con este enlace. Sirve una sola vez y vence en una hora:</p>
+     <p><a href="{{ .ConfirmationURL }}">Ingresar a Junto</a></p>
+     <p>Si no lo pediste vos, ignorá este mail.</p>
+     <p>Círculo de Ciencias Políticas · UCEMA</p>
+     ```
+
+## Parte D · Probar todo antes de abrir (checklist)
+
+Hacelo en el sitio publicado, con un mail distinto del del club para el rol de «autor».
+
+- [ ] En *Enviar*, mandar una pieza de prueba (con un archivo PDF chico y otra con enlace). Aparece el número de seguimiento.
+- [ ] En *Enviar* → «Consultar el estado» con ese número y mail: dice «Recibida».
+- [ ] Ingresar a `…/#admin` con un mail del equipo: llega el mail con el enlace, se abre el panel y aparece el envío.
+- [ ] Abrir el envío: se ve el contacto y el archivo; cambiar el estado; «Responder al autor» abre Gmail con el mensaje armado.
+- [ ] «Publicar como nota», pegar un texto, elegir el número, marcar *Publicada*. En la portada aparece la nota y desaparece el cartel de maqueta.
+- [ ] Desde un celular, ingresar como lector, *Guardar* una nota y ver «Tu cuenta».
+- [ ] Con un mail ajeno al club, anotarse en «Recibí las novedades» (Parte F): llega el mail de confirmación, el enlace confirma, y la baja funciona.
+- [ ] Revisar que los mails no caigan en spam (si caen, en Gmail marcá «No es spam» una vez).
+
+Cuando la lista esté completa, ya se puede abrir la convocatoria.
+
+## Parte E · Mantenimiento (todo gratis)
+
+- **Pausa por inactividad:** el plan gratuito pausa el proyecto si pasa una semana sin uso. El archivo `.github/workflows/keepalive.yml` hace una consulta liviana cada lunes para evitarlo; en GitHub, pestaña *Actions*, tiene que figurar «Mantener activo Supabase». Si alguna vez se pausa, en el panel de Supabase hay un botón *Restore project* y los datos se conservan.
+- **Copia de seguridad:** el plan gratuito no guarda copias descargables. Una vez al mes, en *Table Editor*, abrí las tablas `submissions`, `submission_authors` y `notes` y usá *Export → CSV*. Guardalos en la carpeta compartida del club.
+- **Archivos huérfanos:** el espacio de archivos es de 1 GB. Cada tanto, en *Storage* → `envios`, borrá los de envíos ya archivados.
+- **Spam:** la base ya limita a 5 envíos por mail por día y 30 por hora en total, y los archivos a 5 MB (solo PDF y DOCX). Si aun así hay abuso, en *Authentication* → *Attack Protection* se activa un captcha gratuito (Cloudflare Turnstile) y me pedís que lo conecte.
+- **Dar de alta o de baja a alguien del equipo:** `insert into public.admins (email) values ('…');` o `delete from public.admins where email = '…';` en el *SQL Editor*.
+
+## Parte F · Avisos y mails desde el panel (gratis, con el Gmail del club)
+
+Con esto: (1) al equipo le llega un mail cuando entra una pieza nueva, y (2) el equipo puede mandar mails a los autores desde el panel, con plantillas. Los mails salen de la casilla del club y quedan en su carpeta *Enviados*. Es independiente de la Parte C (que es solo para los mails de ingreso).
+
+**F1. Crear el servicio de mails (Google Apps Script).**
+1. Entrá con el Gmail del club a **script.google.com** → *Proyecto nuevo*.
+2. Borrá el código que trae y pegá todo el contenido de `supabase/apps-script.gs`. Guardá (ícono de disquete).
+3. A la izquierda, el engranaje *Configuración del proyecto* → abajo, *Propiedades de la secuencia de comandos* → *Agregar propiedad*: nombre `SECRET`, valor una clave larga que inventes (30 letras y números al azar). **Copiala**, la vas a necesitar en F3.
+4. Arriba a la derecha: *Implementar* → *Nueva implementación* → engranaje → *Aplicación web*. En *Ejecutar como* elegí **Yo**; en *Quién tiene acceso*, **Cualquier usuario**. *Implementar*.
+5. Google pide autorizar. Si dice «Google no verificó esta app»: *Configuración avanzada* → *Ir a (nombre del proyecto)* → *Permitir*. Es tu propio script y solo puede mandar mails desde esa casilla.
+6. Copiá la **URL de la aplicación web** (termina en `/exec`).
+
+**F2. Instalar la parte de la base.** En Supabase → *SQL Editor* → *New query* → pegá todo `supabase/avisos.sql` → *Run*. Si dice que falta la extensión `pg_net`: *Database* → *Extensions* → activá `pg_net` y corré de nuevo.
+
+**F3. Cargar los ajustes.** En *SQL Editor* corré esto, cambiando los valores (la clave tiene que ser idéntica a la de F1):
+```sql
+insert into public.settings (key, value) values
+  ('mail_url',    'PEGAR-ACÁ-LA-URL-/exec'),
+  ('mail_secret', 'PEGAR-ACÁ-LA-CLAVE'),
+  ('aviso_a',     'mail-uno@gmail.com,mail-dos@gmail.com'),
+  ('sitio',       'https://garontom2020.github.io/junto-review/')
+on conflict (key) do update set value = excluded.value;
+```
+`aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
+
+**F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
+
+**Suscripciones (lectores sin cuenta).** Cualquiera puede leer todo sin ingresar. En la portada y al final del feed hay una caja «Recibí las novedades»: la persona deja su mail y recibe un mail para confirmar (doble confirmación, para que nadie anote a otro). Con la confirmación queda como suscriptor; cada mail de confirmación trae también el enlace de baja. Para que salga el mail de confirmación hace falta haber hecho esta Parte F; sin ella, la gente queda «pendiente» y no se entera.
+- En el panel, pestaña **Suscriptores**: ves cuántos hay, copiás los mails confirmados, descargás un CSV o eliminás a alguien.
+- Para avisar de un número nuevo: copiá los mails y pegalos en **CCO** de un mail desde Gmail. El sistema no manda boletines solo (Apps Script permite unos 100 mails por día, pocos para una lista grande; Gmail permite unos 500 por día).
+- Anti-abuso: un mismo mail solo puede recibir una confirmación cada 10 minutos y hay un tope de 60 pedidos por hora.
+- Si ya habías corrido `schema.sql` antes, **volvé a correrlo** (y `avisos.sql`): es seguro y agrega lo nuevo.
+
+**Límites de los mails.** Desde Apps Script Gmail permite unos 100 mails por día; el sistema se frena solo en 90. Alcanza de sobra para un club. Si algún día cambiás el código del script, hay que volver a *Implementar* → *Administrar implementaciones* → editar → *Nueva versión*.
+
+### Límites del plan gratuito (para tener una idea)
+
+500 MB de base, 1 GB de archivos, 5 GB de transferencia por mes y hasta 50.000 usuarios activos al mes. Para un club alcanza con mucho margen.
+
+## Cómo está armado
+
+| Archivo | Para qué |
+|---|---|
+| `supabase/schema.sql` | Tablas, reglas de seguridad y funciones. |
+| `config.js` | URL y clave del proyecto. Vacío = el sitio queda como maqueta. |
+| `backend.js` | Todo lo que habla con Supabase (`window.JR`). |
+| `admin.js` | El panel del equipo (`#admin`). |
+| `supabase/avisos.sql` | Aviso de envío nuevo y mails desde el panel (Parte F). |
+| `supabase/apps-script.gs` | El servicio que manda los mails desde el Gmail del club. |
+| `supabase/PRIVACIDAD.md` | Borrador de política de privacidad para revisar. |
+
+**Flujo de un envío.** La persona envía → se guarda con un número de seguimiento (`JR-AAMMDD-XXXX`) → el equipo lo ve en `#admin` → cambia el estado, responde al autor y publica como nota → la nota aparece en el feed y en el número elegido.
+
+**Anonimato.** Nombre y mail de quien envía viven en una tabla aparte que solo lee el equipo. Si elige anónimo, el nombre ni se guarda; el mail sí, para poder responderle. La nota publicada solo tiene el campo `autor`, que queda vacío (se muestra «Anónimo»).
+
+**Texto de las notas.** En el panel, párrafos separados por una línea en blanco; una línea que empieza con `## ` es un intertítulo y con `> ` una cita destacada.
+
+**Qué puede hacer el equipo en el panel.** Ver y gestionar envíos (estado, notas internas), publicar, crear, editar y eliminar notas, crear, editar y eliminar números, eliminar envíos (con su archivo) y mandar mails con plantillas. Todo lo destructivo pide confirmación y no se puede deshacer.
+
+## Limitaciones actuales (para tenerlas claras)
+
+**Sin probar:** todo el backend se probó contra un Supabase simulado y, las reglas de la base, contra Postgres real; no contra un proyecto Supabase real ni contra Apps Script. Es probable que aparezcan ajustes menores al conectarlo.
+
+**Del plan gratuito:** el proyecto se pausa si pasa una semana sin uso (el workflow semanal lo evita); no hay copias de seguridad automáticas; 500 MB de base y 1 GB de archivos; unos 100 mails por día desde Apps Script y unos 500 por día para los mails de ingreso (Gmail).
+
+**De contenido y edición:**
+- Las notas son texto plano: párrafos, intertítulos (`## `) y citas (`> `). No hay negritas, enlaces dentro del texto, imágenes ni notas al pie.
+- El texto de un envío adjunto (DOCX/PDF) hay que copiarlo a mano al editor: no se convierte solo.
+- No hay historial de versiones ni se puede deshacer un borrado.
+- El PDF de cada número sale del botón «Guardar como PDF» del navegador, no de un archivo generado.
+- El nombre de la revista, el logo oficial en SVG y el contenido real del número cero siguen pendientes.
+
+**De permisos y control:** todas las personas del equipo tienen los mismos permisos (cualquiera puede borrar); no hay registro de quién cambió qué, salvo los mails enviados.
+
+**De alcance público:**
+- Las direcciones del sitio llevan `#` (por ejemplo `#nota-…`). Google no las indexa bien y, al compartir un enlace por WhatsApp o redes, no aparece una vista previa con el título. Para una revista pública es la limitación más importante; arreglarla exige cambiar el esquema de direcciones y generar una página por nota.
+- El feed y el buscador cargan todas las notas de una vez: andan bien hasta unos cientos.
+- No hay comentarios ni seguimiento de autores o temas. Los boletines a suscriptores se mandan a mano (copiando los mails al CCO de Gmail); no hay envío masivo automático.
+- No hay captcha: solo los topes de envíos y de tamaño de archivo.
+- La accesibilidad se revisó con teclado y contraste, no con lector de pantalla, y las pruebas se hicieron solo en Chromium.
+- La publicación de cambios al sitio es manual (GitHub Desktop).

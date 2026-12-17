@@ -21,14 +21,16 @@ Ya no es un único HTML: `index.html` (marcado), `styles.css`, `app.js`, `data/n
 | Enviar: formulario con nombre o anónimo, email, número de seguimiento y envío de mail | Hecha, **sin probar contra el servicio real** (ver abajo) |
 | Nosotros | Hecha, con placeholders |
 | Buscador compacto (botón que abre panel; `/` en escritorio) | Hecho |
-| Contenido real, logo en SVG, nombre de la revista, autenticación | Pendiente |
+| Backend (Supabase): envíos guardados con número de seguimiento, consulta de estado, panel del equipo (`#admin`: envíos, notas, números), cuentas de lectores con notas guardadas y feed ordenado | Hecho, **probado contra un Supabase simulado y contra Postgres real para las reglas de seguridad, no contra un proyecto Supabase real** (ver `supabase/README.md`) |
+| Contenido real, logo en SVG, nombre de la revista | Pendiente |
 
 ## Estructura del código
 - **Dispositivo:** `detect()` en `app.js` escribe `data-device="mobile|desktop"` y `data-input="touch|mouse"` en `<html>`; el CSS cambia navegación (hoja a pantalla completa en móvil, menú en línea en escritorio), lectura (dock vs. carril), índice y libro según esos atributos.
-- **Datos:** `data/notes.json` (`notas`: id, linea, nivel 1 a 3, titulo, tags, min, autor o `null` si es anónima; `volumenes` → `numeros` con `notas`, `fecha`, `pdf`). Los autores de ejemplo son placeholders `[AUTOR/A n]`.
+- **Backend:** `config.js` (URL y clave), `backend.js` (`window.JR`, todo lo que habla con Supabase), `admin.js` (panel `#admin`), `supabase/schema.sql` (tablas, RLS, funciones), `supabase/avisos.sql` + `supabase/apps-script.gs` (aviso de envío nuevo y mails del panel vía Apps Script con el Gmail del club; opcional). Sin config el sitio usa `data/notes.json` (maqueta); con config y notas publicadas usa la base. La nota de tapa es la primera de la lista. Las notas reales traen `cuerpo` en texto (`## ` intertítulo, `> ` cita) y no llevan Lorem Ipsum. Rutas extra: `#ingresar`, `#cuenta`, `#admin`, `#suscripcion/<token>` (confirmar), `#baja/<token>`. Leer es libre; hay suscripción por mail sin cuenta (tabla `subscribers`, doble confirmación, pestaña Suscriptores en el panel).
+- **Datos (modo maqueta):** `data/notes.json` (`notas`: id, linea, nivel 1 a 3, titulo, tags, min, autor o `null` si es anónima; `volumenes` → `numeros` con `notas`, `fecha`, `pdf`). Los autores de ejemplo son placeholders `[AUTOR/A n]`.
 - **Rutas por hash:** `#portada` (acepta `?autor=`, `?tema=`, `?q=`, `?linea=`), `#feed`, `#nota-<id>`, `#numeros`, `#numero-<vol>-<n>` (con `?imprimir=1` abre el diálogo de PDF), `#proceso`, `#enviar`, `#nosotros`, `#responder/<token>`.
 - **PDF:** `@media print` y `@page` en `styles.css`. Si un número tiene `pdf` en el JSON se ofrece la descarga directa.
-- **Envío:** `sendMail()` publica por FormSubmit (`formsubmit.co/ajax/clubrotterdamucema@gmail.com`). El mail al equipo lleva número de seguimiento, datos de la pieza y un enlace `#responder/<token>` (nombre y email van codificados en el token, no a la vista; es ofuscación, no cifrado). Ese enlace abre una página que arma la respuesta al autor en Gmail o en el correo. Si el servicio falla, se ofrece un `mailto:` de respaldo. **Pendiente:** FormSubmit exige confirmar el correo en el primer envío real; al ser un servicio de terceros, Tomas debe validar si lo quiere o prefiere Google Forms o backend propio.
+- **Envío:** si `config.js` tiene URL y clave de Supabase, `JR.submit()` (`backend.js`) sube el archivo y llama a la función `submit_piece`, que guarda el envío con número de seguimiento generado en el servidor; nombre y mail quedan en una tabla aparte solo legible por el equipo. Sin `config.js`, funciona la vía anterior: `sendMail()` por FormSubmit (`formsubmit.co/ajax/clubrotterdamucema@gmail.com`; exige activar el correo en el primer envío real, y el enlace `#responder/<token>` arma la respuesta). Si todo falla, hay `mailto:` de respaldo.
 - **Sellos:** `meter(n, dark)`, tres barras. **Scroll continuo:** `buildStream`, `appendNext`, `related`, `IntersectionObserver` sobre `#sentinel`.
 
 ## Sistema de diseño (manual de marca de Junto v2)
@@ -55,7 +57,7 @@ Tokens en `:root` (papel alto `#E8E5D8`, línea `#CFC8B6` y tinta suave `#6B5A4B
 - Nombre de la revista y lema (la propuesta "Pensar en voz alta" está a validar).
 - Logo oficial en SVG para reemplazar el monograma de tres hebras dibujado a mano en el header. El manual indica que el logotipo se usa siempre como imagen.
 - Contenido real del número cero (8 a 10 piezas pedidas a socios y docentes antes de abrir la convocatoria).
-- Cómo se reciben los envíos. Opciones a evaluar con él: formulario de Google conectado a una hoja, o un backend propio. No elijas sin consultarlo.
+- Crear el proyecto Supabase y seguir `supabase/README.md` (Tomas ya eligió Supabase para recibir envíos). Pendientes: SMTP propio para los mails de ingreso, política de privacidad, aviso automático de envíos nuevos y decidir si hace falta captcha.
 - Política de autoría, uso de IA y licencia (el formulario ya pide ambas declaraciones).
 
 ## Cosas a tener presentes
