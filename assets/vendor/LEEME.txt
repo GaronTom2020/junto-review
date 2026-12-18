@@ -1,1 +1,3 @@
 mammoth.js 1.13.1 (BSD-2-Clause) · https://github.com/mwilliamson/mammoth.js · se carga solo en el panel del equipo, para importar archivos .docx.
+
+KaTeX 0.16.11 (MIT) · https://katex.org · katex.min.js, katex.min.css y katex-fonts/*.woff2. Se carga solo cuando una nota tiene ecuaciones ($…$). Licencia: katex.LICENSE.txt.

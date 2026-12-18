@@ -19,11 +19,15 @@ function load(){
  S.err="";
  return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null}),JR.adminSettings().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3];if(r[4]===null)S.cfg=null;else{S.cfg={};r[4].forEach(function(x){S.cfg[x.key]=x.value})}}).catch(fail);
 }
-function mount(){
+function mount(editId){
  $("#admin-mail").textContent=JR.user.email||"";
  S.tab="envios";S.sel=null;S.ed=null;S.iss=null;S.msg="";
  box().innerHTML='<p class="note">Cargando…</p>';
- load().then(draw);
+ load().then(function(){
+  var n=editId&&S.notes.filter(function(x){return x.id===editId})[0];
+  if(n){S.tab="notas";S.ed=Object.assign({_exists:true},n)}
+  draw();
+ });
 }
 
 /* ---------- vistas ---------- */
@@ -99,32 +103,82 @@ function notasHTML(){
  function row(n,i,isPub){
   var pos=isPub?(i===0?"Portada":"N.º "+(i+1))+" · ":"";
   var ctl=isPub?'<div class="ord"><button class="btn btn-line sm" type="button" data-mv="up" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Subir «'+esc(n.titulo)+'»">Subir</button><button class="btn btn-line sm" type="button" data-mv="down" data-id="'+esc(n.id)+'"'+(i===pub.length-1?" disabled":"")+' aria-label="Bajar «'+esc(n.titulo)+'»">Bajar</button><button class="btn btn-line sm" type="button" data-mv="top" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Poner «'+esc(n.titulo)+'» en portada">Poner en portada</button></div>':"";
-  return '<li><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+pos+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button>'+ctl+'</li>';
+  return '<li'+(isPub?' draggable="true" data-dnd="'+esc(n.id)+'"':'')+'><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+pos+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button>'+ctl+'</li>';
  }
  return '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="new-note">Nueva nota</button></div>'+
  (pub.length?'<h2 class="adm-h">En el sitio, en este orden</h2><p class="note">La primera es la nota de tapa de la portada y la que abre «Leer las últimas notas».</p><ul class="adm-list">'+pub.map(function(n,i){return row(n,i,true)}).join("")+'</ul>':"")+
  (dr.length?'<h2 class="adm-h">Borradores</h2><ul class="adm-list">'+dr.map(function(n,i){return row(n,i,false)}).join("")+'</ul>':"")+
  (S.notes.length?"":'<p class="list-empty">Todavía no hay notas. Publicá una desde un envío o creá una nueva.</p>');
 }
+var HELP={
+ ins:"Abre la lista de cosas que se pueden agregar al texto: imágenes, videos, tuits, tablas, ecuaciones, notas al pie y adornos.",
+ b:"Negrita: resalta lo seleccionado. Atajo: Ctrl+B.",
+ i:"Cursiva (bastardilla): para títulos de obras, palabras extranjeras o énfasis. Atajo: Ctrl+I.",
+ u:"Subrayado. Atajo: Ctrl+U.",
+ s:"Tachado.",
+ a:"Enlace: convierte lo seleccionado en un link. Atajo: Ctrl+K.",
+ h:"Título de sección: convierte el párrafo en un intertítulo. Volvé a tocarlo para deshacerlo.",
+ q:"Cita destacada: una frase grande, como en las revistas. Volvé a tocarlo para deshacerla.",
+ l:"Lista con viñetas.",
+ o:"Lista numerada.",
+ img:"Imagen: elegís un archivo y se achica sola sin perder calidad. Después tocá la imagen para moverla o quitarla, y escribí el pie de foto debajo.",
+ video:"Video: pegás el enlace de YouTube o Vimeo y se ve dentro de la nota.",
+ tuit:"Tuit: pegás el enlace de una publicación de X y se muestra incrustada.",
+ tabla:"Tabla: elegís cuántas columnas y filas, y escribís adentro de cada celda. Al tocar una celda aparecen los botones para agregar o quitar filas y columnas.",
+ eq:"Ecuación dentro de un párrafo, escrita en LaTeX (por ejemplo x_1^2 o \\frac{a}{b}). Tocala después para corregirla.",
+ eqb:"Ecuación en su propia línea, centrada y más grande. También se escribe en LaTeX.",
+ nota:"Nota al pie: pone un número en el texto y abajo, al final, un lugar para escribir la nota. Los lectores pueden tocar el número para ir a ella y volver.",
+ deco:"Elemento decorativo: un adorno gráfico de la marca (hebras, arcos, sello…) entre párrafos. Después tocalo para moverlo o quitarlo.",
+ word:"Importar un Word: reemplaza el texto por el de un archivo .docx, con sus títulos, listas, tablas, imágenes, notas al pie y ecuaciones.",
+ modo:"Ver como texto: muestra la nota en texto plano con sus marcas, para quien prefiera escribir así. Es la misma nota."
+};
+var DECO=[["hebras-tinta","Hebras (línea)"],["hebras-esquina-tinta","Hebras de esquina"],["arcos-marca","Arcos"],["hemiciclo-secretarias","Hemiciclo"],["sello-tinta","Sello"],["comillas-cuero","Comillas"],["icono-ciencia-politica-tinta","Ciencia política"],["icono-debate-tinta","Debate"],["icono-votacion-tinta","Votación"],["icono-analisis-tinta","Análisis"],["icono-lecturas-tinta","Lecturas"],["icono-agenda-tinta","Agenda"],["icono-equipo-tinta","Equipo"],["icono-contacto-tinta","Contacto"],["icono-inscripciones-tinta","Inscripciones"]];
+function tb(cmd,label,aria){return '<button class="btn btn-line sm" type="button" data-cmd="'+cmd+'" data-help="'+esc(HELP[cmd])+'" title="'+esc(HELP[cmd])+'"'+(aria?' aria-label="'+esc(aria)+'"':'')+'>'+label+'</button>'}
+function tbGroup(name,inner){return '<div class="tb-g" role="group" aria-label="'+name+'"><span class="tb-l">'+name+'</span><div class="tb-b">'+inner+'</div></div>'}
 function editorHTML(n){
  var isNew=!n._exists;
  var opts='<option value="">Sin número</option>'+S.issues.map(function(i){var v=i.vol+"-"+i.n;return '<option value="'+v+'"'+((n.vol===i.vol&&n.numero===i.n)?" selected":"")+'>Vol. '+i.vol+' · N.º '+i.n+' · '+esc(i.nombre)+'</option>'}).join("");
+ var toolbar='<div class="wys-tb" id="wys-tb">'+
+  tbGroup("Texto",tb("b","<b>N</b>","Negrita")+tb("i","<i>C</i>","Cursiva")+tb("u","<u>S</u>","Subrayado")+tb("s","<s>T</s>","Tachado")+tb("a","Enlace"))+
+  tbGroup("Párrafo",tb("h","Título de sección")+tb("q","Cita")+tb("l","Lista")+tb("o","Lista numerada"))+
+  tbGroup("Insertar",'<button class="btn btn-line sm" type="button" data-cmd="ins" aria-expanded="false" aria-controls="ins-panel" data-help="'+esc(HELP.ins)+'" title="'+esc(HELP.ins)+'">Insertar ▾</button>')+
+  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':''))+
+  tbGroup("Vista",tb("modo","Ver como texto"))+
+  '</div>'+
+  '<p class="wys-hint" id="wys-hint" role="status" aria-live="polite">Acá abajo escribís la nota tal como la va a ver el lector. Pasá el mouse por un botón para ver qué hace.</p>'+
+  '<div class="wys-ctx" id="wys-ctx" role="group" aria-label="Acciones sobre lo seleccionado" hidden></div>'+
+  '<div class="ins-panel" id="ins-panel" hidden><p class="lbl">Insertar en el punto donde está el cursor</p><div class="tb-b">'+tb("img","Imagen")+tb("video","Video")+tb("tuit","Tuit")+tb("tabla","Tabla")+tb("eq","Ecuación")+tb("eqb","Ecuación aparte")+tb("nota","Nota al pie")+tb("deco","Decoración")+'</div></div>'+
+  '<div class="deco-panel" id="deco-panel" hidden><p class="lbl">Elegí un adorno</p><div class="deco-grid">'+DECO.map(function(d){return '<button class="deco-pick" type="button" data-deco-pick="'+d[0]+'"><img src="assets/svg/'+d[0]+'.svg" alt="" width="64" height="48"><span>'+d[1]+'</span></button>'}).join("")+'</div></div>'+
+  '<details class="wys-help"><summary>Ayuda del editor</summary><div class="wys-help-b"><ul>'+
+  '<li><b>Escribir:</b> escribí directamente sobre la nota. Se ve igual que en el sitio. Para un título de sección, un párrafo en cita o una lista, ubicá el cursor en la línea y tocá el botón.</li>'+
+  '<li><b>Imágenes, videos, tablas, ecuaciones y adornos</b> son bloques: tocalos para que aparezcan los botones <i>Subir</i>, <i>Bajar</i> y <i>Quitar</i>.</li>'+
+  '<li><b>Ecuaciones:</b> se escriben en LaTeX, entre signos $. Si venís de Word, importá el .docx y las ecuaciones pasan solas.</li>'+
+  '<li><b>Notas al pie:</b> el botón pone el número donde está el cursor y abre el lugar para escribirla al final. Se numeran solas en el orden en que aparecen.</li>'+
+  '<li><b>Pegar:</b> al pegar se conserva solo el texto, sin colores ni tipografías raras.</li>'+
+  '<li><b>Ver como texto:</b> muestra la misma nota con sus marcas (<code>**negrita**</code>, <code>## título</code>, <code>$ecuación$</code>, <code>[^1]</code>…), por si preferís escribir así.</li>'+
+  '</ul></div></details>';
  return '<button class="back" type="button" data-act="back">← Notas</button><h2 class="adm-h">'+(isNew?"Nueva nota":"Editar nota")+'</h2>'+msgHTML()+
- '<div class="ed-grid"><form id="note-form" novalidate>'+
- '<div class="field"><label for="n-titulo">Título</label><input id="n-titulo" type="text" value="'+esc(n.titulo)+'"></div>'+
+ '<form id="note-form" novalidate class="ed2"><div class="ed-main">'+toolbar+
+ '<div class="art ed-art">'+
+  '<figure class="fig cover" id="ed-cover"'+(n.portada_img?'':' hidden')+'><img src="'+esc(n.portada_img||"")+'" alt=""></figure>'+
+  '<label class="sr" for="n-titulo">Título</label><textarea id="n-titulo" class="title-in grow" rows="1" placeholder="Título de la nota" maxlength="200">'+esc(n.titulo)+'</textarea>'+
+  '<div class="dek"><label class="lbl" for="n-resumen">Resumen</label><textarea id="n-resumen" class="dek-in grow" rows="2" placeholder="Dos o tres líneas que cuenten de qué trata">'+esc(n.resumen||"")+'</textarea></div>'+
+  '<div id="wys" class="body wys" data-ph="Empezá a escribir acá…"></div>'+
+  '<textarea id="n-cuerpo" class="txt-mode" hidden aria-label="Texto de la nota en formato de texto">'+esc(n.cuerpo||"")+'</textarea>'+
+  '<p class="count" id="ed-count" style="text-align:left"></p><p class="note" id="img-msg" role="status"></p>'+
+  '<input id="img-file" type="file" accept="image/*" hidden><input id="docx-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>'+
+ '</div></div>'+
+ '<aside class="ed-side" aria-label="Datos de la nota"><h3 class="adm-h">Datos de la nota</h3>'+
  '<div class="field"><label for="n-id">Dirección de la nota (id)</label><input id="n-id" type="text" value="'+esc(n.id)+'"'+(isNew?"":" readonly")+'><p class="count" style="text-align:left">Queda como #nota-<i>id</i>. No se puede cambiar después.</p></div>'+
  '<div class="field"><label for="n-linea">Línea</label><select id="n-linea"><option'+(n.linea==="Periodismo"?" selected":"")+'>Periodismo</option><option'+(n.linea==="Académico"?" selected":"")+'>Académico</option></select></div>'+
  '<div class="field"><label for="n-nivel">Sello</label><select id="n-nivel">'+[1,2,3].map(function(k){return '<option value="'+k+'"'+(+n.nivel===k?" selected":"")+'>'+LV[k]+'</option>'}).join("")+'</select></div>'+
  '<div class="field"><label for="n-autor">Autor/a (vacío = Anónimo)</label><input id="n-autor" type="text" value="'+esc(n.autor||"")+'"></div>'+
  '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
- '<div class="field"><label for="n-resumen">Resumen</label><textarea id="n-resumen">'+esc(n.resumen||"")+'</textarea></div>'+
  '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
- '<div class="field"><label for="n-cuerpo">Texto</label><div class="ok-actions fmtbar" role="group" aria-label="Formato" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-fmt="b" aria-label="Negrita"><b>N</b></button><button class="btn btn-line sm" type="button" data-fmt="i" aria-label="Cursiva"><i>C</i></button><button class="btn btn-line sm" type="button" data-fmt="u" aria-label="Subrayado"><u>S</u></button><button class="btn btn-line sm" type="button" data-fmt="s" aria-label="Tachado"><s>T</s></button><button class="btn btn-line sm" type="button" data-fmt="a">Enlace</button><button class="btn btn-line sm" type="button" data-fmt="h">Intertítulo</button><button class="btn btn-line sm" type="button" data-fmt="q">Cita</button><button class="btn btn-line sm" type="button" data-fmt="l">Lista</button></div><div class="ok-actions" style="margin:0 0 var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-body">Insertar imagen</button><button class="btn btn-line sm" type="button" data-act="video">Insertar video</button><button class="btn btn-line sm" type="button" data-act="tuit">Insertar tuit</button><button class="btn btn-line sm" type="button" data-act="docx">Importar desde Word</button>'+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub">Importar el Word del envío</button>':'')+'</div><textarea id="n-cuerpo" style="min-height:18rem">'+esc(n.cuerpo||"")+'</textarea><p class="count" style="text-align:left">Párrafos separados por una línea en blanco. Dentro del texto: <code>**negrita**</code>, <code>*cursiva*</code>, <code>++subrayado++</code>, <code>~~tachado~~</code> y <code>[texto](https://enlace)</code>. Al principio de un párrafo: «## » intertítulo, «&gt; » cita destacada, «- » lista. Aparte: <code>![pie de foto](https://…)</code> una imagen , <code>@video https://…</code> un video de YouTube o Vimeo y <code>@tuit https://x.com/…/status/…</code> un tuit. Atajos: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+K.</p><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden><input id="docx-file" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
- '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'<button class="btn btn-line only-m" type="button" data-act="toggle-prev">Ver vista previa</button></div></form>'+
- '<aside class="ed-prev" id="ed-prev" aria-label="Vista previa"><p class="lbl">Vista previa</p><div id="prev-body"></div></aside></div>';
+ '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'</div></aside></form>';
 }
 function numerosHTML(){
  var i=S.iss||{vol:"",anio:new Date().getFullYear(),n:"",nombre:"",fecha:"",pdf:""};
@@ -178,7 +232,7 @@ function draw(){
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
  else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
- if(S.tab==="notas"&&S.ed)updatePrev();
+ if(S.tab==="notas"&&S.ed)setupEditor();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
   var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
@@ -189,7 +243,7 @@ function draw(){
 function say(t){S.msg=t;S.err="";draw();window.scrollTo(0,0)}
 function parseIssue(v){var p=String(v).split("-");return p.length===2?{vol:+p[0],numero:+p[1]}:{vol:null,numero:null}}
 function noteFromForm(){
- var num=parseIssue($("#n-num").value),body=$("#n-cuerpo").value,words=body.trim()?body.trim().split(/\s+/).length:0;
+ var num=parseIssue($("#n-num").value),body=bodyNow(),words=body.trim()?body.trim().split(/\s+/).length:0;
  var mins=parseInt($("#n-min").value,10)||Math.max(1,Math.ceil(words/200));
  return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,titulo:$("#n-titulo").value.trim(),
   autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
@@ -200,9 +254,122 @@ function frontOrder(){var os=S.notes.map(function(n){return n.orden}).filter(fun
 var prevT=0;
 function updatePrev(){
  clearTimeout(prevT);prevT=setTimeout(function(){
-  var b=$("#prev-body");if(!b||!$("#note-form")||!window.JRPreview)return;
-  var n=noteFromForm();b.innerHTML=window.JRPreview({titulo:n.titulo||"Sin título",linea:n.linea,nivel:n.nivel,autor:n.autor,tags:n.tags,min:n.min,resumen:n.resumen,cuerpo:n.cuerpo,img:n.portada_img});
- },120);
+  var c=$("#ed-count"),t=bodyNow();if(!c)return;
+  var w=t.trim()?t.trim().split(/\s+/).length:0;
+  c.textContent=w+" palabra"+(w===1?"":"s")+" · unos "+Math.max(1,Math.ceil(w/200))+" min de lectura";
+ },150);
+}
+function bodyNow(){
+ var ta=$("#n-cuerpo");if(!ta)return "";
+ if(!S.textMode&&window.JRWys&&JRWys.isMounted()){JRWys.renumber();JRWys.sync()}
+ return ta.value;
+}
+function setBody(t){
+ var ta=$("#n-cuerpo");if(!ta)return;ta.value=t;
+ if(!S.textMode&&window.JRWys&&JRWys.isMounted())JRWys.setText(t);
+ updatePrev();
+}
+function putBody(text){
+ if(!S.textMode&&window.JRWys&&JRWys.isMounted())JRWys.insertText(text);
+ else insertAtCursor($("#n-cuerpo"),"\n\n"+text+"\n\n");
+ updatePrev();
+}
+function grow(el){el.style.height="auto";el.style.height=el.scrollHeight+"px"}
+function setupEditor(){
+ var w=$("#wys");if(!w)return;
+ S.textMode=false;
+ JRWys.mount(w,$("#n-cuerpo"),function(){updatePrev()});
+ $$(".grow").forEach(grow);
+ updatePrev();
+ if(S.focusBody){S.focusBody=false}
+}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function setHint(t){var h=$("#wys-hint");if(h)h.textContent=t||"Acá abajo escribís la nota tal como la va a ver el lector. Pasá el mouse por un botón para ver qué hace."}
+function say2(t){var m=$("#img-msg");if(m)m.textContent=t}
+function tableText(c,r){
+ var head="|"+Array(c+1).join(" Título |"),sep="|"+Array(c+1).join(" --- |"),row="|"+Array(c+1).join("   |");
+ return [head,sep].concat(Array(r).fill(row)).join("\n");
+}
+function mathHTML(tex,disp){var e=esc(tex);return disp?'<div class="jr-math blk" data-tex="'+e+'" data-display="1" contenteditable="false">'+e+'</div>':'<span class="jr-math" data-tex="'+e+'" contenteditable="false">'+e+'</span>'}
+function setMode(text){
+ var ta=$("#n-cuerpo"),w=$("#wys"),bt=$('[data-cmd="modo"]');if(!ta||!w)return;
+ if(!S.textMode){bodyNow();w.hidden=true;ta.hidden=false;S.textMode=true;ta.style.minHeight="22rem";if(bt)bt.textContent="Volver al editor visual";var c=$("#wys-ctx");if(c)c.hidden=true;setHint("Estás viendo la nota en texto. Tocá «Volver al editor visual» para seguir escribiendo como se ve.")}
+ else{JRWys.setText(ta.value);ta.hidden=true;w.hidden=false;S.textMode=false;if(bt)bt.textContent="Ver como texto";setHint()}
+}
+function editMath(el){
+ var cur=el.getAttribute("data-tex")||"",v=ask("Ecuación en LaTeX (por ejemplo \\frac{a}{b}). Vacío = no cambiar:",cur);
+ if(v==null)return;v=v.trim();if(!v)return;
+ el.setAttribute("data-tex",v);el.textContent=v;el.removeAttribute("data-ok");el.classList.remove("err");
+ JRWys.sync();window.JRRenderMath&&window.JRRenderMath();
+}
+function ctxUpdate(){
+ var c=$("#wys-ctx");if(!c||S.textMode||!window.JRWys||!JRWys.isMounted())return;
+ var w=$("#wys"),el=$(".wys-sel",w),tbl=JRWys.inside(".tbl"),h="",label="";
+ var target=el||tbl;
+ if(!target){c.hidden=true;c.innerHTML="";return}
+ var cl=target.classList;
+ label=cl.contains("jr-math")?"Ecuación":cl.contains("fig")?"Imagen":cl.contains("video")?"Video":cl.contains("tuit")?"Tuit":cl.contains("deco-w")?"Adorno":cl.contains("tbl")?"Tabla":cl.contains("fnref")?"Nota al pie":"Bloque";
+ h='<span class="tb-l">'+label+'</span>';
+ if(cl.contains("jr-math"))h+='<button class="btn btn-line sm" type="button" data-ctx="mathedit">Editar ecuación</button>';
+ if(tbl&&JRWys.inside("td,th"))h+='<button class="btn btn-line sm" type="button" data-ctx="row+">Agregar fila</button><button class="btn btn-line sm" type="button" data-ctx="row-">Quitar fila</button><button class="btn btn-line sm" type="button" data-ctx="col+">Agregar columna</button><button class="btn btn-line sm" type="button" data-ctx="col-">Quitar columna</button>';
+ if(!cl.contains("fnref")){
+  if(target.parentNode===w&&!cl.contains("jr-math")||cl.contains("blk"))h+='<button class="btn btn-line sm" type="button" data-ctx="up">Subir</button><button class="btn btn-line sm" type="button" data-ctx="down">Bajar</button>';
+  h+='<button class="btn btn-line sm" type="button" data-ctx="del">Quitar</button>';
+ }
+ c.innerHTML=h;c.hidden=false;c.__t=target;
+}
+window.JRWysEvents=function(k){
+ if(k==="ctx")return ctxUpdate();
+ if(k==="link")return runCmd("a");
+};
+function ask(m,d){if(window.JRWys&&JRWys.isMounted()&&!S.textMode)JRWys.hold();var v=window.prompt(m,d);if(window.JRWys)JRWys.release();return v}
+function linkCmd(){
+ if(S.textMode){wrapSel($("#n-cuerpo"),"a");return}
+ var url=(ask("Pegá el enlace (https://…):")||"").trim();if(!url)return;
+ if(!/^(https?:\/\/|mailto:)/.test(url)){say2("El enlace tiene que empezar con https:// o mailto:");return}
+ var s=getSelection(),collapsed=!s.rangeCount||s.getRangeAt(0).collapsed;
+ if(collapsed){var tx=(ask("Texto del enlace:")||"").trim();if(!tx)return;JRWys.insertInline('<a href="'+esc(url)+'">'+esc(tx)+'</a>')}
+ else JRWys.exec("createLink",url);
+}
+function runCmd(c){
+ var tm=S.textMode;
+ if(c==="modo")return setMode();
+ if(c==="a")return linkCmd();
+ if(c==="word"){$("#docx-file").value="";$("#docx-file").click();return}
+ if(c==="ins"){var ip=$("#ins-panel");ip.hidden=!ip.hidden;var ib=$('[data-cmd="ins"]');if(ib)ib.setAttribute("aria-expanded",String(!ip.hidden));return}
+ if(c==="deco"){var dp=$("#deco-panel");dp.hidden=!dp.hidden;return}
+ if(["b","i","u","s","h","q","l"].indexOf(c)>-1&&tm){wrapSel($("#n-cuerpo"),c);return}
+ if(c==="b")return JRWys.exec("bold");
+ if(c==="i")return JRWys.exec("italic");
+ if(c==="u")return JRWys.exec("underline");
+ if(c==="s")return JRWys.exec("strikeThrough");
+ if(c==="h"){JRWys.restore();return JRWys.exec("formatBlock",JRWys.inside("h1,h2,h3,h4,h5,h6")?"<p>":"<h2>")}
+ if(c==="q"){JRWys.restore();return JRWys.exec("formatBlock",JRWys.inside("blockquote")?"<p>":"<blockquote>")}
+ if(c==="l")return JRWys.exec("insertUnorderedList");
+ if(c==="o"){if(tm){putBody("1. ");return}return JRWys.exec("insertOrderedList")}
+ if(c==="img"){S.imgMode="img-body";$("#img-file").value="";$("#img-file").click();return}
+ if(c==="video"){
+  var vu=(ask("Pegá el enlace del video (YouTube o Vimeo):")||"").trim();if(!vu)return;
+  if(!/^https:\/\/((www\.|m\.)?youtube\.com\/|youtu\.be\/|(www\.)?vimeo\.com\/)/.test(vu)){say2("Ese enlace no es de YouTube ni de Vimeo, o no empieza con https.");return}
+  putBody("@video "+vu);say2("Video insertado.");return}
+ if(c==="tuit"){
+  var tu=(ask("Pegá el enlace del tuit (x.com o twitter.com, con /status/):")||"").trim();if(!tu)return;
+  if(!/^https:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w{1,15}\/status\/\d{5,25}/.test(tu)){say2("Ese enlace no parece un tuit. Tiene que ser así: https://x.com/usuario/status/123…");return}
+  putBody("@tuit "+tu);say2("Tuit insertado. En el sitio se carga desde X.");return}
+ if(c==="tabla"){
+  var q=(ask("¿Cuántas columnas y filas? Escribí por ejemplo 3x4 (3 columnas, 4 filas de datos).","3x3")||"").trim();if(!q)return;
+  var m=/^(\d{1,2})\s*[x×]\s*(\d{1,2})$/i.exec(q);
+  if(!m||+m[1]<1||+m[1]>8||+m[2]<1||+m[2]>30){say2("Escribilo así: 3x4. Hasta 8 columnas y 30 filas.");return}
+  putBody(tableText(+m[1],+m[2]));return}
+ if(c==="eq"||c==="eqb"){
+  var tex=(ask("Escribí la ecuación en LaTeX. Ejemplos: x_1^2 + y^2   ·   \\frac{a}{b}   ·   \\sum_{i=1}^{n} x_i","")||"").trim();if(!tex)return;
+  if(c==="eqb")putBody("$$"+tex+"$$");
+  else if(tm)insertAtCursor($("#n-cuerpo"),"$"+tex+"$");
+  else JRWys.insertInline(mathHTML(tex,false));
+  updatePrev();return}
+ if(c==="nota"){
+  if(tm){var ta=$("#n-cuerpo"),ids=(ta.value.match(/\[\^(\d+)\]/g)||[]).map(function(x){return parseInt(x.slice(2),10)}),id=(ids.length?Math.max.apply(null,ids):0)+1;insertAtCursor(ta,"[^"+id+"]");ta.value=ta.value.replace(/\s*$/,"")+"\n\n[^"+id+"]: ";say2("Escribí la nota al final, después de «[^"+id+"]:».");return}
+  var li=JRWys.insertFootnote();JRWys.caretTo(li,false);say2("Escribí la nota al pie abajo de todo, en el lugar que se abrió.");updatePrev();return}
 }
 /* Achica sin degradar: lado largo hasta 2400 px (alcanza para pantallas de alta densidad), WebP si el navegador lo sabe (si no, JPG),
    calidad alta y nunca agranda una imagen chica. Si pesa más de 1,8 MB baja la calidad de a poco y, si hace falta, el tamaño. */
@@ -265,9 +432,139 @@ function loadMammoth(){
  mammothP.catch(function(){mammothP=null});
  return mammothP;
 }
+/* ---------- Ecuaciones de Word (OMML) → LaTeX ----------
+   mammoth ignora las ecuaciones. Antes de leer el .docx se abre su word/document.xml, cada ecuación se reemplaza por una marca
+   de texto y se convierte a LaTeX por separado; al final la marca se cambia por $…$ (o $$…$$ si estaba sola en su párrafo). */
+var MNS="http://schemas.openxmlformats.org/officeDocument/2006/math",WNS="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+function mKids(el,ln){return [].filter.call(el.children,function(c){return c.namespaceURI===MNS&&c.localName===ln})}
+function mSub(el,ln){var k=mKids(el,ln)[0];return k?mAll(k):""}
+function mProp(el,pr,ln){var p=mKids(el,pr)[0];if(!p)return null;var k=mKids(p,ln)[0];return k?(k.getAttributeNS(MNS,"val")||k.getAttribute("m:val")||""):null}
+function mGrp(x){x=String(x).trim();return x===""?"{}":(/^\\?[A-Za-z0-9]$/.test(x)&&x.length===1?x:"{"+x+"}")}
+function mTxt(s){return s.replace(/\\/g,"\\backslash ").replace(/([{}&%#_^])/g,"\\$1").replace(/\$/g,"\\mathdollar ").replace(/~/g,"\\sim ").replace(/\u00a0/g," ")}
+var MFUN={sin:1,cos:1,tan:1,cot:1,sec:1,csc:1,log:1,ln:1,exp:1,lim:1,max:1,min:1,sup:1,inf:1,det:1,arg:1,sinh:1,cosh:1,tanh:1,arcsin:1,arccos:1,arctan:1};
+var MACC={"\u0302":"hat","^":"hat","\u0303":"tilde","~":"tilde","\u0304":"bar","\u00af":"bar","\u0305":"bar","\u0307":"dot","\u0308":"ddot","\u20d7":"vec","\u2192":"vec","\u030c":"check","\u0306":"breve","\u0301":"acute","\u0300":"grave"};
+function mDelim(c,open){if(c==="")return ".";if(c==="{")return "\\{";if(c==="}")return "\\}";if(c==="\u27e8")return "\\langle ";if(c==="\u27e9")return "\\rangle ";if(c==="\u2016")return "\\Vert ";if(c==="\u230a")return "\\lfloor ";if(c==="\u230b")return "\\rfloor ";if(c==="\u2308")return "\\lceil ";if(c==="\u2309")return "\\rceil ";return c}
+function mRun(n){
+ var t=[].filter.call(n.children,function(c){return c.localName==="t"}).map(function(c){return c.textContent}).join(""),pr=mKids(n,"rPr")[0],nor=pr&&mKids(pr,"nor")[0],sty=pr&&mKids(pr,"sty")[0],sv=sty&&(sty.getAttributeNS(MNS,"val")||sty.getAttribute("m:val"));
+ if(!t)return "";
+ if(nor)return "\\text{"+mTxt(t)+"}";
+ var e=mTxt(t);
+ if(sv==="p")return "\\mathrm{"+e+"}";
+ if(sv==="b")return "\\mathbf{"+e+"}";
+ if(sv==="bi")return "\\boldsymbol{"+e+"}";
+ return e;
+}
+function mNode(n){
+ if(n.nodeType!==1)return "";
+ if(n.namespaceURI!==MNS)return [].map.call(n.childNodes,mNode).join("");
+ switch(n.localName){
+  case "r":return mRun(n);
+  case "f":{var ty=mProp(n,"fPr","type"),a=mSub(n,"num"),b=mSub(n,"den");
+   if(ty==="noBar")return "\\binom"+mGrp(a)+mGrp(b);if(ty==="lin")return a+"/"+b;return "\\frac"+mGrp(a)+mGrp(b)}
+  case "sSup":return mGrp(mSub(n,"e"))+"^"+mGrp(mSub(n,"sup"));
+  case "sSub":return mGrp(mSub(n,"e"))+"_"+mGrp(mSub(n,"sub"));
+  case "sSubSup":return mGrp(mSub(n,"e"))+"_"+mGrp(mSub(n,"sub"))+"^"+mGrp(mSub(n,"sup"));
+  case "sPre":return "{}_"+mGrp(mSub(n,"sub"))+"^"+mGrp(mSub(n,"sup"))+mGrp(mSub(n,"e"));
+  case "rad":{var hide=mProp(n,"radPr","degHide"),deg=mSub(n,"deg").trim();return "\\sqrt"+((deg&&hide!=="1"&&hide!=="on"&&hide!=="true")?"["+deg+"]":"")+"{"+mSub(n,"e")+"}"}
+  case "nary":{
+   var chr=mProp(n,"naryPr","chr"),op={"\u2211":"\\sum","\u220f":"\\prod","\u2210":"\\coprod","\u222b":"\\int","\u222c":"\\iint","\u222d":"\\iiint","\u222e":"\\oint","\u22c3":"\\bigcup","\u22c2":"\\bigcap","\u22c1":"\\bigvee","\u22c0":"\\bigwedge"}[chr==null||chr===""?"\u222b":chr]||"\\sum";
+   var sh=mProp(n,"naryPr","subHide"),ph=mProp(n,"naryPr","supHide"),lo=mSub(n,"sub").trim(),up=mSub(n,"sup").trim(),r=op;
+   if(lo&&sh!=="1"&&sh!=="on"&&sh!=="true")r+="_"+mGrp(lo);
+   if(up&&ph!=="1"&&ph!=="on"&&ph!=="true")r+="^"+mGrp(up);
+   return r+" "+mGrp(mSub(n,"e"))}
+  case "d":{
+   var bc=mProp(n,"dPr","begChr"),ec=mProp(n,"dPr","endChr"),sc=mProp(n,"dPr","sepChr"),es=mKids(n,"e").map(mAll);
+   bc=bc==null?"(":bc;ec=ec==null?")":ec;sc=sc==null||sc===""?"|":sc;
+   return "\\left"+mDelim(bc)+es.join(sc==="|"?"\\middle|":sc)+"\\right"+mDelim(ec)}
+  case "func":{var fn=mSub(n,"fName").trim(),ar=mSub(n,"e"),name=fn.replace(/\\mathrm\{|\\text\{|[{}]/g,"");
+   return (MFUN[name]?"\\"+name:"\\operatorname{"+name+"}")+" "+mGrp(ar)}
+  case "acc":{var ch=mProp(n,"accPr","chr"),cmd=MACC[ch==null?"\u0302":ch]||"hat";return "\\"+cmd+mGrp(mSub(n,"e"))}
+  case "bar":{var pos=mProp(n,"barPr","pos");return (pos==="bot"?"\\underline":"\\overline")+mGrp(mSub(n,"e"))}
+  case "limLow":return "\\underset"+mGrp(mSub(n,"lim"))+mGrp(mSub(n,"e"));
+  case "limUpp":return "\\overset"+mGrp(mSub(n,"lim"))+mGrp(mSub(n,"e"));
+  case "groupChr":{var gc=mProp(n,"groupChrPr","chr"),gp=mProp(n,"groupChrPr","pos"),ge=mSub(n,"e");return (gc==="\u23de"||(gp==="top"&&gc!=="\u23df"))?"\\overbrace"+mGrp(ge):"\\underbrace"+mGrp(ge)}
+  case "m":return "\\begin{matrix}"+mKids(n,"mr").map(function(r){return mKids(r,"e").map(mAll).join(" & ")}).join(" \\\\ ")+"\\end{matrix}";
+  case "eqArr":return "\\begin{aligned}"+mKids(n,"e").map(mAll).join(" \\\\ ")+"\\end{aligned}";
+  case "rPr":case "ctrlPr":case "fPr":case "dPr":case "naryPr":case "radPr":case "accPr":case "barPr":case "mPr":case "eqArrPr":case "limLowPr":case "limUppPr":case "sSupPr":case "sSubPr":case "sSubSupPr":case "sPrePr":case "funcPr":case "groupChrPr":case "boxPr":case "phantPr":case "oMathParaPr":return "";
+  default:return mAll(n);
+ }
+}
+function mAll(n){return [].map.call(n.childNodes,mNode).join("")}
+function ommlToTex(el){return mAll(el).replace(/\|/g,"\\vert ").replace(/\s+/g," ").trim()}
+
+/* mínimo lector/escritor de .zip (los .docx lo son): solo reemplaza word/document.xml, el resto se copia tal cual */
+var CRC_T=null;
+function crc32(u8){
+ if(!CRC_T){CRC_T=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC_T[n]=c>>>0}}
+ var c2=0xFFFFFFFF;for(var i=0;i<u8.length;i++)c2=CRC_T[(c2^u8[i])&255]^(c2>>>8);return (c2^0xFFFFFFFF)>>>0;
+}
+function zipRead(buf){
+ var u=new Uint8Array(buf),dv=new DataView(buf),e=-1;
+ for(var i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+ if(e<0)throw new Error("zip");
+ var cnt=dv.getUint16(e+10,true),off=dv.getUint32(e+16,true),ents=[];
+ for(var k=0;k<cnt;k++){
+  if(dv.getUint32(off,true)!==0x02014b50)throw new Error("zip");
+  var nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),lo=dv.getUint32(off+42,true),csize=dv.getUint32(off+20,true);
+  var en={flags:dv.getUint16(off+8,true),method:dv.getUint16(off+10,true),crc:dv.getUint32(off+16,true),csize:csize,usize:dv.getUint32(off+24,true),nameBytes:u.slice(off+46,off+46+nl)};
+  en.name=new TextDecoder().decode(en.nameBytes);
+  var lnl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true),ds=lo+30+lnl+lxl;
+  en.data=u.slice(ds,ds+csize);ents.push(en);off+=46+nl+xl+cl;
+ }
+ return ents;
+}
+function zipWrite(ents){
+ var parts=[],cd=[],off=0;
+ function hdr(len){return new DataView(new ArrayBuffer(len))}
+ ents.forEach(function(en){
+  var fl=en.flags&0x0800,lh=hdr(30);
+  lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,fl,true);lh.setUint16(8,en.method,true);lh.setUint32(14,en.crc,true);lh.setUint32(18,en.csize,true);lh.setUint32(22,en.usize,true);lh.setUint16(26,en.nameBytes.length,true);
+  parts.push(new Uint8Array(lh.buffer),en.nameBytes,en.data);
+  var ch=hdr(46);
+  ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,fl,true);ch.setUint16(10,en.method,true);ch.setUint32(16,en.crc,true);ch.setUint32(20,en.csize,true);ch.setUint32(24,en.usize,true);ch.setUint16(28,en.nameBytes.length,true);ch.setUint32(42,off,true);
+  cd.push(new Uint8Array(ch.buffer),en.nameBytes);
+  off+=30+en.nameBytes.length+en.csize;
+ });
+ var cds=0;cd.forEach(function(x){cds+=x.length});
+ var ee=hdr(22);ee.setUint32(0,0x06054b50,true);ee.setUint16(8,ents.length,true);ee.setUint16(10,ents.length,true);ee.setUint32(12,cds,true);ee.setUint32(16,off,true);
+ var all=parts.concat(cd,[new Uint8Array(ee.buffer)]),tot=0;all.forEach(function(x){tot+=x.length});
+ var out=new Uint8Array(tot),p=0;all.forEach(function(x){out.set(x,p);p+=x.length});
+ return out.buffer;
+}
+function inflateRaw(u8){return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+/* devuelve {buf, eqs:[latex]} ; si algo falla, devuelve el archivo original sin ecuaciones */
+function prepareDocx(buf){
+ var orig={buf:buf,eqs:[]};
+ if(typeof DecompressionStream==="undefined")return Promise.resolve(orig);
+ var ents;try{ents=zipRead(buf)}catch(e){return Promise.resolve(orig)}
+ var de=ents.filter(function(x){return x.name==="word/document.xml"})[0];if(!de)return Promise.resolve(orig);
+ var get=de.method===0?Promise.resolve(de.data):(de.method===8?inflateRaw(de.data):Promise.reject());
+ return get.then(function(u8){
+  var xml=new TextDecoder().decode(u8);
+  if(xml.indexOf("<m:oMath")<0)return orig;
+  var doc=new DOMParser().parseFromString(xml,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length)return orig;
+  var eqs=[];
+  function run(txt){
+   var r=doc.createElementNS(WNS,"w:r"),t=doc.createElementNS(WNS,"w:t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=txt;r.appendChild(t);return r;
+  }
+  function marks(list){return list.map(function(m){var tex=ommlToTex(m);if(!tex)return null;eqs.push(tex);return run("\u27e6JRM"+(eqs.length-1)+"\u27e7")}).filter(Boolean)}
+  [].slice.call(doc.getElementsByTagNameNS(MNS,"oMathPara")).forEach(function(p){
+   var rs=marks([].filter.call(p.children,function(c){return c.localName==="oMath"}));
+   rs.forEach(function(r){p.parentNode.insertBefore(r,p)});p.parentNode.removeChild(p);
+  });
+  [].slice.call(doc.getElementsByTagNameNS(MNS,"oMath")).forEach(function(m){
+   if(!m.parentNode)return;
+   var rs=marks([m]);rs.forEach(function(r){m.parentNode.insertBefore(r,m)});m.parentNode.removeChild(m);
+  });
+  var nx=new TextEncoder().encode(new XMLSerializer().serializeToString(doc));
+  de.data=nx;de.method=0;de.csize=nx.length;de.usize=nx.length;de.crc=crc32(nx);
+  return {buf:zipWrite(ents),eqs:eqs};
+ }).catch(function(){return orig});
+}
 function mdWrap(s,m){var lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0],core=s.trim();return core?lead+m+core+m+trail:s}
 function mdInline(n){
- if(n.nodeType===3)return n.nodeValue.replace(/\s+/g," ");
+ if(n.nodeType===3)return n.nodeValue.replace(/\s+/g," ").replace(/\$/g,"\\$");
  if(n.nodeType!==1)return "";
  var t=n.tagName.toLowerCase();
  if(t==="img")return "\u0001IMG:"+(n.getAttribute("src")||"")+"\u0001";
@@ -277,6 +574,11 @@ function mdInline(n){
  if(t==="em"||t==="i")return mdWrap(inner,"*");
  if(t==="u")return mdWrap(inner,"++");
  if(t==="s"||t==="strike")return mdWrap(inner,"~~");
+ if(t==="a"){
+  var h0=n.getAttribute("href")||"",fm;
+  if(/^#footnote-ref-/.test(h0))return "";
+  if((fm=/^#footnote-(\d+)$/.exec(h0)))return "[^"+fm[1]+"]";
+ }
  if(t==="a"){var h=n.getAttribute("href")||"";return /^(https?:\/\/|mailto:)/.test(h)&&inner.trim()?"["+inner.trim()+"]("+h+")":inner}
  return inner;
 }
@@ -295,25 +597,37 @@ function htmlToBlocks(html){
   if(/^h[1-6]$/.test(t)){
    var x=mdInline(el).replace(/\*\*|\+\+|~~/g,"").replace(/\s+/g," ").trim();if(!x)return;
    if(!titulo&&!out.length&&(t==="h1"))titulo=x.replace(/\*/g,"");else out.push("## "+x);
+  }else if(t==="ol"&&el.querySelector("li[id^='footnote-']")){
+   var defs=[].map.call(el.querySelectorAll("li[id^='footnote-']"),function(li){var m=/^footnote-(\d+)$/.exec(li.id);return m?"[^"+m[1]+"]: "+ownText(li):""}).filter(Boolean);
+   if(defs.length)out.push(defs.join("\n"));
   }else if(t==="ul"||t==="ol"){
    var items=[].map.call(el.querySelectorAll("li"),ownText).filter(Boolean);
    if(items.length)out.push(items.map(function(x,i){return t==="ol"?(i+1)+". "+x:"- "+x}).join("\n"));
   }else if(t==="blockquote"){
    var q=mdInline(el).replace(/\s+/g," ").trim();if(q)out.push("> "+q);
   }else if(t==="table"){
-   [].forEach.call(el.querySelectorAll("tr"),function(tr){pushText([].map.call(tr.children,function(c){return mdInline(c).trim()}).filter(Boolean).join(" · "))});
+   var trs=[].map.call(el.querySelectorAll("tr"),function(tr){return [].map.call(tr.children,function(c){return mdInline(c).replace(/\u0001IMG:[^\u0001]*\u0001/g,"").replace(/\s+/g," ").trim().replace(/\|/g,"\\|")})}).filter(function(r){return r.length});
+   if(trs.length){
+    var w=Math.max.apply(null,trs.map(function(r){return r.length}));
+    trs=trs.map(function(r){while(r.length<w)r.push("");return "| "+r.join(" | ")+" |"});
+    trs.splice(1,0,"| "+Array(w+1).join("--- | ").trim()+(w?"":""));
+    out.push(trs.join("\n"));
+   }
   }else{pushText(mdInline(el))}
  });
  return {titulo:titulo,blocks:out};
 }
 function b64Blob(b64,type){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||"image/png"})}
 function importDocx(buf,say){
- var imgs=[];
- return loadMammoth().then(function(M){
-  say("Leyendo el Word…");
-  return M.convertToHtml({arrayBuffer:buf},{
-   styleMap:["u => u","strike => s","p[style-name='Title'] => h1:fresh","p[style-name='Título'] => h1:fresh","p[style-name='Quote'] => blockquote:fresh","p[style-name='Cita'] => blockquote:fresh","p[style-name='Intense Quote'] => blockquote:fresh","p[style-name='Subtitle'] => h2:fresh"],
-   convertImage:M.images.imgElement(function(im){return im.read("base64").then(function(b){var id="jr-img-"+imgs.length;imgs.push({id:id,b:b,ct:im.contentType});return {src:id}})})
+ var imgs=[],eqs=[];
+ return prepareDocx(buf).then(function(pp){
+  eqs=pp.eqs;
+  return loadMammoth().then(function(M){
+   say("Leyendo el Word…");
+   return M.convertToHtml({arrayBuffer:pp.buf},{
+    styleMap:["u => u","strike => s","p[style-name='Title'] => h1:fresh","p[style-name='Título'] => h1:fresh","p[style-name='Quote'] => blockquote:fresh","p[style-name='Cita'] => blockquote:fresh","p[style-name='Intense Quote'] => blockquote:fresh","p[style-name='Subtitle'] => h2:fresh"],
+    convertImage:M.images.imgElement(function(im){return im.read("base64").then(function(b){var id="jr-img-"+imgs.length;imgs.push({id:id,b:b,ct:im.contentType});return {src:id}})})
+   });
   });
  }).then(function(r){
   var res=htmlToBlocks(r.value),urls={},skipped=0,chain=Promise.resolve();
@@ -322,10 +636,14 @@ function importDocx(buf,say){
   });
   return chain.then(function(){
    var body=res.blocks.map(function(b){
-    if(typeof b==="string")return b;
+    if(typeof b==="string"){
+     var sole=/^\u27e6JRM(\d+)\u27e7$/.exec(b.trim());
+     if(sole&&eqs[+sole[1]]!=null)return "$$"+eqs[+sole[1]]+"$$";
+     return b.replace(/\u27e6JRM(\d+)\u27e7/g,function(m,i){return eqs[+i]!=null?"$"+eqs[+i]+"$":""});
+    }
     return urls[b.img]?"![]("+urls[b.img]+")":"";
    }).filter(Boolean).join("\n\n");
-   return {titulo:res.titulo,cuerpo:body,imgs:imgs.length-skipped,skipped:skipped,avisos:(r.messages||[]).length};
+   return {titulo:res.titulo,cuerpo:body,imgs:imgs.length-skipped,skipped:skipped,avisos:(r.messages||[]).length,eqs:eqs.length};
   });
  });
 }
@@ -356,7 +674,16 @@ document.addEventListener("click",function(e){
  if(t.dataset.bio){
   var bt=$("#bio-"+t.dataset.i);if(!bt)return;
   JR.adminSetting("bio:"+t.dataset.bio,bt.value.trim()).then(function(){return load()}).then(function(){say("Biografía guardada.")}).catch(fail);return}
- if(t.dataset.fmt){wrapSel($("#n-cuerpo"),t.dataset.fmt);return}
+ if(t.dataset.cmd){var inIns=t.closest("#ins-panel");runCmd(t.dataset.cmd);if(inIns&&t.dataset.cmd!=="deco"){$("#ins-panel").hidden=true;var ib2=$('[data-cmd="ins"]');if(ib2)ib2.setAttribute("aria-expanded","false")}return}
+ if(t.dataset.decoPick){putBody("@deco "+t.dataset.decoPick);$("#deco-panel").hidden=true;return}
+ if(t.dataset.ctx){
+  var cx=$("#wys-ctx"),tg=cx&&cx.__t,k=t.dataset.ctx;if(!tg)return;
+  if(k==="mathedit")editMath(tg);
+  else if(k==="up")JRWys.moveBlock(tg,-1);
+  else if(k==="down")JRWys.moveBlock(tg,1);
+  else if(k==="del"){if(tg.classList.contains("jr-math")&&!tg.classList.contains("blk")){tg.remove();JRWys.sync()}else JRWys.removeBlock(tg.closest(".tbl,.fig,.video,.tuit,.deco-w,.jr-math")||tg)}
+  else JRWys.tblAct(k);
+  ctxUpdate();return}
  var act=t.dataset.act;if(!act)return;
  if(act==="aviso-subs"){
   var asu=$("#av-asunto").value.trim(),cue=$("#av-cuerpo").value.trim(),am=$("#av-msg");
@@ -395,16 +722,7 @@ document.addEventListener("click",function(e){
  if(act==="toggle-muestra"){
   var nxt=(S.cfg&&S.cfg.muestra==="off")?"on":"off";
   t.disabled=true;JR.adminSetting("muestra",nxt).then(function(){return load()}).then(function(){say(nxt==="off"?"Modo de muestra apagado. Recargá el sitio para verlo.":"Modo de muestra encendido.")}).catch(fail);return}
- if(act==="tuit"){
-  var tu=(window.prompt("Pegá el enlace del tuit (x.com o twitter.com, con /status/):")||"").trim();if(!tu)return;
-  if(!/^https:\/\/(www\.|mobile\.)?(twitter|x)\.com\/\w{1,15}\/status\/\d{5,25}/.test(tu)){$("#img-msg").textContent="Ese enlace no parece un tuit. Tiene que ser así: https://x.com/usuario/status/123…";return}
-  insertAtCursor($("#n-cuerpo"),"\n\n@tuit "+tu+"\n\n");$("#img-msg").textContent="Tuit insertado. Se carga desde X: en la vista previa puede tardar un momento.";updatePrev();return}
- if(act==="toggle-prev"){var pv=$("#ed-prev");pv.classList.toggle("show");t.textContent=pv.classList.contains("show")?"Ocultar vista previa":"Ver vista previa";if(pv.classList.contains("show"))pv.scrollIntoView({behavior:"smooth",block:"start"});return}
  if(act==="img-body"||act==="img-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
- if(act==="video"){
-  var vu=(window.prompt("Pegá el enlace del video (YouTube o Vimeo):")||"").trim();if(!vu)return;
-  if(!/^https:\/\/((www\.|m\.)?youtube\.com\/|youtu\.be\/|(www\.)?vimeo\.com\/)/.test(vu)){$("#img-msg").textContent="Ese enlace no es de YouTube ni de Vimeo, o no empieza con https.";return}
-  insertAtCursor($("#n-cuerpo"),"\n\n@video "+vu+"\n\n");$("#img-msg").textContent="Video insertado. Mirá la vista previa.";updatePrev();return}
  if(act==="back"){S.sel=null;S.ed=null;S.msg="";S.err="";draw();return}
  if(act==="iss-new"){S.iss=null;S.msg="";draw();return}
  if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false,orden:null,portada_img:null};S.msg="";draw();return}
@@ -460,14 +778,25 @@ document.addEventListener("change",function(e){
  var t=TPL[e.target.value];if(!t)return;var au=author(S.sel);
  $("#m-asunto").value=t.a(S.sel,au);$("#m-cuerpo").value=t.c(S.sel,au);
 });
-document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#note-form"))updatePrev()});
+function coverPrev(){var v=($("#n-portada")||{}).value||"",f=$("#ed-cover");if(!f)return;var ok=/^https:\/\//.test(v.trim());f.hidden=!ok;if(ok)f.querySelector("img").src=v.trim()}
+document.addEventListener("input",function(e){
+ if(!e.target.closest||!e.target.closest("#note-form"))return;
+ if(e.target.classList.contains("grow"))grow(e.target);
+ if(e.target.id==="n-portada")coverPrev();
+ updatePrev();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="n-titulo")e.preventDefault()});
+document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("#wys-tb button,#ins-panel button,#wys-ctx button,.deco-pick"))e.preventDefault()});
+document.addEventListener("mouseover",function(e){var b=e.target.closest&&e.target.closest("[data-help]");if(b)setHint(b.dataset.help)});
+document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest("[data-help]");if(b)setHint(b.dataset.help)});
+document.addEventListener("mouseout",function(e){if(e.target.closest&&e.target.closest("#wys-tb"))setHint()});
 document.addEventListener("change",function(e){
  if(e.target.id!=="img-file"||!e.target.files||!e.target.files[0])return;
  var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
  m.textContent="Achicando y subiendo…";
  compress(f).then(function(o){return JR.uploadImage(o.blob).then(function(u){return {u:u,kb:Math.round(o.blob.size/1024),o:o}})}).then(function(r){
-  if(mode==="img-cover"){$("#n-portada").value=r.u}else insertAtCursor($("#n-cuerpo"),"\n\n![]("+r.u+")\n\n");
-  m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+(mode==="img-cover"?"":" Escribí el pie de foto entre los corchetes, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
+  if(mode==="img-cover"){$("#n-portada").value=r.u;coverPrev()}else putBody("![]("+r.u+")");
+  m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+(mode==="img-cover"?"":" Escribí el pie de foto debajo de la imagen, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
  }).catch(function(err){m.textContent=sqlHint(err)||"No se pudo subir la imagen."});
 });
 document.addEventListener("keydown",function(e){
@@ -477,13 +806,13 @@ document.addEventListener("keydown",function(e){
 });
 function runImport(buf){
  var m=$("#img-msg"),ta=$("#n-cuerpo");
- if(ta.value.trim()&&!sure("Esto reemplaza el texto que ya está en el editor. ¿Seguir?"))return Promise.resolve();
+ if(bodyNow().trim()&&!sure("Esto reemplaza el texto que ya está en el editor. ¿Seguir?"))return Promise.resolve();
  return importDocx(buf,function(t){m.textContent=t}).then(function(r){
   if(!r.cuerpo.trim()){m.textContent="No se encontró texto en el archivo.";return}
-  ta.value=r.cuerpo;
+  setBody(r.cuerpo);
   if(r.titulo&&!$("#n-titulo").value.trim()){$("#n-titulo").value=r.titulo;if(!$("#n-id").readOnly&&!$("#n-id").value.trim())$("#n-id").value=slug(r.titulo)}
   var words=r.cuerpo.split(/\s+/).length;if(!$("#n-min").value.trim())$("#n-min").value=Math.max(1,Math.ceil(words/200));
-  m.textContent="Importado: "+words+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+"."+(r.skipped?" "+r.skipped+" imagen"+(r.skipped>1?"es no se pudieron":" no se pudo")+" importar (formato no compatible).":"")+(r.titulo?" El título salió del documento.":"")+" Revisá la vista previa.";
+  m.textContent="Importado: "+words+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+(r.eqs?", "+r.eqs+(r.eqs>1?" ecuaciones":" ecuación"):"")+"."+(r.skipped?" "+r.skipped+" imagen"+(r.skipped>1?"es no se pudieron":" no se pudo")+" importar (formato no compatible).":"")+(r.titulo?" El título salió del documento.":"")+" Revisá cómo quedó: lo que ves es lo que van a ver los lectores.";
   updatePrev();
  });
 }
@@ -492,6 +821,23 @@ document.addEventListener("change",function(e){
  var f=e.target.files[0],m=$("#img-msg");
  if(!/\.docx$/i.test(f.name)){m.textContent="Tiene que ser un archivo .docx (en Word: Guardar como → Documento de Word).";return}
  f.arrayBuffer().then(runImport).catch(function(err){m.textContent=(err&&err.message)||"No se pudo importar el archivo."});
+});
+var dragId=null;
+function dndLi(e){return e.target.closest&&e.target.closest("li[data-dnd]")}
+document.addEventListener("dragstart",function(e){var li=dndLi(e);if(!li||!box()||!box().contains(li))return;dragId=li.dataset.dnd;li.classList.add("dragging");try{e.dataTransfer.setData("text/plain",dragId);e.dataTransfer.effectAllowed="move"}catch(x){}});
+document.addEventListener("dragover",function(e){
+ var li=dndLi(e);if(!dragId||!li)return;e.preventDefault();
+ $$("li[data-dnd]").forEach(function(x){x.classList.remove("dnd-top","dnd-bot")});
+ var r=li.getBoundingClientRect();li.classList.add(e.clientY<r.top+r.height/2?"dnd-top":"dnd-bot");
+});
+document.addEventListener("dragend",function(){dragId=null;$$("li[data-dnd]").forEach(function(x){x.classList.remove("dragging","dnd-top","dnd-bot")})});
+document.addEventListener("drop",function(e){
+ var li=dndLi(e);if(!dragId||!li)return;e.preventDefault();
+ var r=li.getBoundingClientRect(),after=e.clientY>=r.top+r.height/2,ids=pubOrder().map(function(n){return n.id}),from=ids.indexOf(dragId);
+ $$("li[data-dnd]").forEach(function(x){x.classList.remove("dragging","dnd-top","dnd-bot")});
+ if(from<0||li.dataset.dnd===dragId){dragId=null;return}
+ ids.splice(from,1);var to=ids.indexOf(li.dataset.dnd);ids.splice(to+(after?1:0),0,dragId);dragId=null;
+ JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg="Orden actualizado.";draw()}).catch(fail);
 });
 window.JRAdmin={mount:mount};
 })();
