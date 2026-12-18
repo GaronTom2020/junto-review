@@ -823,8 +823,8 @@ html[data-device="desktop"] .ed-grid{grid-template-columns:1fr 15rem;gap:var(--s
 .blk-zone{padding:var(--s6) var(--s4)}
 html[data-device="desktop"] .blk-zone{max-width:78rem;margin:0 auto;padding:var(--s6) var(--s5)}
 .blocks{display:grid;grid-template-columns:1fr;gap:var(--s5)}
-@media (min-width:30rem){.blocks{grid-template-columns:repeat(2,1fr)}.blk{grid-column:span 2}.blk.t1{grid-column:span 1}}
-@media (min-width:56rem){.blocks{grid-template-columns:repeat(4,1fr)}.blk.t1{grid-column:span 1}.blk.t2{grid-column:span 2}.blk.t3{grid-column:span 3}.blk.t4{grid-column:span 4}}
+@media (min-width:30rem){.blocks{grid-template-columns:repeat(2,1fr)}.blk{grid-column:span 2}.blk.cs{grid-column:span 1}}
+@media (min-width:56rem){.blocks{grid-template-columns:repeat(12,1fr)}.blk,.blk.cs{grid-column:span var(--c,6)}}
 .blk{--ar:16/9;--fp:50% 50%;--z:1;min-width:0;background:none;color:var(--nogal)}
 .blk.bg-papel{background:var(--papel2)}.blk.bg-salvia{background:var(--salvia)}.blk.bg-musgo{background:var(--musgo);color:var(--papel)}.blk.bg-nogal{background:var(--nogal);color:var(--papel)}
 .blk-a{display:grid;gap:var(--s3);color:inherit;text-decoration:none;height:100%;align-content:start}
@@ -869,6 +869,8 @@ hr.blk{border:0;border-top:1px solid var(--linea);margin:0;align-self:center}
 .lay-blk summary{cursor:pointer;font:700 .9375rem/1.3 var(--f-ui)}
 .lay-grid{display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
 .lay-prev{border:1px dashed var(--linea);padding:var(--s4);background:var(--papel)}
-.lay-prev .blocks{grid-template-columns:repeat(4,1fr)}
-.lay-prev .blk.t1{grid-column:span 1}.lay-prev .blk.t2{grid-column:span 2}.lay-prev .blk.t3{grid-column:span 3}.lay-prev .blk.t4{grid-column:span 4}
+.lay-prev .blocks{grid-template-columns:repeat(12,1fr)}
+.lay-prev .blk,.lay-prev .blk[style]{grid-column:span var(--c,6)}
+.lay-blk summary{cursor:grab}.lay-blk.drop{outline:3px solid var(--lacre);outline-offset:2px}
+.lay-rng{display:grid;grid-template-columns:1fr auto;gap:var(--s3);align-items:center}.lay-rng output{font:700 .875rem/1 var(--f-ui);min-width:3.5ch;text-align:right}
 @media print{.blk-zone{display:none}}

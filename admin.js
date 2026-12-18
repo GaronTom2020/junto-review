@@ -236,20 +236,22 @@ var LOPT={
  alin:[["centro","Centro"],["izquierda","Izquierda"],["derecha","Derecha"]]
 };
 var LFIELDS={
- nota:[["id","Nota","nota"],["tam","Ancho","tam"],["ipos","Lugar de la imagen","ipos"],["forma","Forma de la imagen","forma"],["foco","Encuadre","foco"],["zoom","Tamaño de la imagen","zoom"],["alto","Alto (si la imagen va de fondo)","alto"],["ts","Tamaño del título","ts"],["fondo","Fondo","fondo"],["etq","Etiqueta sobre el título (opcional)","txt"],["resumen","Mostrar el resumen","chk"],["iurl","Otra imagen (enlace https, opcional)","img"]],
- img:[["url","Imagen (enlace https)","img"],["pie","Pie de foto (opcional)","txt"],["link","Al tocarla va a (enlace https o #nota-…, opcional)","txt"],["tam","Ancho","tam"],["forma","Forma","forma"],["foco","Encuadre","foco"],["zoom","Tamaño de la imagen","zoom"]],
- texto:[["etq","Etiqueta (opcional)","txt"],["t","Título","txt"],["x","Texto (admite **negrita**, *cursiva*, listas y [enlaces](https://…))","area"],["link","Título enlazado a (opcional)","txt"],["tam","Ancho","tam"],["fondo","Fondo","fondo"],["ts","Tamaño del título","ts"]],
- lista:[["t","Título de la lista","txt"],["ids","Notas (Ctrl o ⌘ para elegir varias)","notas"],["tam","Ancho","tam"],["fondo","Fondo","fondo"]],
- deco:[["nombre","Adorno","deco"],["tam","Ancho","tam"],["alin","Alineación","alin"],["zoom","Tamaño","zoom"]],
- sep:[["tam","Ancho","tam"]]
+ nota:[["id","Nota","nota"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["ipos","Lugar de la imagen","ipos"],["forma","Forma de la imagen","forma"],["rel","Proporción propia (por ejemplo 4:3; reemplaza a la forma)","txt"],["fx","Encuadre horizontal (0 izquierda, 100 derecha)","rng:0:100:1:%"],["fy","Encuadre vertical (0 arriba, 100 abajo)","rng:0:100:1:%"],["zoom","Tamaño de la imagen","rng:100:300:5:%"],["alto","Alto mínimo (0 = automático)","rng:0:60:1: rem"],["ts","Tamaño del título","ts"],["fondo","Fondo","fondo"],["etq","Etiqueta sobre el título (opcional)","txt"],["resumen","Mostrar el resumen","chk"],["iurl","Otra imagen (enlace https, opcional)","img"]],
+ img:[["url","Imagen (enlace https)","img"],["pie","Pie de foto (opcional)","txt"],["link","Al tocarla va a (enlace https o #nota-…, opcional)","txt"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["forma","Forma","forma"],["rel","Proporción propia (por ejemplo 4:3)","txt"],["fx","Encuadre horizontal","rng:0:100:1:%"],["fy","Encuadre vertical","rng:0:100:1:%"],["zoom","Tamaño de la imagen","rng:100:300:5:%"]],
+ texto:[["etq","Etiqueta (opcional)","txt"],["t","Título","txt"],["x","Texto (admite **negrita**, *cursiva*, listas y [enlaces](https://…))","area"],["link","Título enlazado a (opcional)","txt"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["fondo","Fondo","fondo"],["ts","Tamaño del título","ts"]],
+ lista:[["t","Título de la lista","txt"],["ids","Notas (Ctrl o ⌘ para elegir varias)","notas"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["fondo","Fondo","fondo"]],
+ deco:[["nombre","Adorno","deco"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["alin","Alineación","alin"],["zoom","Tamaño","rng:100:300:5:%"]],
+ sep:[["cols","Ancho (columnas de 12)","rng:1:12:1:"]]
 };
 function lblk(b){var k=(LKINDS.filter(function(x){return x[0]===b.k})[0]||["","Bloque"])[1],n=b.k==="nota"&&b.id?(S.notes.filter(function(x){return x.id===b.id})[0]||{}).titulo:(b.t||b.pie||b.nombre||"");return k+(n?" · "+n:"")}
+function pos50(foco,ax){var m={centro:[50,50],arriba:[50,0],abajo:[50,100],izquierda:[0,50],derecha:[100,50]}[foco]||[50,50];return m[ax]}
 function lfield(f,b,i){
  var id="lf-"+i+"-"+f[0],v=b[f[0]],kind=f[2],h='<div class="field"><label for="'+id+'">'+f[1]+'</label>';
  if(LOPT[kind])h+='<select id="'+id+'" data-f="'+f[0]+'">'+LOPT[kind].map(function(o){return '<option value="'+o[0]+'"'+(String(v==null?(kind==="tam"?"2":kind==="zoom"?"1":kind==="forma"?"horizontal":kind==="foco"?"centro":kind==="ipos"?"arriba":kind==="alin"?"centro":""):v)===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>';
  else if(kind==="nota")h+='<select id="'+id+'" data-f="id"><option value="">Elegí una nota</option>'+S.notes.filter(function(x){return x.publicada}).map(function(x){return '<option value="'+esc(x.id)+'"'+(v===x.id?" selected":"")+'>'+esc(x.titulo)+'</option>'}).join("")+'</select>';
  else if(kind==="notas")h+='<select id="'+id+'" data-f="ids" multiple size="5">'+S.notes.filter(function(x){return x.publicada}).map(function(x){return '<option value="'+esc(x.id)+'"'+((v||[]).indexOf(x.id)>-1?" selected":"")+'>'+esc(x.titulo)+'</option>'}).join("")+'</select>';
  else if(kind==="deco")h+='<select id="'+id+'" data-f="nombre">'+DECO.map(function(d){return '<option value="'+d[0]+'"'+(v===d[0]?" selected":"")+'>'+d[1]+'</option>'}).join("")+'</select>';
+ else if(/^rng:/.test(kind)){var rp=kind.split(":"),def=f[0]==="cols"?(b.cols!=null?b.cols:Math.min(4,Math.max(1,+b.tam||2))*3):(f[0]==="fx"?(b.fx!=null?b.fx:pos50(b.foco,0)):f[0]==="fy"?(b.fy!=null?b.fy:pos50(b.foco,1)):f[0]==="zoom"?(b.zoom!=null?(+b.zoom<10?Math.round(+b.zoom*100):+b.zoom):100):(b.alto!=null?b.alto:0)),cur=v==null?def:v;h+='<div class="lay-rng"><input id="'+id+'" type="range" min="'+rp[1]+'" max="'+rp[2]+'" step="'+rp[3]+'" data-f="'+f[0]+'" value="'+cur+'" data-u="'+(rp[4]||"")+'"><output for="'+id+'">'+cur+(rp[4]||"")+'</output></div>'}
  else if(kind==="chk")h='<div class="field"><label class="check-row"><input id="'+id+'" type="checkbox" data-f="'+f[0]+'"'+(v?" checked":"")+'> '+f[1]+'</label>';
  else if(kind==="area")h+='<textarea id="'+id+'" data-f="'+f[0]+'" rows="4">'+esc(v||"")+'</textarea>';
  else if(kind==="img")h+='<input id="'+id+'" type="text" inputmode="url" data-f="'+f[0]+'" value="'+esc(v||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-L="up-'+i+'-'+f[0]+'">Subir imagen</button></div>';
@@ -260,9 +262,9 @@ function disenoHTML(){
  if(S.cfg===null)return '<p class="note">El diseño de páginas necesita los ajustes: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
  if(!S.lay){var pg0="portada";S.lay={page:pg0,list:parseL(S.cfg["layout:"+pg0])}}
  var L=S.lay;
- return '<h2 class="adm-h">Diseño de las páginas</h2><p class="note">Armás la página con bloques en una grilla de 4 columnas: notas, imágenes, textos, listas y adornos. Cada bloque elige su ancho y, si tiene imagen, su lugar, forma, encuadre y tamaño. Si una página no tiene bloques, se ve como siempre. En celular los bloques se apilan.</p>'+msgHTML()+
+ return '<h2 class="adm-h">Diseño de las páginas</h2><p class="note">Armás la página con bloques en una grilla de 4 columnas: notas, imágenes, textos, listas y adornos. Cada bloque elige su ancho (en 12 columnas) y, si tiene imagen, su lugar, forma, encuadre con deslizadores, tamaño y alto. Los bloques se reordenan arrastrando su título. Si una página no tiene bloques, se ve como siempre. En celular los bloques se apilan.</p>'+msgHTML()+
  '<div class="lay-ed"><div class="field"><label for="lay-page">Página</label><select id="lay-page">'+LPAGES.map(function(p){return '<option value="'+p[0]+'"'+(L.page===p[0]?" selected":"")+'>'+p[1]+'</option>'}).join("")+'</select><p class="note">'+(L.page==="portada"?'Los bloques van entre la nota de tapa y el índice.':'Los bloques van debajo del título de la página.')+'</p></div>'+
- '<form id="lay-form" novalidate>'+(L.list.length?L.list.map(function(b,i){return '<details class="lay-blk" data-blk="'+i+'" data-k="'+b.k+'"'+(L.open===i?" open":"")+'><summary>'+(i+1)+'. '+esc(lblk(b))+'</summary><div class="lay-grid">'+LFIELDS[b.k].map(function(f){return lfield(f,b,i)}).join("")+'</div><div class="ok-actions"><button class="btn btn-line sm" type="button" data-L="mv-'+i+'--1"'+(i===0?" disabled":"")+'>Subir</button><button class="btn btn-line sm" type="button" data-L="mv-'+i+'-1"'+(i===L.list.length-1?" disabled":"")+'>Bajar</button><button class="btn btn-line sm" type="button" data-L="dup-'+i+'">Duplicar</button><button class="btn btn-line sm" type="button" data-L="del-'+i+'">Quitar</button></div></details>'}).join(""):'<p class="list-empty">Esta página todavía no tiene bloques.</p>')+
+ '<form id="lay-form" novalidate>'+(L.list.length?L.list.map(function(b,i){return '<details class="lay-blk" data-blk="'+i+'" data-k="'+b.k+'"'+(L.open===i?" open":"")+'><summary draggable="true" title="Arrastralo para cambiar el orden">'+(i+1)+'. '+esc(lblk(b))+'</summary><div class="lay-grid">'+LFIELDS[b.k].map(function(f){return lfield(f,b,i)}).join("")+'</div><div class="ok-actions"><button class="btn btn-line sm" type="button" data-L="mv-'+i+'--1"'+(i===0?" disabled":"")+'>Subir</button><button class="btn btn-line sm" type="button" data-L="mv-'+i+'-1"'+(i===L.list.length-1?" disabled":"")+'>Bajar</button><button class="btn btn-line sm" type="button" data-L="dup-'+i+'">Duplicar</button><button class="btn btn-line sm" type="button" data-L="del-'+i+'">Quitar</button></div></details>'}).join(""):'<p class="list-empty">Esta página todavía no tiene bloques.</p>')+
  '<div class="field"><label for="lay-add">Agregar un bloque</label><div class="ok-actions"><select id="lay-add">'+LKINDS.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>'}).join("")+'</select><button class="btn btn-line" type="button" data-L="add">Agregar</button></div></div>'+
  '<input id="img-file" type="file" accept="image/*" hidden><p class="note" id="img-msg" role="status"></p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar el diseño de esta página</button><button class="btn btn-line" type="button" data-L="clear">Vaciar la página</button></div></form>'+
@@ -283,7 +285,7 @@ function layCollect(){
 function layPreview(){var p=$("#lay-prev");if(p&&window.JRBlocks){layCollect();p.innerHTML=JRBlocks.html(S.lay.list,S.notes.filter(function(x){return x.publicada}).map(function(x){return {id:x.id,linea:x.linea,titulo:x.titulo,resumen:x.resumen||"",min:x.min||"",autor:x.autor||null,img:x.portada_img||null,tags:[],real:true}}))||'<p class="list-empty">Sin bloques.</p>'}}
 function layClick(k){
  layCollect();var L=S.lay,m;
- if(k==="add"){var kind=$("#lay-add").value,nb={k:kind,tam:kind==="sep"?4:2};if(kind==="nota"){nb.ipos="arriba";nb.forma="horizontal"}L.list.push(nb);L.open=L.list.length-1}
+ if(k==="add"){var kind=$("#lay-add").value,nb={k:kind,cols:kind==="sep"?12:6};if(kind==="nota"){nb.ipos="arriba";nb.forma="horizontal"}L.list.push(nb);L.open=L.list.length-1}
  else if(k==="clear"){if(!sure("¿Vaciar todos los bloques de esta página? Se guarda recién al apretar «Guardar»."))return;L.list=[]}
  else if((m=/^mv-(\d+)-(-?1)$/.exec(k))){var i=+m[1],j=i+ +m[2];if(j<0||j>=L.list.length)return;var t=L.list[i];L.list[i]=L.list[j];L.list[j]=t;L.open=j}
  else if((m=/^dup-(\d+)$/.exec(k))){L.list.splice(+m[1]+1,0,JSON.parse(JSON.stringify(L.list[+m[1]])));L.open=+m[1]+1}
@@ -955,6 +957,7 @@ document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target
 document.addEventListener("mouseout",function(e){if(e.target.closest&&e.target.closest("#wys-tb"))setHint()});
 document.addEventListener("change",function(e){
  if(e.target.id==="lay-page"){S.lay={page:e.target.value,list:parseL(S.cfg&&S.cfg["layout:"+e.target.value])};draw();return}
+ if(e.target.type==="range"&&e.target.nextElementSibling)e.target.nextElementSibling.textContent=e.target.value+(e.target.dataset.u||"");
  if(e.target.closest&&e.target.closest("#lay-form")&&e.target.id!=="img-file"){layPreview();var op=e.target.closest("details");if(op)S.lay.open=+op.dataset.blk;return}
  if(e.target.id!=="img-file"||!e.target.files||!e.target.files[0])return;
  var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
@@ -1006,5 +1009,20 @@ document.addEventListener("drop",function(e){
  ids.splice(from,1);var to=ids.indexOf(li.dataset.dnd);ids.splice(to+(after?1:0),0,dragId);dragId=null;
  JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg="Orden actualizado.";draw()}).catch(fail);
 });
+
+document.addEventListener("input",function(e){
+ if(e.target.type==="range"&&e.target.closest&&e.target.closest("#lay-form")){e.target.nextElementSibling.textContent=e.target.value+(e.target.dataset.u||"");layPreview()}
+});
+/* arrastrar los bloques del diseño por su título */
+(function(){
+ var from=null;
+ document.addEventListener("dragstart",function(e){var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d)return;from=+d.dataset.blk;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","blk")}catch(x){}});
+ document.addEventListener("dragover",function(e){var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d||from==null)return;e.preventDefault();[].forEach.call(document.querySelectorAll(".lay-blk.drop"),function(x){x.classList.remove("drop")});d.classList.add("drop")});
+ document.addEventListener("dragend",function(){from=null;[].forEach.call(document.querySelectorAll(".lay-blk.drop"),function(x){x.classList.remove("drop")})});
+ document.addEventListener("drop",function(e){
+  var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d||from==null)return;e.preventDefault();
+  var to=+d.dataset.blk;layCollect();var L=S.lay,it=L.list.splice(from,1)[0];L.list.splice(to,0,it);L.open=to;from=null;setTimeout(function(){draw();layPreview()},0);
+ });
+})();
 window.JRAdmin={mount:mount};
 })();
