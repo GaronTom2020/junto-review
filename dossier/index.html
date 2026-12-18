@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Junto Review · Dossier y manual de uso</title>
+<style>
+:root{--nogal:#2a1f17;--cuero:#5b3a26;--salvia:#b4c8a8;--musgo:#3f5a3a;--papel:#f2f0e7;--papel2:#E8E5D8;--linea:#CFC8B6;--muted:#6B5A4B;--lacre:#8a3d2b;--ocre:#8a6222;--mar:#3f6b5c;
+--f-display:"Libre Caslon Display","Libre Caslon Text",Georgia,serif;--f-text:Georgia,serif;--f-ui:Arial,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--papel)}
+body{margin:0;color:var(--nogal);font:400 1.0625rem/1.65 var(--f-text);-webkit-text-size-adjust:100%}
+img{max-width:100%;height:auto}
+a{color:var(--musgo)}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.kicker{font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;margin:0 0 1rem}
+.ph{font-family:var(--f-ui);font-size:.8em;font-weight:700;border-bottom:1px dashed var(--ocre)}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;line-height:1.1;margin:0}
+h2{font-size:clamp(1.9rem,5vw,2.6rem);margin:0 0 1.25rem}
+h3{font-size:1.45rem;margin:2.2rem 0 .6rem}
+h4{font:700 .75rem/1.3 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;margin:1.6rem 0 .4rem;color:var(--muted)}
+p{margin:0 0 1rem}
+.lead{font-size:1.2rem;color:var(--muted);max-width:40ch}
+section.part{padding:4.5rem 0;border-top:1px solid var(--linea)}
+/* portada */
+.cover{background:var(--musgo);color:var(--papel);min-height:100vh;display:flex;align-items:center;padding:3rem 0;background-image:radial-gradient(rgba(242,240,231,.12) 1px,transparent 1.2px);background-size:14px 14px}
+.cover img{width:min(18rem,70%);display:block;margin-bottom:3rem}
+.cover h1{font-size:clamp(2.6rem,9vw,5rem);margin-bottom:1.25rem}
+.cover p{max-width:34ch;color:var(--salvia);font-size:1.15rem}
+.cover .meta{margin-top:3rem;font:700 .75rem/1.8 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--papel)}
+/* índice */
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.toc li{counter-increment:t;border-bottom:1px solid var(--linea);padding:.7rem 0;display:flex;gap:1rem;align-items:baseline}
+.toc li::before{content:counter(t,decimal-leading-zero);font:700 .8rem var(--f-ui);color:var(--lacre)}
+.toc small{display:block;color:var(--muted);font:.8rem var(--f-ui)}
+/* componentes */
+.box{background:var(--papel2);padding:1.25rem 1.4rem;margin:1.5rem 0}
+.box.dark{background:var(--nogal);color:var(--papel)}
+.box .lbl{font:700 .6875rem/1 var(--f-ui);letter-spacing:.16em;text-transform:uppercase;color:var(--lacre);margin:0 0 .6rem}
+.box.dark .lbl{color:#d9876f}
+.cols{display:grid;gap:1px;background:var(--linea);border:1px solid var(--linea);margin:1.5rem 0}
+.cols>div{background:var(--papel);padding:1.1rem 1.25rem}
+@media(min-width:700px){.cols.c3{grid-template-columns:repeat(3,1fr)}.cols.c2{grid-template-columns:repeat(2,1fr)}}
+.cols b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.3rem;margin-bottom:.3rem}
+.r b{color:var(--lacre)}.s b{color:var(--ocre)}.l b{color:var(--mar)}
+.steps{list-style:none;margin:1.5rem 0;padding:0;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 1.2rem 3.2rem}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-.2rem;font:400 2rem/1 var(--f-display);color:var(--lacre)}
+.steps b{font-family:var(--f-ui);font-size:.95rem}
+table{border-collapse:collapse;width:100%;margin:1.2rem 0;font:.9rem/1.45 var(--f-ui)}
+th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto}
+code,pre{font:.82rem/1.5 ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--papel2);padding:.1em .3em}
+pre{background:var(--nogal);color:var(--papel);padding:1rem 1.2rem;overflow-x:auto;margin:1.2rem 0}
+pre code{background:none;padding:0}
+.sw{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.sw span{width:5.6rem;padding:2.6rem .5rem .5rem;font:700 .65rem/1.3 var(--f-ui);color:#fff}
+.tag{display:inline-block;font:700 .65rem/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;padding:.3rem .5rem;border:1px solid currentColor}
+.ok{color:var(--musgo)}.no{color:var(--lacre)}.mid{color:var(--ocre)}
+.mock{border:1px solid var(--linea);background:#fff;padding:1rem;font:.8rem var(--f-ui);margin:1.5rem 0}
+.mock .bar{display:flex;justify-content:space-around;border-top:2px solid var(--nogal);padding-top:.6rem;margin-top:1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.65rem}
+.part-tag{font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--lacre);margin-bottom:.8rem}
+footer{background:var(--nogal);color:var(--papel);padding:3rem 0;font:.85rem/1.6 var(--f-ui)}
+a:focus-visible{outline:3px solid var(--lacre);outline-offset:3px}
+@media print{
+ @page{size:A4;margin:18mm 16mm}
+ html,body{background:#fff;font-size:10.5pt}
+ .cover{min-height:auto;height:255mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ section.part{break-before:page;padding:0;border:0}
+ .toc{break-after:page}
+ .box,.cols,pre,table,.steps li,.mock{break-inside:avoid}
+ .box,.box.dark,pre,.sw span,.cols{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ h2,h3,h4{break-after:avoid}
+ a{color:inherit;text-decoration:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="cover">
+ <div class="wrap">
+  <img src="../assets/img/logotipo-papel.webp" alt="Junto · Círculo de Ciencias Políticas · UCEMA">
+  <p class="kicker">Dossier y manual de uso</p>
+  <h1>Junto Review</h1>
+  <p>La revista digital del Círculo de Ciencias Políticas de UCEMA: qué es, cómo se usa y cómo está construida.</p>
+  <p class="meta">Versión de la plataforma: v15<br>Diciembre de 2026<br>Nombre de la revista: <span class="ph" style="border-color:var(--salvia)">[NOMBRE DE LA REVISTA]</span> (sin definir)</p>
+ </div>
+</header>
+
+<main>
+<section class="part toc" style="border:0">
+ <div class="wrap">
+  <p class="kicker">Contenido</p>
+  <h2>Cómo leer este documento</h2>
+  <p class="lead">Sirve a la vez de propuesta (qué es Junto y por qué vale la pena) y de manual (cómo se opera). Cada parte se puede leer por separado.</p>
+  <ol>
+   <li><span><a href="#p1">Qué es Junto</a><small>Marca, club, revista, principios, sellos y líneas</small></span></li>
+   <li><span><a href="#p2">Manual para quien lee</a><small>Portada, feed, Hemeroteca, cuenta, instalar en el celular</small></span></li>
+   <li><span><a href="#p3">Manual para quien escribe</a><small>Enviar una pieza, seguimiento, qué pasa después</small></span></li>
+   <li><span><a href="#p4">Manual para el equipo editorial</a><small>Panel, publicar, números, lienzo en vivo, métricas, avisos</small></span></li>
+   <li><span><a href="#p5">Desglose técnico</a><small>Arquitectura, datos, seguridad, despliegue, costos</small></span></li>
+   <li><span><a href="#p6">Estado, riesgos y camino a seguir</a><small>Qué está probado, qué falta, decisiones pendientes</small></span></li>
+   <li><span><a href="#p7">Glosario</a><small>Palabras técnicas en criollo</small></span></li>
+  </ol>
+ </div>
+</section>
+
+<!-- ================= PARTE 1 ================= -->
+<section class="part" id="p1">
+ <div class="wrap">
+  <p class="part-tag">Parte 1</p>
+  <h2>Qué es Junto</h2>
+  <p class="lead">Un club que fusionó tres tradiciones y ahora le suma un lugar donde publicar lo que piensa.</p>
+
+  <h3>El club</h3>
+  <p>Junto es el Círculo de Ciencias Políticas de la UCEMA. Nació de la fusión de tres clubes que hoy funcionan como secretarías, cada una con su color en la identidad visual:</p>
+  <div class="cols c3">
+   <div class="r"><b>Rotterdam</b>Secretaría de Debate y Oratoria. Color: lacre.<br><span class="ph">[DESCRIPCIÓN DE ROTTERDAM]</span></div>
+   <div class="s"><b>Sartori</b>Secretaría de Análisis Político (por Giovanni Sartori). Color: ocre.<br><span class="ph">[DESCRIPCIÓN DE SARTORI]</span></div>
+   <div class="l"><b>Levellers</b>Secretaría de Ciencia Política. Color: verde mar.<br><span class="ph">[DESCRIPCIÓN DE LEVELLERS]</span></div>
+  </div>
+
+  <h3>La revista</h3>
+  <p>Una plataforma digital donde estudiantes del club y de afuera publican piezas periodísticas y académicas. Se lee y se envía desde el celular. El nombre definitivo <strong>todavía no está decidido</strong>: el encabezado dice solo «Junto» y la cita bibliográfica lleva <span class="ph">[NOMBRE DE LA REVISTA]</span>. La propuesta de lema «Pensar en voz alta» está a validar.</p>
+  <div class="box dark">
+   <p class="lbl">La idea en una frase</p>
+   <p style="margin:0;font:1.5rem/1.25 var(--f-display)">Todo se publica. Lo que cambia es cuánta revisión eligió el autor, y eso se ve en el sello.</p>
+  </div>
+
+  <h3>Principios de producto</h3>
+  <table><tbody>
+   <tr><th>Principio</th><th>Qué significa en la práctica</th></tr>
+   <tr><td><b>Todo se publica</b></td><td>No hay rechazo. Un texto con poca revisión sale con un sello bajo, no se descarta.</td></tr>
+   <tr><td><b>El autor elige la revisión</b></td><td>Tres niveles de sello. Más revisión, más respaldo, más tiempo.</td></tr>
+   <tr><td><b>Mobile first</b></td><td>Se lee y se envía desde el celular. Scroll vertical continuo que engancha con notas similares.</td></tr>
+   <tr><td><b>Dos líneas</b></td><td>Periodismo (600 a 1.500 palabras) y Académico (2.500 a 6.000).</td></tr>
+   <tr><td><b>Anonimato posible</b></td><td>Se puede firmar con nombre o publicar como anónimo. En ese caso el nombre ni se guarda.</td></tr>
+   <tr><td><b>Lectura libre</b></td><td>Leer no exige cuenta. La cuenta suma guardadas, me gusta y sincronización entre aparatos.</td></tr>
+  </tbody></table>
+
+  <h3>Los tres sellos</h3>
+  <div class="cols c3">
+   <div class="r"><b>Abierto</b>Revisión mínima de formato. El camino más rápido.<br><small>Revisa: equipo editorial, solo formato.</small></div>
+   <div class="s"><b>Editado</b>Un editor lee y devuelve comentarios antes de publicar.<br><small>Revisa: un editor.</small></div>
+   <div class="l"><b>Arbitrado</b>Dos revisores leen el trabajo. Camino de los textos académicos.<br><small>Revisa: dos revisores. <span class="ph">[¿DOBLE CIEGO?]</span></small></div>
+  </div>
+  <p>Los plazos, las rondas de corrección, los criterios de evaluación, la política de uso de IA y la licencia están <strong>sin definir</strong>: aparecen en el sitio como <span class="ph">[PLAZO]</span>, <span class="ph">[CRITERIOS]</span>, <span class="ph">[POLÍTICA DE IA]</span> y <span class="ph">[LICENCIA]</span>.</p>
+
+  <h3>Identidad visual (manual de marca v2)</h3>
+  <div class="sw">
+   <span style="background:#3f5a3a">Musgo<br>#3f5a3a<br>dominante</span>
+   <span style="background:#8a3d2b">Lacre<br>#8a3d2b<br>acento único</span>
+   <span style="background:#2a1f17">Nogal<br>#2a1f17</span>
+   <span style="background:#5b3a26">Cuero<br>#5b3a26</span>
+   <span style="background:#b4c8a8;color:#2a1f17">Salvia<br>#b4c8a8</span>
+   <span style="background:#f2f0e7;color:#2a1f17;outline:1px solid #CFC8B6">Papel<br>#f2f0e7</span>
+   <span style="background:#8a6222">Ocre<br>#8a6222</span>
+   <span style="background:#3f6b5c">Mar<br>#3f6b5c</span>
+  </div>
+  <ul>
+   <li><strong>Tipografía:</strong> Libre Caslon Display para titulares y numerales, Georgia para lectura (19 px, columna de hasta 65 caracteres), Arial para etiquetas y formularios.</li>
+   <li><strong>Forma:</strong> esquinas rectas, puntos finos como textura, tres hebras (lacre, ocre, verde mar) como motivo, hemiciclo animado en la portada.</li>
+   <li><strong>Movimiento:</strong> entre 350 y 700 ms, con salida suave y un leve rebote. Se respeta «reducir movimiento» del sistema.</li>
+   <li><strong>Voz:</strong> español rioplatense con voseo («Elegís», «Enviá»). Donde falta un dato va un placeholder entre corchetes; no hay textos de relleno ni testimonios inventados.</li>
+   <li><strong>Prohibido:</strong> Inter, Roboto, Open Sans, Helvetica (Arial es la excepción acordada por el manual); gradientes en títulos; vidrio esmerilado; acentos violeta; tarjetas redondeadas; emojis como íconos.</li>
+  </ul>
+ </div>
+</section>
+
+<!-- ================= PARTE 2 ================= -->
+<section class="part" id="p2">
+ <div class="wrap">
+  <p class="part-tag">Parte 2 · Manual</p>
+  <h2>Para quien lee</h2>
+  <p class="lead">No hace falta cuenta ni instalar nada.</p>
+
+  <h3>El mapa del sitio</h3>
+  <div class="mock" aria-label="Esquema de la barra inferior en el celular">
+   <div>Pantalla del celular</div>
+   <div class="bar"><span>Portada</span><span>Leer</span><span>Enviar</span><span>Cuenta</span></div>
+  </div>
+  <p>En el celular hay una barra fija abajo con cuatro lugares. En escritorio es un menú en el encabezado. Además están <strong>Hemeroteca</strong> (archivo de números) y <strong>Nosotros</strong>.</p>
+
+  <h3>Portada</h3>
+  <ol class="steps">
+   <li><b>Mirá la tapa.</b> La primera nota de la lista es la de tapa. El hemiciclo animado marca el tono del sitio.</li>
+   <li><b>Recorré las secciones.</b> El equipo puede armarlas como mosaico, grilla, descripciones, lista, carrusel o destacada.</li>
+   <li><b>Filtrá el índice.</b> Por línea (Periodismo o Académico), autor/a, tema o texto libre. Elegí cómo verlo: Lista, Descripciones o Mosaico. El sitio recuerda tu elección.</li>
+   <li><b>Buscá.</b> El botón de lupa abre un panel de búsqueda. En escritorio, la tecla <code>/</code> lo abre directo.</li>
+  </ol>
+
+  <h3>Leer</h3>
+  <p>Al llegar al final de la portada, o con el enlace <code>#feed</code>, se abre el <strong>feed continuo</strong>: las notas una tras otra, sin volver al índice. Lo que todavía no leíste va primero y las nuevas llevan la marca «Nueva». Se puede ordenar por nuevas, más leídas o más queridas.</p>
+  <p>Dentro de una nota:</p>
+  <ul>
+   <li>Una <strong>barra de progreso</strong> arriba se pone verde cuando terminás.</li>
+   <li><strong>Tamaño del texto:</strong> pellizcá con dos dedos o usá los botones A− y A+. La página no se agranda, solo el texto.</li>
+   <li><strong>Imágenes:</strong> tocá una para verla ampliada y pellizcá para acercar.</li>
+   <li><strong>Notas al pie y ecuaciones:</strong> los números de nota son clicables; las referencias a ecuaciones (como «ec. 1») te llevan a la fórmula.</li>
+   <li><strong>Notas similares:</strong> en el celular aparecen en la barra de abajo; en escritorio, en un carril lateral.</li>
+   <li><strong>Compartir:</strong> el botón genera un enlace que se ve bien en WhatsApp y redes.</li>
+   <li><strong>Autor/a:</strong> tocar el nombre abre su perfil con biografía y sus otras notas.</li>
+  </ul>
+
+  <h3>Hemeroteca</h3>
+  <p>Archivo ordenado por volumen y número. Cada número tiene su propia portada y puede incluir editorial, apostillas y secciones. Tiene <strong>lectura tipo libro</strong> y se puede bajar como <strong>PDF</strong> (el sitio usa la impresión del navegador: elegí «Guardar como PDF»; si el número tiene un PDF cargado, se descarga directo).</p>
+
+  <h3>Tu cuenta (opcional)</h3>
+  <ol class="steps">
+   <li><b>Ingresá con tu mail.</b> No hay contraseña: te llega un código de 6 dígitos y lo escribís dentro de la app.</li>
+   <li><b>Guardá notas.</b> Tocá «Guardar». La carpeta inicial es «Leer más tarde»; podés crear otras.</li>
+   <li><b>Dale me gusta</b> y elegí un nombre de usuario.</li>
+   <li><b>Cambiá de aparato.</b> Tus guardadas y lecturas te siguen. Lo que guardaste antes de ingresar se fusiona con tu cuenta.</li>
+  </ol>
+  <div class="box"><p class="lbl">Si no tenés cuenta</p><p style="margin:0">Podés guardar notas igual: quedan en ese aparato y navegador. Si borrás los datos del navegador, se pierden.</p></div>
+
+  <h3>Suscripción por mail</h3>
+  <p>Sin cuenta, en «Recibí las novedades». Hay doble confirmación (te llega un mail con un enlace) y cada aviso trae un enlace de baja.</p>
+
+  <h3>Instalar como app</h3>
+  <h4>iPhone (Safari)</h4><p>Compartir → «Agregar a pantalla de inicio».</p>
+  <h4>Android (Chrome)</h4><p>Menú ⋮ → «Instalar app» o «Agregar a pantalla de inicio».</p>
+  <p>Al abrirla se dibuja la J del logo y se revela «unto»; después, la portada. Deslizá hacia abajo desde el tope para recargar.</p>
+
+  <h3>Si algo no anda</h3>
+  <table><tbody>
+   <tr><td>«No se ven las notas»</td><td>Probá recargar deslizando hacia abajo. Si usás la copia local, hay que servirla con <code>python3 -m http.server</code>: abrir el archivo con doble clic ya no carga los datos.</td></tr>
+   <tr><td>No llega el código</td><td>Revisá spam. Cada mail trae el código de 6 dígitos; sirve una vez y vence en una hora.</td></tr>
+   <tr><td>El enlace del mail no me deja en la app</td><td>Es normal en el celular (se abre en el navegador). Usá el código.</td></tr>
+  </tbody></table>
+ </div>
+</section>
+
+<!-- ================= PARTE 3 ================= -->
+<section class="part" id="p3">
+ <div class="wrap">
+  <p class="part-tag">Parte 3 · Manual</p>
+  <h2>Para quien escribe</h2>
+  <p class="lead">Del borrador a la publicación, en cuatro etapas.</p>
+
+  <h3>Antes de enviar</h3>
+  <table><tbody>
+   <tr><th>Línea</th><th>Extensión</th><th>Sello típico</th></tr>
+   <tr><td>Periodismo</td><td>600 a 1.500 palabras</td><td>Abierto o Editado</td></tr>
+   <tr><td>Académico</td><td>2.500 a 6.000 palabras</td><td>Editado o Arbitrado</td></tr>
+  </tbody></table>
+
+  <h3>Enviar una pieza</h3>
+  <ol class="steps">
+   <li><b>Entrá a «Enviar».</b></li>
+   <li><b>Completá los datos.</b> Título, tipo de pieza, resumen (hasta 300 palabras) y tu texto (archivo o enlace).</li>
+   <li><b>Elegí cómo firmar.</b> Con nombre y apellido, o anónimo. Dejá tu email: es para responderte, no se publica.</li>
+   <li><b>Aceptá las declaraciones</b> de autoría y de uso de IA.</li>
+   <li><b>Enviá.</b> Aparece tu <strong>número de seguimiento</strong>. Anotalo o dejá abierta la confirmación; también te llega por mail.</li>
+  </ol>
+
+  <h3>Qué pasa después</h3>
+  <ol class="steps">
+   <li><b>Recibimos tu pieza.</b> Estado «Recibida».</li>
+   <li><b>Revisión de formato.</b> Extensión, citas, que se lea bien en pantalla. Pasa en los tres sellos.</li>
+   <li><b>Edición o arbitraje.</b> Solo si elegiste Editado o Arbitrado.</li>
+   <li><b>Publicación.</b> Sale en el feed y en el número que corresponda, con su sello.</li>
+  </ol>
+  <p>Para ver en qué etapa está tu pieza, usá «Consultar el estado» en la misma pantalla con tu número de seguimiento y tu mail.</p>
+
+  <h3>Cómo se escribe una nota (formato de texto)</h3>
+  <p>El equipo carga las notas con un editor visual, pero el texto se guarda en un formato simple que también se puede escribir a mano:</p>
+<pre><code>## Intertítulo (hasta 4 niveles: ## a #####)
+&gt; Una cita destacada
+![Pie de la imagen](https://…)
+@video https://youtube.com/…
+@tuit https://x.com/…
+@deco nombre-del-adorno
+Ecuación en línea $x^2$ y en bloque:
+$$\sum_{i=1}^n i$$ {n=1}      ← numerada; se cita con [eq:1]
+Nota al pie[^1]  …  [^1]: texto de la nota
+| a | b |
+| --- | --- |</code></pre>
+
+  <div class="box"><p class="lbl">Importar desde Word</p><p style="margin:0">El panel del equipo convierte un .docx en una nota: conserva títulos, notas al pie, tablas y ecuaciones (las pasa a LaTeX).</p></div>
+ </div>
+</section>
+
+<!-- ================= PARTE 4 ================= -->
+<section class="part" id="p4">
+ <div class="wrap">
+  <p class="part-tag">Parte 4 · Manual</p>
+  <h2>Para el equipo editorial</h2>
+  <p class="lead">Todo se hace desde el mismo sitio, con un mail autorizado.</p>
+
+  <h3>Entrar al panel</h3>
+  <ol class="steps">
+   <li><b>Pedí el alta.</b> Quien administra la base agrega tu mail a la lista del equipo.</li>
+   <li><b>Ingresá</b> en «Cuenta» con ese mail y el código de 6 dígitos.</li>
+   <li><b>Se abre el panel</b> dentro de «Cuenta» (o directo en <code>#admin</code>) y aparecen herramientas extra en el resto del sitio.</li>
+  </ol>
+
+  <h3>Las seis pestañas del panel</h3>
+  <div class="scroll"><table>
+   <tr><th>Pestaña</th><th>Para qué sirve</th></tr>
+   <tr><td><b>Envíos</b></td><td>Lista de piezas recibidas con su número de seguimiento. Se abre cada una: se ve contacto y archivo, se cambia el estado, se responde al autor (abre el mail con el mensaje armado) y hay historial.</td></tr>
+   <tr><td><b>Notas</b></td><td>Todas las notas, publicadas y borradores. Editor visual con vista previa en vivo, imágenes de portada y del texto (se achican solas al subir), videos por enlace, ecuaciones, tablas. Se reordenan arrastrando; la primera es la tapa.</td></tr>
+   <tr><td><b>Números</b></td><td>Armado de cada número: se tildan las notas que lo integran, se define volumen, número, fecha y PDF.</td></tr>
+   <tr><td><b>Métricas</b></td><td>Visitas anónimas, lecturas, me gusta y notas más leídas. Hay un resumen semanal.</td></tr>
+   <tr><td><b>Suscriptores</b></td><td>Lista de quienes confirmaron. Desde acá se manda el aviso de novedades.</td></tr>
+   <tr><td><b>Ajustes</b></td><td>Biografías de autores, textos del sitio, modo de muestra y otras opciones guardadas.</td></tr>
+  </table></div>
+
+  <h3>Publicar una pieza recibida</h3>
+  <ol class="steps">
+   <li><b>Envíos</b> → abrí la pieza → revisá contacto y archivo.</li>
+   <li><b>Respondé</b> al autor si hay comentarios, y actualizá el estado a medida que avanza la revisión.</li>
+   <li><b>«Publicar como nota».</b> Pegá o importá el texto, completá el resumen y las etiquetas.</li>
+   <li><b>Elegí el número</b> y marcá <strong>Publicada</strong>. Si lo dejás sin marcar, queda como borrador.</li>
+   <li>El envío pasa a «publicado» y la nota aparece en portada y feed.</li>
+  </ol>
+
+  <h3>Lienzo en vivo (el editor de páginas)</h3>
+  <p>Con sesión del equipo aparece «Editar esta página» en Portada, Hemeroteca, Enviar, Nosotros y en cada número. La página se edita <strong>sobre la propia página</strong>, como en un programa de diseño:</p>
+  <ul>
+   <li>Elementos: nota, imagen, texto, lista de notas, adorno del manual y forma.</li>
+   <li>Se <strong>arrastran</strong>, se <strong>estiran</strong> desde 8 manijas, se <strong>giran</strong>, se <strong>duplican</strong> y se mandan al frente o al fondo.</li>
+   <li>Guías que se pegan a bordes y centros; deshacer y rehacer; atajos de teclado; doble toque para escribir en el lugar; colores del manual; vista previa.</li>
+   <li>Las medidas son proporcionales al ancho (100 = todo el ancho), así se ve igual en celular y escritorio.</li>
+   <li>Cada página guarda su diseño por separado; los números tienen el suyo (<code>layout:numero-1-0</code>, por ejemplo).</li>
+  </ul>
+  <div class="box"><p class="lbl">Buena práctica</p><p style="margin:0">Probá cada cambio de diseño con la vista previa y miralo en celular antes de guardar. El diseño de una página es un solo JSON: si algo sale mal, se vuelve al arreglo automático.</p></div>
+
+  <h3>Avisar a los suscriptores</h3>
+  <p>En <em>Suscriptores</em>, escribí el asunto y el mensaje y enviá. Solo reciben los que confirmaron su mail, y cada mail lleva su enlace de baja. Los mails salen por una Apps Script del Gmail del club (opcional).</p>
+ </div>
+</section>
+
+<!-- ================= PARTE 5 ================= -->
+<section class="part" id="p5">
+ <div class="wrap">
+  <p class="part-tag">Parte 5 · Técnico</p>
+  <h2>Desglose técnico</h2>
+  <p class="lead">Sitio estático, base de datos en la nube, cero costo y sin proceso de compilación.</p>
+
+  <h3>Arquitectura en una mirada</h3>
+<pre><code>Navegador (celular o escritorio)
+  index.html + styles.css + app.js      ← sitio estático (GitHub Pages)
+  backend.js  ──────────────►  Supabase (Postgres + Auth + Storage)
+  admin.js · editor.js · lienzo.js  (solo equipo)
+  sw.js (service worker) · manifest.webmanifest   ← app instalable
+
+GitHub Actions (cada 30 min)
+  scripts/generar.mjs  →  n/&lt;id&gt;/ , sitemap.xml , feed.xml
+GitHub Actions (semanal)
+  keepalive.yml         →  consulta liviana para que Supabase no se pause
+Apps Script (Gmail del club)  →  mails del panel y avisos (opcional)
+Apps Script (Drive)           →  archivos y copias en Drive (opcional)</code></pre>
+  <p><strong>Decisión central:</strong> el sitio abre sin instalar nada y sin compilar. Toda la lógica está en archivos JavaScript simples que el navegador ejecuta directamente. El valor del proyecto es que se puede mantener con un editor de texto y GitHub Desktop.</p>
+
+  <h3>Piezas del código</h3>
+  <div class="scroll"><table>
+   <tr><th>Archivo</th><th>Rol</th></tr>
+   <tr><td><code>index.html</code></td><td>Marcado de todas las vistas (portada, feed, números, enviar, nosotros, cuenta) y la pantalla de carga.</td></tr>
+   <tr><td><code>styles.css</code></td><td>Tokens de marca, estilos por dispositivo, <code>@media print</code> y <code>@page</code> para el PDF.</td></tr>
+   <tr><td><code>app.js</code></td><td>Rutas por hash, detección de dispositivo, feed continuo, índice, buscador, lectura, cuenta, guardadas, envío.</td></tr>
+   <tr><td><code>backend.js</code></td><td><code>window.JR</code>: todo lo que habla con Supabase (envíos, notas, auth, guardadas, métricas).</td></tr>
+   <tr><td><code>admin.js</code></td><td>Panel del equipo: envíos, notas, números, métricas, suscriptores y ajustes.</td></tr>
+   <tr><td><code>editor.js</code></td><td>Editor visual: <code>contenteditable</code> que guarda en el formato de texto simple.</td></tr>
+   <tr><td><code>lienzo.js</code></td><td>Editor de páginas en vivo. Se carga solo para el equipo.</td></tr>
+   <tr><td><code>sw.js</code></td><td>Service worker: red primero para páginas y código; caché para imágenes y librerías. Versión <code>jr-v15</code>.</td></tr>
+   <tr><td><code>config.js</code></td><td>URL y clave pública de Supabase. Vacío = el sitio funciona como maqueta.</td></tr>
+   <tr><td><code>data/notes.json</code></td><td>Notas y números de ejemplo para el modo maqueta.</td></tr>
+   <tr><td><code>scripts/generar.mjs</code></td><td>Genera páginas compartibles, sitemap y RSS (corre en Actions, sin dependencias).</td></tr>
+   <tr><td><code>scripts/diagnostico.mjs</code></td><td>Chequeo del estado de la instalación.</td></tr>
+   <tr><td><code>supabase/*.sql</code></td><td>Esquema, reglas, métricas, imágenes, resumen, muestra, avisos.</td></tr>
+   <tr><td><code>assets/vendor/</code></td><td>KaTeX (ecuaciones) y mammoth.js (importar Word), vendorizados y autorizados.</td></tr>
+  </table></div>
+
+  <h3>Cómo se adapta al aparato</h3>
+  <p><code>detect()</code> escribe <code>data-device="mobile|desktop"</code> y <code>data-input="touch|mouse"</code> en <code>&lt;html&gt;</code> antes del primer pintado. El CSS cambia según esos atributos: navegación (barra inferior vs. menú), lectura (barra de notas similares vs. carril lateral), índice y libro.</p>
+
+  <h3>Rutas</h3>
+  <p>Navegación por <em>hash</em> (la parte del enlace después de <code>#</code>), sin servidor de rutas.</p>
+  <div class="scroll"><table>
+   <tr><th>Ruta</th><th>Muestra</th></tr>
+   <tr><td><code>#portada</code></td><td>Portada; acepta <code>?autor=</code> <code>?tema=</code> <code>?q=</code> <code>?linea=</code></td></tr>
+   <tr><td><code>#feed</code> · <code>#nota-&lt;id&gt;</code></td><td>Feed continuo · una nota</td></tr>
+   <tr><td><code>#numeros</code> · <code>#numero-&lt;vol&gt;-&lt;n&gt;</code></td><td>Hemeroteca · un número (<code>?imprimir=1</code> abre el diálogo de PDF)</td></tr>
+   <tr><td><code>#enviar</code> · <code>#proceso</code> · <code>#nosotros</code></td><td>Formulario · proceso · el club</td></tr>
+   <tr><td><code>#autor/&lt;nombre&gt;</code> · <code>#privacidad</code></td><td>Perfil · política</td></tr>
+   <tr><td><code>#ingresar</code> · <code>#cuenta</code> · <code>#admin</code></td><td>Ingreso · cuenta · panel</td></tr>
+   <tr><td><code>#suscripcion/&lt;token&gt;</code> · <code>#baja/&lt;token&gt;</code></td><td>Confirmar o cancelar suscripción</td></tr>
+  </table></div>
+  <p>Para compartir y buscadores, el generador crea además páginas reales en <code>n/&lt;id&gt;/</code> con vista previa para WhatsApp y redes.</p>
+
+  <h3>Modelo de datos</h3>
+  <div class="scroll"><table>
+   <tr><th>Tabla</th><th>Contenido</th></tr>
+   <tr><td><code>admins</code></td><td>Mails del equipo.</td></tr>
+   <tr><td><code>issues</code> · <code>notes</code></td><td>Números y notas (cuerpo en texto simple, sello, línea, orden, resumen, imágenes).</td></tr>
+   <tr><td><code>submissions</code> · <code>submission_authors</code></td><td>Envíos con número de seguimiento. Nombre y mail van en una tabla aparte, solo legible por el equipo.</td></tr>
+   <tr><td><code>favorites</code> · <code>folders</code></td><td>Guardadas y carpetas por usuario.</td></tr>
+   <tr><td><code>profiles</code> · <code>note_reads</code> · <code>note_views</code> · <code>note_likes</code></td><td>Usuario, lecturas, visitas anónimas y me gusta.</td></tr>
+   <tr><td><code>subscribers</code></td><td>Suscripciones con doble confirmación.</td></tr>
+   <tr><td><code>site_settings</code></td><td>Clave/valor en JSON: portada, <code>layout:&lt;página&gt;</code>, <code>issue:&lt;vol&gt;-&lt;n&gt;</code>, biografías. Permite cambiar el diseño sin tocar el esquema.</td></tr>
+   <tr><td><code>settings</code> · <code>outbox</code></td><td>Cola de avisos al equipo por mail.</td></tr>
+  </table></div>
+
+  <h3>Seguridad y privacidad</h3>
+  <ul>
+   <li>La clave en <code>config.js</code> es la <strong>anon public</strong>: es pública por diseño. Lo que protege los datos son las <strong>reglas de seguridad por fila (RLS)</strong> de Postgres. La clave <code>service_role</code> nunca va al sitio.</li>
+   <li>El número de seguimiento se genera en el servidor (función <code>submit_piece</code>).</li>
+   <li>Mail y nombre de autores van en una tabla aparte; el anónimo no guarda nombre.</li>
+   <li>Ingreso sin contraseña con código de 6 dígitos (<code>verifyOtp</code>). La plantilla del mail <strong>debe</strong> incluir <code>{{ .Token }}</code>.</li>
+   <li>Sin cookies de seguimiento. Las visitas son anónimas.</li>
+   <li>Hay un borrador de política de privacidad (<code>supabase/PRIVACIDAD.md</code>) con puntos a completar: responsable, ubicación del servidor, plazo de conservación y mención a la ley 25.326.</li>
+  </ul>
+
+  <h3>Despliegue y costos</h3>
+  <table><tbody>
+   <tr><th>Servicio</th><th>Para qué</th><th>Costo</th></tr>
+   <tr><td>GitHub Pages</td><td>Hospedar el sitio</td><td>Gratis</td></tr>
+   <tr><td>Supabase (plan Free, región São Paulo)</td><td>Base, cuentas, archivos</td><td>Gratis</td></tr>
+   <tr><td>Gmail del club + contraseña de aplicación</td><td>Mails de ingreso por SMTP (≈500 por día)</td><td>Gratis</td></tr>
+   <tr><td>GitHub Actions</td><td>Generar páginas y mantener activo Supabase</td><td>Gratis</td></tr>
+  </tbody></table>
+  <p>La puesta en marcha completa (unos 40 minutos) está paso a paso en <code>supabase/README.md</code>: subir el parche, crear el proyecto, correr el SQL, pegar URL y clave en <code>config.js</code>, configurar SMTP y plantillas, dar de alta al equipo y pasar la lista de comprobación.</p>
+  <div class="box"><p class="lbl">Límite a tener presente</p><p style="margin:0">El plan gratuito de Supabase pausa proyectos inactivos; por eso existe la Action semanal. Si el club crece, el siguiente escalón es un plan pago o SMTP dedicado.</p></div>
+
+  <h3>Decisiones técnicas y por qué</h3>
+  <table><tbody>
+   <tr><td><b>Sin build ni framework</b></td><td>Mantenible por no programadores con editor de texto; abre con un servidor estático.</td></tr>
+   <tr><td><b>Supabase</b></td><td>Elegido por el dueño: base, auth y archivos en un solo servicio gratuito.</td></tr>
+   <tr><td><b>Datos de diseño en JSON</b></td><td>Cada cambio de maquetación es un registro; no hace falta migrar la base.</td></tr>
+   <tr><td><b>Páginas generadas aparte</b></td><td>Un sitio de una sola página no se comparte bien; el generador crea enlaces con vista previa.</td></tr>
+   <tr><td><b>Service worker «red primero»</b></td><td>Un cambio publicado se ve enseguida; la caché solo ayuda si la conexión es lenta.</td></tr>
+   <tr><td><b>Librerías vendorizadas</b></td><td>KaTeX y mammoth.js van dentro del repositorio: nada depende de un CDN y solo se cargan cuando hacen falta.</td></tr>
+  </tbody></table>
+
+  <h3>Accesibilidad</h3>
+  <p>Foco visible en todos los controles, contraste AA, enlace «saltar al contenido», <code>prefers-reduced-motion</code> respetado, etiquetas en formularios. Falta una prueba con lector de pantalla real.</p>
+ </div>
+</section>
+
+<!-- ================= PARTE 6 ================= -->
+<section class="part" id="p6">
+ <div class="wrap">
+  <p class="part-tag">Parte 6</p>
+  <h2>Estado, riesgos y camino a seguir</h2>
+
+  <h3>Qué está hecho y cuánto se probó</h3>
+  <div class="scroll"><table>
+   <tr><th>Área</th><th>Estado</th><th>Probado contra</th></tr>
+   <tr><td>Portada, índice, feed, lectura, Hemeroteca, PDF</td><td class="ok"><b>Hecho</b></td><td>Chromium móvil emulado</td></tr>
+   <tr><td>Envío con seguimiento, consulta de estado</td><td class="ok"><b>Hecho</b></td><td>Supabase simulado</td></tr>
+   <tr><td>Panel del equipo, editor visual, lienzo en vivo</td><td class="ok"><b>Hecho</b></td><td>Chromium + Supabase simulado</td></tr>
+   <tr><td>Reglas de seguridad (RLS)</td><td class="ok"><b>Hecho</b></td><td>Postgres local con roles</td></tr>
+   <tr><td>Cuentas, guardadas, métricas, me gusta</td><td class="ok"><b>Hecho</b></td><td>Postgres local con roles</td></tr>
+   <tr><td>Enlaces compartibles, sitemap, RSS</td><td class="mid"><b>Hecho</b></td><td>Servidor REST de prueba</td></tr>
+   <tr><td>App instalable y pantalla de carga</td><td class="mid"><b>Hecho</b></td><td>Chromium emulado</td></tr>
+   <tr><td>Contenido real, logo SVG, nombre de la revista</td><td class="no"><b>Pendiente</b></td><td>—</td></tr>
+  </table></div>
+
+  <h3>Lo que todavía no se probó</h3>
+  <ul>
+   <li><strong>Un proyecto Supabase real</strong> de punta a punta.</li>
+   <li><strong>iPhone y Android reales</strong> (gestos táctiles, instalación, zoom de texto, lienzo táctil).</li>
+   <li>La Action de GitHub, mails reales (SMTP, Apps Script), Drive, <code>pg_cron</code>, X real.</li>
+   <li>Lector de pantalla.</li>
+  </ul>
+
+  <h3>Riesgos y cómo se manejan</h3>
+  <table><tbody>
+   <tr><th>Riesgo</th><th>Mitigación</th></tr>
+   <tr><td>Proyecto gratuito pausado por inactividad</td><td>Action semanal con consulta liviana.</td></tr>
+   <tr><td>Límite de mails por hora</td><td>SMTP propio (Gmail) y subir el límite a 60 por hora.</td></tr>
+   <tr><td>Datos personales de autores</td><td>Tabla aparte, solo equipo; política de privacidad a completar con UCEMA.</td></tr>
+   <tr><td>Spam en el formulario</td><td>Decidir si hace falta captcha (pendiente).</td></tr>
+   <tr><td>Dependencia de una sola persona técnica</td><td>Sin build y con README paso a paso; formato de nota simple y exportable.</td></tr>
+   <tr><td>Cambios de diseño que rompen una página</td><td>Cada página guarda su diseño aparte; sin diseño guardado vuelve al arreglo automático.</td></tr>
+  </tbody></table>
+
+  <h3>Decisiones que dependen del club</h3>
+  <table><tbody>
+   <tr><td><b>1. Nombre y lema</b></td><td>Hoy: «Junto». Lema propuesto: «Pensar en voz alta» (a validar).</td></tr>
+   <tr><td><b>2. Logo oficial en SVG</b></td><td>Reemplaza el monograma de tres hebras dibujado a mano en el encabezado.</td></tr>
+   <tr><td><b>3. Número cero</b></td><td>8 a 10 piezas pedidas a socios y docentes antes de abrir la convocatoria.</td></tr>
+   <tr><td><b>4. Criterios editoriales</b></td><td>Plazos, rondas, doble ciego, criterios de evaluación, política de IA, licencia, autoría.</td></tr>
+   <tr><td><b>5. Datos institucionales</b></td><td>Descripciones de las tres secretarías, misión, equipo, email, redes, ISSN.</td></tr>
+   <tr><td><b>6. Privacidad</b></td><td>Responsable, ubicación del servidor, plazo de conservación, ley 25.326.</td></tr>
+   <tr><td><b>7. Mail y captcha</b></td><td>SMTP definitivo y si se agrega captcha al envío.</td></tr>
+  </tbody></table>
+
+  <h3>Hoja de ruta propuesta</h3>
+  <ol class="steps">
+   <li><b>Poner en línea.</b> Subir a GitHub Pages (rama <code>main</code>), crear el proyecto Supabase y pasar la lista de comprobación de <code>supabase/README.md</code>.</li>
+   <li><b>Probar en celulares reales.</b> iOS Safari y Android Chrome, incluyendo 360 px de ancho y el lienzo táctil.</li>
+   <li><b>Cerrar lo editorial.</b> Nombre, logo, criterios, privacidad y datos institucionales.</li>
+   <li><b>Cargar el número cero.</b> Con contenido real, sin placeholders en las notas.</li>
+   <li><b>Abrir la convocatoria</b> y medir con la pestaña Métricas.</li>
+  </ol>
+ </div>
+</section>
+
+<!-- ================= PARTE 7 ================= -->
+<section class="part" id="p7">
+ <div class="wrap">
+  <p class="part-tag">Parte 7</p>
+  <h2>Glosario</h2>
+  <table><tbody>
+   <tr><td><b>Sello</b></td><td>Nivel de revisión de una pieza: Abierto, Editado o Arbitrado.</td></tr>
+   <tr><td><b>Feed</b></td><td>La lista continua de notas, una detrás de otra.</td></tr>
+   <tr><td><b>Hemeroteca</b></td><td>El archivo de números anteriores.</td></tr>
+   <tr><td><b>Número de seguimiento</b></td><td>Código que recibe el autor para consultar su envío.</td></tr>
+   <tr><td><b>Lienzo</b></td><td>Editor para maquetar páginas moviendo elementos con el dedo o el mouse.</td></tr>
+   <tr><td><b>Supabase</b></td><td>Servicio en la nube que aloja la base de datos, las cuentas y los archivos.</td></tr>
+   <tr><td><b>RLS</b></td><td>Reglas de la base que dicen quién puede leer o escribir cada fila.</td></tr>
+   <tr><td><b>Service worker</b></td><td>Programa del navegador que guarda archivos para abrir rápido y permite instalar el sitio como app.</td></tr>
+   <tr><td><b>GitHub Pages / Actions</b></td><td>Hospedaje gratuito del sitio / tareas automáticas programadas.</td></tr>
+   <tr><td><b>SMTP</b></td><td>Forma de enviar mails desde una cuenta propia (acá, Gmail).</td></tr>
+   <tr><td><b>LaTeX / KaTeX</b></td><td>Lenguaje para escribir ecuaciones / librería que las dibuja.</td></tr>
+   <tr><td><b>Placeholder</b></td><td>Dato faltante marcado entre corchetes, como <span class="ph">[EMAIL]</span>.</td></tr>
+  </tbody></table>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Junto · Círculo de Ciencias Políticas · UCEMA</strong></p>
+  <p>Contacto: <span class="ph" style="border-color:var(--salvia)">[EMAIL]</span> · ISSN: <span class="ph" style="border-color:var(--salvia)">[ISSN]</span></p>
+  <p>Para imprimir o guardar como PDF: Ctrl/Cmd + P → «Guardar como PDF», tamaño A4.</p>
+ </div>
+</footer>
+</body>
+</html>
