@@ -53,7 +53,7 @@ function issueTag(n){var i=issueOf[n.id];return i?"Vol. "+i.vol+" · N.º "+i.n:
 var DEMO=true,MUESTRA=true,BIOS={},FAV={},JRX=window.JR||{enabled:false,on:function(){}};
 function loadData(){
  return JRX.init().then(function(ok){return ok?JRX.loadPublic():null}).then(function(pub){
-  if(pub&&(pub.notas.length||pub.muestra===false)){DEMO=false;MUESTRA=pub.muestra!==false;BIOS=pub.bios||{};return pub}
+  if(pub&&(pub.notas.length||pub.muestra===false)){DEMO=false;MUESTRA=pub.muestra!==false;BIOS=pub.bios||{};LAYOUTS=pub.layouts||{};return pub}
   return fetch("data/notes.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
  });
 }
@@ -80,7 +80,7 @@ function start(){
  buildAuthors();
  hydrate(document);
  if(layPref())layApply(layPref());
- renderList();validate();route();
+ renderList();validate();route();fillBlocks();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(moveInd);
  requestAnimationFrame(moveInd);
 }
@@ -616,6 +616,67 @@ document.addEventListener("click",function(e){
  copyText(txt,function(){sr("Cita copiada");back("Copiada")},fail);
 });
 
+/* ---------- Bloques de diseño (portada y demás páginas, armados desde el panel) ----------
+   Cada página puede tener una lista de bloques guardada en site_settings ("layout:<página>"). Una grilla de 4 columnas;
+   cada bloque elige su ancho, el lugar, la forma, el encuadre y el acercamiento de su imagen. */
+var LAYOUTS={},XNOTES=null;
+function bnote(id){return (XNOTES&&XNOTES.filter(function(n){return n.id===id})[0])||byId(id)}
+var FOCO={centro:"50% 50%",arriba:"50% 0%",abajo:"50% 100%",izquierda:"0% 50%",derecha:"100% 50%"};
+var FORMA={horizontal:"16/9",panoramica:"21/9",cuadrada:"1/1",vertical:"3/4",libre:"auto"};
+function okUrl(u){return /^https:\/\/[^\s"'<>]+$/.test(u||"")}
+function okLink(u){return /^(https:\/\/[^\s"'<>]+|#[\w\/?=&%.-]+)$/.test(u||"")}
+function blkStyle(b){
+ var s=[];if(FORMA[b.forma])s.push("--ar:"+FORMA[b.forma]);if(FOCO[b.foco])s.push("--fp:"+FOCO[b.foco]);
+ var z=+b.zoom;if(z>=1&&z<=3)s.push("--z:"+z);if(/^(14|20|28|36)$/.test(String(b.alto)))s.push("--mh:"+b.alto+"rem");
+ return s.length?' style="'+s.join(";")+'"':"";
+}
+function blockHTML(b,i){
+ if(!b||typeof b!=="object")return "";
+ var tam=Math.min(4,Math.max(1,+b.tam||2)),bg=/^(papel|salvia|musgo|nogal)$/.test(b.fondo||"")?" bg-"+b.fondo:"",ts=/^(chico|grande)$/.test(b.ts||"")?" ts-"+b.ts:"";
+ var base='blk blk-'+b.k+' t'+tam+bg+ts,st=blkStyle(b);
+ if(b.k==="nota"){
+  var n=bnote(b.id);if(!n)return "";
+  var u=okUrl(b.iurl)?b.iurl:(okUrl(n.img)?n.img:""),pos=u?(/^(izq|der|fondo|sin)$/.test(b.ipos||"")?b.ipos:"arriba"):"sin";
+  return '<article class="'+base+' ipos-'+pos+'"'+st+'><a class="blk-a" href="#nota-'+esc(n.id)+'">'+(pos!=="sin"?'<span class="blk-img"><img src="'+esc(u)+'" alt="" loading="lazy"></span>':'')+
+   '<span class="blk-txt"><span class="blk-k">'+esc(b.etq||n.linea)+'</span><span class="blk-t">'+esc(n.titulo)+'</span>'+(b.resumen&&n.resumen?'<span class="blk-s">'+esc(clip(n.resumen,200))+'</span>':'')+'<span class="blk-m">'+authorHTML(n,false)+' · '+n.min+' min</span></span></a></article>';
+ }
+ if(b.k==="img"){
+  if(!okUrl(b.url))return "";
+  var im='<span class="blk-img"><img src="'+esc(b.url)+'" alt="'+esc(b.pie||"")+'" loading="lazy"></span>'+(b.pie?'<span class="blk-cap">'+esc(b.pie)+'</span>':'');
+  return '<figure class="'+base+'"'+st+'>'+(okLink(b.link)?'<a class="blk-a" href="'+esc(b.link)+'">'+im+'</a>':im)+'</figure>';
+ }
+ if(b.k==="texto"){
+  var tx=(b.t?(okLink(b.link)?'<a class="blk-a" href="'+esc(b.link)+'"><span class="blk-t">'+esc(b.t)+'</span></a>':'<span class="blk-t">'+esc(b.t)+'</span>'):'')+(b.x?'<div class="body blk-body">'+bodyHTML({id:"blk-"+i,real:true,cuerpo:String(b.x)},false)+'</div>':'');
+  return tx?'<section class="'+base+'">'+(b.etq?'<span class="blk-k">'+esc(b.etq)+'</span>':'')+tx+'</section>':"";
+ }
+ if(b.k==="deco"){
+  if(!/^[a-z0-9-]{3,40}$/.test(b.nombre||""))return "";
+  return '<div class="'+base+' al-'+(/^(izquierda|derecha)$/.test(b.alin||"")?b.alin:"centro")+'" aria-hidden="true"><img src="assets/svg/'+b.nombre+'.svg" alt=""></div>';
+ }
+ if(b.k==="lista"){
+  var its=(b.ids||[]).map(bnote).filter(Boolean);if(!its.length)return "";
+  return '<section class="'+base+'">'+(b.t?'<h3 class="blk-k">'+esc(b.t)+'</h3>':'')+'<ol class="blk-ol">'+its.map(function(n){return '<li><a href="#nota-'+esc(n.id)+'"><span class="blk-t">'+esc(n.titulo)+'</span><span class="blk-m">'+authorHTML(n,false)+' · '+n.min+' min</span></a></li>'}).join("")+'</ol></section>';
+ }
+ if(b.k==="sep")return '<hr class="'+base+'">';
+ return "";
+}
+function blocksHTML(list){return (list||[]).map(blockHTML).join("")}
+function fillBlocks(){
+ ["portada","numeros","enviar","nosotros"].forEach(function(pg){
+  var L=LAYOUTS[pg],sec=$("#v-"+pg);if(!sec)return;
+  var z=sec.querySelector(".blk-zone");
+  if(!L||!L.length){if(z)z.remove();return}
+  if(!z){
+   z=document.createElement("div");z.className="blk-zone";
+   var anchor=pg==="portada"?sec.querySelector(".index"):sec.querySelector(".page-title"),before=pg==="portada";
+   if(!anchor){anchor=sec.querySelector("#form-wrap")||sec.querySelector(".page-wrap>*");before=true}
+   if(!anchor)return;
+   anchor.parentNode.insertBefore(z,before?anchor:anchor.nextSibling);
+  }
+  z.innerHTML='<div class="blocks">'+blocksHTML(L)+'</div>';hydrate(z);
+ });
+}
+window.JRBlocks={html:function(l,extra){XNOTES=extra||null;try{return blocksHTML(l)}finally{XNOTES=null}}};
 /* ---------- Números y volúmenes ---------- */
 function findIssue(vol,n){for(var i=0;i<VOLS.length;i++){if(VOLS[i].vol===+vol){var a=VOLS[i].numeros.filter(function(x){return x.n===+n})[0];if(a)return {v:VOLS[i],i:a}}}return null}
 function renderVols(){
