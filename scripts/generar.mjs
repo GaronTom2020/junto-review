@@ -47,18 +47,18 @@ function inline(s) {
   const h = esc(sinMarcas(s)).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, (m, t, u) => { links.push(`<a href="${u}" rel="noopener noreferrer">${fmt(t)}</a>`); return `\u0000${links.length - 1}\u0001`; });
   return fmt(h).replace(/\u0000(\d+)\u0001/g, (m, i) => links[+i]);
 }
-const sinMarcas = (s) => String(s).replace(/\[\^[\w-]+\](?!:)/g, "").replace(/\\\$/g, "$");
+const sinMarcas = (s) => String(s).replace(/\[eq:([\w.-]+)\]/g, "($1)").replace(/\[\^[\w-]+\](?!:)/g, "").replace(/\\\$/g, "$");
 function cuerpoHTML(t) {
   return String(t || "").replace(/\r/g, "").split(/\n{2,}/).map((c) => c.trim()).filter(Boolean).map((c) => {
     let m;
     if (/^@deco\s/.test(c)) return "";
-    if (/^\$\$[\s\S]+\$\$$/.test(c)) return `<p>${esc(c.replace(/^\$\$|\$\$$/g, "").trim())}</p>`;
+    if (/^\$\$[\s\S]+\$\$(\s*\{[^}]*\})?$/.test(c)) return `<p>${esc(c.replace(/\s*\{[^}]*\}$/, "").replace(/^\$\$|\$\$$/g, "").trim())}</p>`;
     if (c.split("\n").every((l) => /^\[\^[\w-]+\]:/.test(l))) return `<ol>${c.split("\n").map((l) => `<li>${inline(l.replace(/^\[\^[\w-]+\]:\s*/, ""))}</li>`).join("")}</ol>`;
     if (c.split("\n").every((l) => /^\|.*\|?$/.test(l.trim()))) {
       const rows = c.split("\n").map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((x) => x.trim())).filter((r) => !r.every((x) => /^:?-{2,}:?$/.test(x)));
       return `<table>${rows.map((r, i) => `<tr>${r.map((x) => `<${i ? "td" : "th"}>${inline(x)}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</table>`;
     }
-    if (/^## /.test(c)) return `<h2>${esc(c.slice(3).trim())}</h2>`;
+    if ((m = /^(#{2,5}) (.+)$/.exec(c))) return `<h${m[1].length}>${esc(m[2].trim())}</h${m[1].length}>`;
     if (/^> /.test(c)) return `<blockquote>${inline(c.replace(/^> ?/gm, "").replace(/\n/g, " ").trim())}</blockquote>`;
     const ls = c.split("\n");
     if (ls.every((l) => /^- /.test(l))) return `<ul>${ls.map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
