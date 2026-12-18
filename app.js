@@ -251,11 +251,12 @@ function editing(){return !!(window.JRLienzo&&window.JRLienzo.active())}
 function updateAdminBar(){
  var b=$("#adminbar");if(!b)return;
  if(!(JRX.enabled&&JRX.admin)){b.hidden=true;document.body.classList.remove("editando");return}
- var nn=view==="nota"&&queue[cur]?byId(queue[cur]):null,canEdit=!!cvKey(),canNote=!!(nn&&nn.real);
+ var nn=view==="nota"&&queue[cur]?byId(queue[cur]):null,canEdit=!!cvKey()&&html.dataset.device==="desktop",canNote=!!(nn&&nn.real);
  b.hidden=!(canEdit||canNote||editing());
  if(editing()||b.hidden)return;
  var h='<span class="lbl">Equipo</span>';
  if(canEdit)h+='<button class="btn btn-dark sm" type="button" data-ed="start">Editar esta página</button>';
+
  if(canNote)h+='<a class="btn btn-dark sm" href="#admin?editar='+encodeURIComponent(nn.id)+'">Editar esta nota</a>';
  b.innerHTML=h;
 }
@@ -264,7 +265,7 @@ function loadLienzo(cb){
  var s=document.createElement("script");s.src="lienzo.js";s.onload=cb;s.onerror=function(){toast("No se pudo cargar el editor. Probá de nuevo.")};document.head.appendChild(s);
 }
 document.addEventListener("click",function(e){
- var t=e.target.closest&&e.target.closest('[data-ed="start"]');if(!t||!JRX.admin||!cvKey())return;
+ var t=e.target.closest&&e.target.closest('[data-ed="start"]');if(!t||!JRX.admin||!cvKey()||html.dataset.device!=="desktop")return;
  var pg=cvKey();t.disabled=true;
  loadLienzo(function(){
   t.disabled=false;
