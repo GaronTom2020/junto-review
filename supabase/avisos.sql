@@ -22,31 +22,58 @@ alter table public.outbox enable row level security;
 drop policy if exists outbox_admin on public.outbox;
 create policy outbox_admin on public.outbox for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Entrega un mail al Apps Script. Devuelve false si todavía no está configurado.
-create or replace function public.send_mail(p_to text, p_subject text, p_body text) returns boolean
+-- Entrega un mail al Apps Script. Devuelve el id del pedido (para saber después qué contestó Google) o null si todavía no está configurado.
+create or replace function public.send_mail_id(p_to text, p_subject text, p_body text) returns bigint
 language plpgsql security definer set search_path = public as $$
 declare u text; s text;
 begin
   select value into u from public.settings where key = 'mail_url';
   select value into s from public.settings where key = 'mail_secret';
-  if coalesce(u, '') = '' or coalesce(s, '') = '' then return false; end if;
-  perform net.http_post(url := u,
+  if coalesce(u, '') = '' or coalesce(s, '') = '' then return null; end if;
+  return net.http_post(url := u,
     body := jsonb_build_object('secret', s, 'to', p_to, 'subject', p_subject, 'body', p_body),
     headers := '{"Content-Type": "application/json"}'::jsonb);
-  return true;
-exception when others then return false;
+exception when others then return null;
 end $$;
+revoke all on function public.send_mail_id(text, text, text) from public, anon, authenticated;
+
+create or replace function public.send_mail(p_to text, p_subject text, p_body text) returns boolean
+language sql security definer set search_path = public as $$
+  select public.send_mail_id(p_to, p_subject, p_body) is not null;
+$$;
 revoke all on function public.send_mail(text, text, text) from public, anon, authenticated;
 
--- Mails que manda el equipo desde el panel: se registran y se entregan
+-- Mails que manda el equipo desde el panel: se registran y se entregan al servicio; el estado real se confirma después (outbox_live)
+alter table public.outbox add column if not exists request_id bigint;
 create or replace function public.outbox_send() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  new.estado := case when public.send_mail(new.para, new.asunto, new.cuerpo) then 'entregado' else 'sin_configurar' end;
+  new.request_id := public.send_mail_id(new.para, new.asunto, new.cuerpo);
+  new.estado := case when new.request_id is null then 'sin_configurar' else 'en_cola' end;
   return new;
 end $$;
 drop trigger if exists outbox_send on public.outbox;
 create trigger outbox_send before insert on public.outbox for each row execute function public.outbox_send();
+
+-- Estado REAL de los mails del panel: mira qué contestó el servicio de mails (Apps Script responde «ok» si salió).
+-- pg_net guarda las respuestas unas horas; apenas aparece, el resultado queda anotado en la tabla.
+create or replace function public.outbox_live(p_submission uuid default null, p_asunto text default null)
+returns table (id uuid, para text, asunto text, submission_id uuid, enviado_por text, estado text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'solo el equipo'; end if;
+  update public.outbox o set estado = case when r.content = 'ok' then 'enviado'
+      else 'fallo: ' || left(coalesce(nullif(r.content, ''), r.error_msg, 'sin respuesta'), 80) end
+  from net._http_response r
+  where r.id = o.request_id and o.estado in ('en_cola', 'entregado');
+  update public.outbox o set estado = 'sin_confirmar'
+  where o.estado = 'en_cola' and o.created_at < now() - interval '1 day';
+  return query select o.id, o.para, o.asunto, o.submission_id, o.enviado_por, o.estado, o.created_at
+    from public.outbox o
+    where (p_submission is null or o.submission_id = p_submission) and (p_asunto is null or o.asunto = p_asunto)
+    order by o.created_at desc;
+end $$;
+grant execute on function public.outbox_live(uuid, text) to authenticated;
 
 -- Aviso de envío nuevo. No incluye nombre ni mail del autor: solo datos de la pieza y el enlace al panel.
 create or replace function public.notify_submission() returns trigger

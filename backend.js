@@ -22,6 +22,23 @@ function uuid(){
 }
 function need(r){if(r.error)throw r.error;return r.data}
 
+/* ---- Almacenamiento externo (opcional): Google Drive vía Apps Script (supabase/drive.gs) ----
+   Con cfg.driveUrl las imágenes del panel y los archivos de los envíos van a Drive en lugar del bucket de Supabase.
+   Los envíos guardan la ruta como "drive:<id>". Sin driveUrl (o si Drive falla) se usa Supabase como siempre. */
+function drivePost(kind,file,name){
+ return new Promise(function(ok,no){
+  var fr=new FileReader();
+  fr.onload=function(){
+   var b64=String(fr.result).split(",")[1]||"";
+   var tok=JR.db.auth.getSession().then(function(r){return r.data&&r.data.session?r.data.session.access_token:""});
+   tok.then(function(t){
+    return fetch(cfg.driveUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({kind:kind,name:name,mime:file.type||"",data:b64,token:t})});
+   }).then(function(r){return r.json()}).then(function(j){j&&j.ok?ok(j):no(new Error(j&&j.error||"drive"))},no);
+  };
+  fr.onerror=function(){no(new Error("lectura"))};fr.readAsDataURL(file);
+ });
+}
+
 JR.init=function(){
  if(!JR.enabled)return Promise.resolve(false);
  return loadLib().then(function(){
@@ -67,7 +84,8 @@ JR.submit=function(d){
  var up=Promise.resolve(null);
  if(d.archivo){
   var ext=((d.archivo.name.split(".").pop()||"bin")+"").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin",path=uuid()+"/envio."+ext;
-  up=JR.db.storage.from("envios").upload(path,d.archivo,{contentType:d.archivo.type||undefined}).then(function(r){if(r.error)throw r.error;return path});
+  var viaSb=function(){return JR.db.storage.from("envios").upload(path,d.archivo,{contentType:d.archivo.type||undefined}).then(function(r){if(r.error)throw r.error;return path})};
+  up=cfg.driveUrl?drivePost("envio",d.archivo,d.archivo.name).then(function(j){return "drive:"+j.id}).catch(viaSb):viaSb();
  }
  return up.then(function(path){
   return JR.db.rpc("submit_piece",{p:{titulo:d.titulo,tipo:d.tipo,linea:d.linea,resumen:d.resumen,enlace:d.enlace,archivo:path,archivo_nombre:d.archivo?d.archivo.name:null,nivel:d.nivel,modo:d.modo,nombre:d.nombre,email:d.email}});
@@ -84,20 +102,48 @@ JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete
 
 /* ---- Cuenta ---- */
 JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}}).then(need)};
+/* Ingreso con el código de 6 dígitos del mail: sirve cuando el enlace se abre en otro navegador (Gmail, Google) y no en la app instalada */
+JR.verifyCode=function(email,code){return JR.db.auth.verifyOtp({email:email,token:String(code).replace(/\s/g,""),type:"email"}).then(need)};
 JR.signOut=function(){return JR.db.auth.signOut().then(function(){JR.user=null;JR.admin=false;emit()})};
-JR.favorites=function(){
- if(!JR.user)return Promise.resolve([]);
- return JR.db.from("favorites").select("note_id").then(need).then(function(d){return (d||[]).map(function(x){return x.note_id})});
+/* ---- Guardadas, con carpetas (v13). Sin la tabla folders sigue andando como lista simple ---- */
+JR.libLoad=function(){
+ if(!JR.user)return Promise.resolve({folders:[],map:{},carpetas:false});
+ return JR.db.from("favorites").select("note_id,folder_id").then(function(r){
+  if(r.error){return JR.db.from("favorites").select("note_id").then(need).then(function(d){var m={};(d||[]).forEach(function(x){m[x.note_id]=""});return {folders:[],map:m,carpetas:false}})}
+  var m={};(r.data||[]).forEach(function(x){m[x.note_id]=x.folder_id||""});
+  return JR.db.from("folders").select("id,nombre").order("nombre").then(function(f){return {folders:f.error?[]:(f.data||[]),map:m,carpetas:!f.error}});
+ });
 };
-JR.setFav=function(id,on){
- var q=on?JR.db.from("favorites").insert({note_id:id}):JR.db.from("favorites").delete().eq("note_id",id);
+JR.libSet=function(id,folder){return JR.db.from("favorites").upsert({user_id:JR.user.id,note_id:id,folder_id:folder||null},{onConflict:"user_id,note_id"}).then(function(r){if(r.error){if(r.error.code==="PGRST204"||/folder_id/.test(r.error.message||"")){return JR.db.from("favorites").insert({note_id:id}).then(function(x){if(x.error&&x.error.code!=="23505")throw x.error})}throw r.error}})};
+JR.libRemove=function(id){return JR.db.from("favorites").delete().eq("note_id",id).then(need)};
+JR.folderAdd=function(nombre){return JR.db.from("folders").insert({user_id:JR.user.id,nombre:nombre}).select("id,nombre").single().then(need)};
+JR.folderRename=function(id,nombre){return JR.db.from("folders").update({nombre:nombre}).eq("id",id).then(need)};
+JR.folderDelete=function(id){return JR.db.from("folders").delete().eq("id",id).then(need)};
+
+/* ---- Perfil (nombre de usuario), lecturas, visitas y me gusta (v13) ---- */
+JR.myProfile=function(){if(!JR.user)return Promise.resolve(null);return JR.db.from("profiles").select("username").maybeSingle().then(function(r){return r.error?null:(r.data||null)})};
+JR.usernameAvailable=function(n){return JR.db.rpc("username_available",{p_name:n}).then(need)};
+JR.setUsername=function(n){return JR.db.from("profiles").upsert({user_id:JR.user.id,username:n},{onConflict:"user_id"}).then(function(r){if(r.error){if(r.error.code==="23505")throw new Error("en_uso");throw r.error}})};
+function viewerId(){try{var v=localStorage.getItem("jr-vid");if(!v||v.length<8){v=uuid();localStorage.setItem("jr-vid",v)}return v}catch(e){return uuid()}}
+JR.recordView=function(id){return JR.db.rpc("record_view",{p_note:id,p_viewer:viewerId()}).then(function(){},function(){})};
+JR.recordRead=function(id,done){if(!JR.user)return Promise.resolve(false);return JR.db.rpc("record_read",{p_note:id,p_completed:!!done}).then(function(r){return r.error?false:r.data===true},function(){return false})};
+JR.myReads=function(){if(!JR.user)return Promise.resolve([]);return JR.db.from("note_reads").select("note_id").eq("completed",true).then(function(r){return r.error?[]:(r.data||[]).map(function(x){return x.note_id})},function(){return []})};
+JR.stats=function(){return JR.db.rpc("note_stats").then(function(r){var m={};if(!r.error)(r.data||[]).forEach(function(x){m[x.note_id]={lectores:+x.lectores||0,likes:+x.likes||0}});return m},function(){return {}})};
+JR.myLikes=function(){if(!JR.user)return Promise.resolve([]);return JR.db.from("note_likes").select("note_id").then(function(r){return r.error?[]:(r.data||[]).map(function(x){return x.note_id})},function(){return []})};
+JR.setLike=function(id,on){
+ var q=on?JR.db.from("note_likes").insert({user_id:JR.user.id,note_id:id}):JR.db.from("note_likes").delete().eq("note_id",id);
  return q.then(function(r){if(r.error&&r.error.code!=="23505")throw r.error});
 };
+JR.adminNoteStats=function(){return JR.db.rpc("admin_note_stats").then(need)};
+JR.adminDigest=function(days){return JR.db.rpc("digest",{p_days:days||7}).then(need)};
+JR.adminSendDigest=function(days){return JR.db.rpc("send_digest",{p_days:days||7}).then(need)};
 
 /* ---- Equipo ---- */
 JR.adminSubmissions=function(){return JR.db.from("submissions").select("*, submission_authors(nombre,email)").order("created_at",{ascending:false}).then(need)};
 JR.adminUpdateSubmission=function(id,patch){return JR.db.from("submissions").update(patch).eq("id",id).then(need)};
-JR.adminFileUrl=function(path){return JR.db.storage.from("envios").createSignedUrl(path,600).then(need).then(function(d){return d.signedUrl})};
+JR.adminFileUrl=function(path){
+ if(/^drive:/.test(path))return Promise.resolve("https://drive.google.com/file/d/"+encodeURIComponent(path.slice(6))+"/view");
+ return JR.db.storage.from("envios").createSignedUrl(path,600).then(need).then(function(d){return d.signedUrl})};
 JR.adminNotes=function(){return JR.db.from("notes").select("*").order("created_at",{ascending:false}).then(need)};
 JR.adminSaveNote=function(row){return JR.db.from("notes").upsert(row,{onConflict:"id"}).then(need)};
 JR.adminReorder=function(ids){return Promise.all(ids.map(function(id,i){return JR.db.from("notes").update({orden:(i+1)*10}).eq("id",id).then(need)}))};
@@ -108,18 +154,22 @@ JR.adminAssign=function(vol,n,addIds,removeIds){
  return Promise.all(jobs);
 };
 JR.uploadImage=function(blob){
+ if(cfg.driveUrl)return drivePost("imagen",blob,"imagen."+(blob.type==="image/webp"?"webp":"jpg")).then(function(j){return j.url}).catch(function(){return viaSupabase(blob)});
+ return viaSupabase(blob);
+};
+function viaSupabase(blob){
  var path=uuid()+(blob.type==="image/webp"?".webp":".jpg");
  return JR.db.storage.from("imagenes").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return JR.db.storage.from("imagenes").getPublicUrl(path).data.publicUrl});
-};
+}
 JR.adminDeleteNote=function(id){return JR.db.from("notes").delete().eq("id",id).then(need)};
 JR.adminDeleteIssue=function(vol,n){return JR.db.from("issues").delete().eq("vol",vol).eq("n",n).then(need)};
 JR.adminDeleteSubmission=function(s){
- var p=s.archivo?JR.db.storage.from("envios").remove([s.archivo]).then(function(r){if(r.error)throw r.error}):Promise.resolve();
+ var p=s.archivo&&!/^drive:/.test(s.archivo)?JR.db.storage.from("envios").remove([s.archivo]).then(function(r){if(r.error)throw r.error}):Promise.resolve();
  return p.then(function(){return JR.db.from("submissions").delete().eq("id",s.id)}).then(need);
 };
-JR.adminOutbox=function(id){return JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need)};
+JR.adminOutbox=function(id){return JR.db.rpc("outbox_live",{p_submission:id}).then(function(r){return r.error?JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need):r.data})};
 JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).select("estado").then(need)};
-JR.adminOutboxBySubject=function(asunto){return JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need)};
+JR.adminOutboxBySubject=function(asunto){return JR.db.rpc("outbox_live",{p_asunto:asunto}).then(function(r){return r.error?JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need):r.data})};
 JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}).then(need)};
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
 })();

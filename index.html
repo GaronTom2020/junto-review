@@ -2,8 +2,38 @@
 <html lang="es" data-device="desktop" data-input="mouse">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f0e7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Junto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<style id="boot-css">
+/* pantalla de carga: va en línea para pintarse antes de que llegue el resto */
+html{background:#f2f0e7}
+html.boot body>*:not(#splash){visibility:hidden}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;align-content:center;gap:1.25rem;background:#f2f0e7;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sl{display:block;width:min(72vw,380px);height:auto;clip-path:inset(0 71% 100% 0);animation:sj-j .85s cubic-bezier(.22,1,.36,1) .1s forwards,sj-unto .7s cubic-bezier(.22,1,.36,1) .95s forwards}
+#splash .sbar{display:block;height:4px;width:min(72vw,380px);background:#8a3d2b;transform:scaleX(0);transform-origin:0 50%;animation:sj-bar .7s cubic-bezier(.22,1,.36,1) 1.05s forwards}
+@keyframes sj-j{to{clip-path:inset(0 71% 0 0)}}
+@keyframes sj-unto{from{clip-path:inset(0 71% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sj-bar{to{transform:scaleX(1)}}
+html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;animation-delay:0s,.02s}
+@media (prefers-reduced-motion:reduce){#splash .sl,#splash .sbar{animation:none;clip-path:none;transform:none}#splash{transition:none}}
+</style>
+<script>
+/* Antes del primer pintado: elige la versión de la interfaz (móvil o escritorio) para que no haya un salto después.
+   Si algo falla, a los 9 segundos se quita la pantalla de carga igual. */
+(function(){
+ var h=document.documentElement,w=innerWidth,m=matchMedia,touch=m("(pointer: coarse)").matches||m("(hover: none)").matches;
+ h.dataset.device=(w<820||(touch&&w<1100))?"mobile":"desktop";h.dataset.input=touch?"touch":"mouse";
+ h.classList.add("boot");window.__t0=Date.now();
+ try{if(sessionStorage.getItem("jr-seen"))h.classList.add("boot-fast")}catch(e){}
+ setTimeout(function(){if(window.__endSplash)window.__endSplash();else{h.classList.remove("boot");var s=document.getElementById("splash");if(s)s.className="out"}},9000);
+})();
+</script>
 <title>Junto Review</title>
 <meta name="description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
 <meta property="og:type" content="website">
@@ -16,13 +46,15 @@
 <link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="feed.xml">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="splash" role="img" aria-label="Cargando Junto"><img class="sl" src="assets/img/logotipo-tinta.webp" width="700" height="332" alt=""><span class="sbar"></span></div>
 
 <a class="skip" href="#contenido">Saltar al contenido</a>
-<div id="progress" aria-hidden="true"></div>
+<div id="progress-box" aria-hidden="true"><div id="progress"></div></div>
 <p id="sr" class="vh" role="status" aria-live="polite"></p>
 
 <header class="mast" id="mast">
@@ -38,6 +70,10 @@
    <a href="#nosotros" data-nav="nosotros">Nosotros</a>
   </nav>
   <div class="mast-actions">
+   <a class="icon-btn" id="saved-open" href="#guardadas" aria-label="Guardadas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+    <span class="icon-lbl">Guardadas</span>
+   </a>
    <a class="icon-btn" id="acct" href="#ingresar" hidden aria-label="Ingresar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
     <span class="icon-lbl" id="acct-lbl">Ingresar</span>
@@ -91,6 +127,8 @@
    <div class="filters">
     <label class="lbl" for="f-autor">Autor/a</label>
     <select id="f-autor"><option value="">Todos</option></select>
+    <label class="lbl" for="f-orden">Orden</label>
+    <select id="f-orden"><option value="">Editorial</option><option value="nuevas">Más nuevas</option><option value="leidas">Más leídas</option><option value="queridas">Más queridas</option></select>
    </div>
    <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
    <a class="link-dark" href="#feed">Leer las últimas notas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -141,12 +179,18 @@
   <div class="read">
    <a class="back" href="#portada">← Portada</a>
    <p class="feed-note" id="feed-note" hidden></p>
+   <div class="feed-sort" id="feed-sort" role="group" aria-label="Orden del feed" hidden>
+    <button class="chip" type="button" data-fo="vos" aria-pressed="true">Para vos</button>
+    <button class="chip" type="button" data-fo="nuevas" aria-pressed="false">Nuevas</button>
+    <button class="chip" type="button" data-fo="leidas" aria-pressed="false">Más leídas</button>
+    <button class="chip" type="button" data-fo="queridas" aria-pressed="false">Más queridas</button>
+   </div>
    <div class="pull-top" id="pull-prev" hidden><button class="ball" type="button" data-dir="-1" aria-label="Volver a la nota anterior"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><p class="pull-lbl"><span class="lbl">Nota anterior</span><span class="pull-t"></span></p></div>
    <div id="stream"></div>
    <div class="pull-end" id="pull-next" hidden><button class="ball" type="button" data-dir="1" aria-label="Pasar a la nota siguiente"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para pasar a</span><span class="pull-t"></span></p></div>
    <section id="fin" class="end" hidden aria-labelledby="h-fin">
     <h2 id="h-fin">Llegaste al final.</h2>
-    <p>Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
+    <p id="fin-p">Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
     <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
    <div class="sub-box sub-in-end" hidden>
    <h2 class="sub-h">Recibí las novedades</h2>
@@ -380,15 +424,20 @@
  <div class="send">
   <a class="back" href="#portada">← Portada</a>
   <h1 class="page-title" id="h-ingresar" tabindex="-1">Ingresar</h1>
-  <p class="lead">Sin contraseña: te mandamos un enlace al mail. Con tu cuenta guardás notas y el feed se ordena según lo que te interesa.</p>
+  <p class="lead">Sin contraseña: te mandamos un código al mail. Con tu cuenta tus guardadas y tus lecturas te siguen a cualquier aparato, y podés dar me gusta.</p>
   <form id="login-form" novalidate>
    <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p><p class="count" style="text-align:left">Usamos tu mail solo para que puedas ingresar y guardar notas.</p></div>
-   <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el enlace</button></div>
+   <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el código</button></div>
    <p class="err" id="login-err" hidden></p>
   </form>
   <section class="ok" id="login-ok" hidden>
    <h2 id="h-login-ok" tabindex="-1">Revisá tu mail.</h2>
-   <p>Te mandamos un enlace a <b id="login-mail"></b>. Abrilo en este mismo navegador. Si no llega, mirá en spam.</p>
+   <p>Te mandamos un mail a <b id="login-mail"></b> con un código de números. Escribilo acá y entrás sin salir de la app. Si no llega, mirá en spam.</p>
+   <form id="code-form" novalidate>
+    <div class="field"><label for="l-code">Código del mail</label><input id="l-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*"><p class="err" id="e-code" hidden></p></div>
+    <div class="submit-row"><button class="btn btn-dark" id="code-btn" type="submit">Entrar</button><button class="btn btn-line" id="code-again" type="button">Pedir otro código</button></div>
+   </form>
+   <p class="count" style="text-align:left">El mail trae además un enlace. Si se abre en otro navegador (por ejemplo dentro de Gmail), no te deja adentro de la app: usá el código.</p>
   </section>
  </div>
 </section>
@@ -399,11 +448,30 @@
   <h1 class="page-title" id="h-cuenta" tabindex="-1">Tu cuenta</h1>
   <p class="lead" id="cuenta-mail"></p>
   <div class="ok-actions"><a class="btn btn-dark" id="cuenta-admin" href="#admin" hidden>Panel del equipo</a><button class="btn btn-line" id="logout" type="button">Salir</button></div>
+  <section class="proc-sec" aria-labelledby="h-user">
+   <h2 id="h-user">Nombre de usuario</h2>
+   <p id="u-cur"></p>
+   <form id="user-form" novalidate>
+    <div class="field"><label for="u-name">Nombre de usuario</label><input id="u-name" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="err" id="e-uname" hidden></p><p class="count" style="text-align:left">De 3 a 20 letras, números o guion bajo. Lo ve el equipo en los rankings de lectores; tu mail nunca.</p></div>
+    <div class="submit-row"><button class="btn btn-dark" id="u-btn" type="submit">Guardar nombre</button></div>
+   </form>
+  </section>
   <section class="proc-sec" aria-labelledby="h-saved">
    <h2 id="h-saved">Notas guardadas</h2>
-   <ol class="list" id="saved-list"></ol>
-   <p class="list-empty" id="saved-empty" hidden>Todavía no guardaste ninguna. Tocá «Guardar» al leer una nota. <a href="#feed">Ir a leer</a></p>
+   <p><a class="btn btn-line" href="#guardadas">Ver mis guardadas y carpetas</a></p>
   </section>
+ </div>
+</section>
+
+<!-- ===== GUARDADAS ===== -->
+<section id="v-guardadas" data-view="guardadas" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" id="h-guardadas" tabindex="-1">Guardadas</h1>
+  <p class="lead" id="g-lead"></p>
+  <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
+  <div class="g-tools" id="g-tools"></div>
+  <ol class="list" id="g-list"></ol>
+  <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
  </div>
 </section>
 
@@ -438,7 +506,8 @@
   <h2>Qué datos guardamos y para qué</h2>
   <ul>
    <li><b>Si enviás una pieza:</b> el título, el resumen, el texto o el archivo, tu email y, si firmás con tu nombre, tu nombre. Los usamos para revisar la pieza, escribirte sobre ella y publicarla. Si elegís el modo anónimo, <b>tu nombre no se guarda</b>; el email sí, solo para contactarte, y no se publica.</li>
-   <li><b>Si creás una cuenta:</b> tu email y las notas que guardes. Sirven para que puedas ingresar y volver a tus guardadas. No usamos contraseña: te mandamos un enlace al mail.</li>
+   <li><b>Si creás una cuenta:</b> tu email, tus notas guardadas y tus carpetas, las notas que dejaste de leer completas, tus me gusta y, si lo elegís, un nombre de usuario. Sirven para que ingreses, para que tus guardadas te sigan a cualquier aparato y para armar rankings de lectores que ve el equipo (con tu nombre de usuario, no con tu mail). No usamos contraseña: te mandamos un código al mail.</li>
+   <li><b>Si leés sin cuenta:</b> contamos las visitas a cada nota con un identificador al azar guardado en tu aparato, sin nombre ni mail, solo para saber cuántas personas leen cada nota. Lo que guardás o leés sin cuenta queda en tu navegador.</li>
    <li><b>Si te suscribís:</b> tu email, para avisarte cuando sale un número nuevo. Tenés que confirmar desde tu casilla y podés darte de baja con un clic desde cualquier mail que te mandemos.</li>
    <li><b>Si firmás una nota como autor/a:</b> tu nombre se publica junto a la nota, como acordaste al enviarla.</li>
   </ul>
@@ -482,6 +551,7 @@
  </div>
 </footer>
 
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 <script src="config.js"></script>
 <script src="backend.js"></script>
 <script src="editor.js"></script>

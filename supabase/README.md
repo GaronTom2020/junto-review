@@ -54,15 +54,18 @@ El servicio de mails que trae Supabase manda solo unos pocos por hora: sirve par
    - **Password:** las 16 letras de la contraseña de aplicación
 4. *Authentication* → *Rate Limits*: subí «Rate limit for sending emails» a **60** por hora.
 5. *Authentication* → *Emails* → *Templates*: hay dos plantillas que se usan, *Confirm signup* (la primera vez que alguien ingresa) y *Magic Link* (las siguientes). En las dos, poné este **asunto** y este **cuerpo** (el `{{ .ConfirmationURL }}` no se toca):
-   - Asunto: `Tu enlace para ingresar a Junto`
-   - Cuerpo:
+   - Asunto: `Tu código para ingresar a Junto`
+   - Cuerpo (**tiene que incluir `{{ .Token }}`**: es el código que la gente escribe dentro de la app; sin eso el ingreso en la app instalada no funciona):
      ```html
      <p>Hola:</p>
-     <p>Entrá a Junto con este enlace. Sirve una sola vez y vence en una hora:</p>
-     <p><a href="{{ .ConfirmationURL }}">Ingresar a Junto</a></p>
+     <p>Tu código para ingresar a Junto es:</p>
+     <h2 style="letter-spacing:.2em">{{ .Token }}</h2>
+     <p>Escribilo en la pantalla de ingreso. Sirve una sola vez y vence en una hora.</p>
+     <p>También podés <a href="{{ .ConfirmationURL }}">ingresar con este enlace</a>, pero si se abre dentro de Gmail u otro navegador no te deja adentro de la app instalada: usá el código.</p>
      <p>Si no lo pediste vos, ignorá este mail.</p>
      <p>Círculo de Ciencias Políticas · UCEMA</p>
      ```
+   - Por qué: en un celular, el enlace de un mail se abre en el navegador (o en el visor de Gmail), no en la app instalada, y la sesión queda ahí. El código se escribe dentro de la app y la sesión queda donde corresponde.
 
 ## Parte D · Probar todo antes de abrir (checklist)
 
@@ -111,6 +114,8 @@ insert into public.settings (key, value) values
 on conflict (key) do update set value = excluded.value;
 ```
 `aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
+
+**F3b. Estado real de los mails.** El panel muestra «Enviado» solo cuando el servicio de mails confirmó que salió, y «No salió (motivo)» si no (por ejemplo `no autorizado`: la clave `SECRET` del script y `mail_secret` no coinciden). Requiere haber corrido la versión actual de `avisos.sql`.
 
 **F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
 
@@ -162,6 +167,45 @@ No hace falta SQL nuevo si ya corriste `v9-muestra.sql` (las biografías usan la
 **Importar un Word.** En el editor de una nota: **Importar desde Word** (o **Importar el Word del envío** si la pieza vino con un .docx). Convierte títulos, negrita, cursiva, subrayado, enlaces, listas, citas e imágenes. Usa la librería mammoth.js (`assets/vendor/`, BSD-2), que se carga solo en el panel. Los PDF no se convierten solos.
 
 **Política de privacidad.** Es una página del sitio (`#privacidad`), con un texto estándar basado en la Ley 25.326. Completá `[EMAIL]` y `[FECHA]` en `index.html` y pedí que la revise la universidad. Reemplaza al borrador `supabase/PRIVACIDAD.md`.
+
+## Parte J · Carpetas, usuarios, lecturas, me gusta y resumen semanal (v13)
+
+1. Supabase → *SQL Editor* → pegá `supabase/v13-metricas.sql` → *Run*. Se puede correr varias veces.
+2. Qué instala: carpetas para las notas guardadas, nombres de usuario, lecturas completas por cuenta, visitas anónimas por nota, me gusta (requieren cuenta) y funciones para el resumen del equipo.
+3. *Resumen semanal por mail:* necesita haber corrido `avisos.sql` (Parte F) y tener cargado el ajuste `aviso_a`. Para el envío automático de los lunes (9:00 de Argentina) activá **pg_cron** en *Database → Extensions* y volvé a correr `v13-metricas.sql`. Sin pg_cron, el botón «Mandarme este resumen por mail» de *Panel → Métricas* funciona igual.
+4. Cómo se cuenta (para que sea difícil inflar los números):
+   - **Lectores:** un aparato cuenta una vez por nota y por día (identificador al azar guardado en el aparato, sin datos personales).
+   - **Leída completa (solo con cuenta):** el servidor la acepta si pasó al menos el 35 % del tiempo de lectura estimado desde que se abrió la nota (tope 10 min). Llamar a la API sin leer no suma.
+   - **Minutos leídos:** suma de los minutos estimados de las notas completadas, no tiempo en pantalla.
+   - **Me gusta:** uno por cuenta y nota.
+5. El resumen trae: lectores con más notas leídas, lectores con más minutos, colaboradores con más notas publicadas (total) y colaboradores más leídos del período, más las 5 notas más leídas.
+
+## Parte K · Almacenamiento externo y copias de seguridad
+
+Lo que más pesa en el almacenamiento son las imágenes de las notas (el sitio ya las achica a unos 200 KB) y los archivos de los envíos (tope 5 MB). El texto de las notas casi no pesa. Con el plan gratuito (1 GB de archivos, 500 MB de base) alcanza para miles de imágenes. Los riesgos reales son otros: que el plan gratuito **pause** el proyecto tras 7 días sin uso (ya lo evita `keepalive.yml`) y que **no haya copias**. Por eso hay dos opciones, ambas opcionales y gratuitas con tu Drive:
+
+**1. Archivos en Google Drive (en lugar del bucket de Supabase)**
+1. Entrá con la cuenta de Google cuyo Drive querés usar → script.google.com → *Nuevo proyecto* → pegá `supabase/drive.gs`.
+2. *Configuración del proyecto → Propiedades del script*: agregá `SUPABASE_URL` (la de config.js) y `SUPABASE_KEY` (la clave publishable de config.js).
+3. *Implementar → Nueva implementación → Aplicación web*: ejecutar como **Yo**, acceso **Cualquier persona**. Autorizá los permisos de Drive y copiá la URL que termina en `/exec`.
+4. En `config.js` agregá `driveUrl:"…/exec"` (coma después de supabaseKey). Si Drive falla, el sitio sigue usando Supabase solo.
+5. Las imágenes suben a `Junto/imagenes` (visibles con el enlace) y los envíos a `Junto/envios` (privados). Los envíos quedan como `drive:<id>` y el panel abre el archivo en Drive.
+6. Límites: imágenes solo del equipo (se verifica la sesión con `is_admin()`); envíos hasta 5 MB, PDF o Word, 40 por día. No está probado contra un Drive real.
+
+**2. Copia de seguridad semanal a Drive**
+1. En el mismo proyecto de Apps Script agregá la propiedad `SUPABASE_SERVICE` con la clave **service_role** (Supabase → Settings → API). Es secreta: solo va en Propiedades del script, nunca en `config.js` ni en GitHub.
+2. *Activadores → Agregar activador*: función `copiaDeSeguridad`, según el tiempo, semanal. Guarda `Junto/copias/junto-AAAA-MM-DD.json` y conserva las últimas 12.
+3. Para restaurar: el JSON tiene una lista de filas por tabla; se importa por la API o por el SQL Editor.
+
+Si algún día el almacenamiento de Supabase no alcanza: Cloudflare R2 (10 GB gratis, sin cobro de salida) es la alternativa sin costo más sólida; haría falta un adaptador parecido a `drive.gs`.
+
+## Diagnóstico del backend
+
+Con Node instalado (sin dependencias), desde la carpeta del proyecto:
+```bash
+node scripts/diagnostico.mjs
+```
+Revisa que el proyecto esté activo, que estén las tablas y funciones de cada versión, que lo privado no se filtre al público y que el ingreso por mail esté activado. No usa claves secretas ni escribe datos.
 
 ## Cómo está armado
 
