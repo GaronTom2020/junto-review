@@ -115,6 +115,8 @@ on conflict (key) do update set value = excluded.value;
 ```
 `aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
 
+**F3b. Estado real de los mails.** El panel muestra «Enviado» solo cuando el servicio de mails confirmó que salió, y «No salió (motivo)» si no (por ejemplo `no autorizado`: la clave `SECRET` del script y `mail_secret` no coinciden). Requiere haber corrido la versión actual de `avisos.sql`.
+
 **F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
 
 **Suscripciones (lectores sin cuenta).** Cualquiera puede leer todo sin ingresar. En la portada y al final del feed hay una caja «Recibí las novedades»: la persona deja su mail y recibe un mail para confirmar (doble confirmación, para que nadie anote a otro). Con la confirmación queda como suscriptor; cada mail de confirmación trae también el enlace de baja. Para que salga el mail de confirmación hace falta haber hecho esta Parte F; sin ella, la gente queda «pendiente» y no se entera.

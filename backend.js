@@ -167,9 +167,9 @@ JR.adminDeleteSubmission=function(s){
  var p=s.archivo&&!/^drive:/.test(s.archivo)?JR.db.storage.from("envios").remove([s.archivo]).then(function(r){if(r.error)throw r.error}):Promise.resolve();
  return p.then(function(){return JR.db.from("submissions").delete().eq("id",s.id)}).then(need);
 };
-JR.adminOutbox=function(id){return JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need)};
+JR.adminOutbox=function(id){return JR.db.rpc("outbox_live",{p_submission:id}).then(function(r){return r.error?JR.db.from("outbox").select("*").eq("submission_id",id).order("created_at",{ascending:false}).then(need):r.data})};
 JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).select("estado").then(need)};
-JR.adminOutboxBySubject=function(asunto){return JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need)};
+JR.adminOutboxBySubject=function(asunto){return JR.db.rpc("outbox_live",{p_asunto:asunto}).then(function(r){return r.error?JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need):r.data})};
 JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}).then(need)};
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
 })();

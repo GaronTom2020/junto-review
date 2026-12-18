@@ -76,12 +76,13 @@ var TPL={
  aceptada:{n:"Pieza aceptada",a:function(s,a){return "Junto · Tu pieza fue aceptada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n¡Buenas noticias! «"+s.titulo+"» fue aceptada y va a salir en el número [VOL./N.º].\n\nTe avisamos cuando esté publicada.\n\nEquipo editorial de Junto"}},
  publicada:{n:"Pieza publicada",a:function(s,a){return "Junto · Tu pieza ya está publicada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n«"+s.titulo+"» ya está publicada: "+location.origin+location.pathname+"\n\n¡Gracias por escribir!\n\nEquipo editorial de Junto"}}
 };
-var ESTADO_MAIL={entregado:"Entregado al servicio de mails",sin_configurar:"No salió: falta configurar el servicio de mails",en_cola:"En cola"};
+var ESTADO_MAIL={enviado:"Enviado",entregado:"Pasado al servicio de mails (sin confirmar)",sin_configurar:"No salió: falta configurar el servicio de mails",en_cola:"En cola: confirmando…",sin_confirmar:"Sin confirmar: revisá Enviados del Gmail del club"};
+function estadoMail(e){return ESTADO_MAIL[e]||(/^fallo/.test(e)?"No salió ("+String(e).replace(/^fallo:\s*/,"")+")":e)}
 function histHTML(rows){
  if(rows===null)return "";
  if(rows==="off")return '<p class="note">El envío de mails desde el panel todavía no está instalado (Parte F de la guía). Mientras tanto, usá «Responder al autor».</p>';
  if(!rows.length)return '<p class="note">Todavía no se mandó ningún mail por este envío.</p>';
- return '<h4 class="hist-h">Mails enviados</h4><ul class="adm-list">'+rows.map(function(r){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(r.asunto)+'</span><span class="ar-m">'+fecha(r.created_at)+' · por '+esc(r.enviado_por||"")+' · a '+esc(r.para)+'</span><span class="ar-s st-'+(r.estado==="entregado"?"publicado":"recibido")+'">'+esc(ESTADO_MAIL[r.estado]||r.estado)+'</span></div></li>'}).join("")+'</ul>';
+ return '<h4 class="hist-h">Mails enviados</h4><ul class="adm-list">'+rows.map(function(r){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(r.asunto)+'</span><span class="ar-m">'+fecha(r.created_at)+' · por '+esc(r.enviado_por||"")+' · a '+esc(r.para)+'</span><span class="ar-s st-'+(r.estado==="enviado"||r.estado==="entregado"?"publicado":"recibido")+'">'+esc(estadoMail(r.estado))+'</span></div></li>'}).join("")+'</ul>';
 }
 function loadHist(){
  var s=S.sel;if(!s)return;
@@ -707,7 +708,7 @@ document.addEventListener("click",function(e){
   if(!confirmed.length){am.textContent="Todavía no hay suscriptores confirmados.";return}
   t.disabled=true;am.textContent="Buscando a quién falta avisar…";
   JR.adminOutboxBySubject(asu).then(function(done){
-   var sent={};(done||[]).forEach(function(r){if(r.estado==="entregado")sent[String(r.para).toLowerCase()]=1});
+   var sent={};(done||[]).forEach(function(r){if(r.estado==="entregado"||r.estado==="enviado")sent[String(r.para).toLowerCase()]=1});
    var pend=confirmed.filter(function(x){return !sent[x.email.toLowerCase()]}),lote=pend.slice(0,80);
    if(!pend.length){am.textContent="A todos los suscriptores confirmados ya les llegó este aviso.";t.disabled=false;return}
    if(!sure("Se va a mandar este mail a "+lote.length+" suscriptor"+(lote.length>1?"es":"")+(pend.length>lote.length?" (faltan "+(pend.length-lote.length)+" para otra tanda)":"")+". ¿Enviar?")){t.disabled=false;am.textContent="";return}
