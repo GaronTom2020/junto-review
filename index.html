@@ -57,6 +57,14 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
 <div id="progress-box" aria-hidden="true"><div id="progress"></div></div>
 <p id="sr" class="vh" role="status" aria-live="polite"></p>
 
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ptr-bg" cx="18" cy="18" r="14"/><circle class="ptr-f" cx="18" cy="18" r="14"/></svg></div>
+<nav class="tabbar" id="tabbar" aria-label="Acceso rápido">
+ <a href="#portada" data-tb="portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Portada</span></a>
+ <a href="#feed" data-tb="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Leer</span></a>
+ <a href="#enviar" data-tb="enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg><span>Enviar</span></a>
+ <a href="#cuenta" data-tb="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Cuenta</span></a>
+</nav>
+<div class="adminbar" id="adminbar" role="toolbar" aria-label="Herramientas del equipo" hidden></div>
 <header class="mast" id="mast">
  <div class="mast-in">
   <a class="brand" href="#portada" aria-label="Junto, ir a la portada">
@@ -70,13 +78,9 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <a href="#nosotros" data-nav="nosotros">Nosotros</a>
   </nav>
   <div class="mast-actions">
-   <a class="icon-btn" id="saved-open" href="#guardadas" aria-label="Guardadas">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
-    <span class="icon-lbl">Guardadas</span>
-   </a>
-   <a class="icon-btn" id="acct" href="#ingresar" hidden aria-label="Ingresar">
+   <a class="icon-btn" id="acct" href="#cuenta" aria-label="Cuenta">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
-    <span class="icon-lbl" id="acct-lbl">Ingresar</span>
+    <span class="icon-lbl" id="acct-lbl">Cuenta</span>
    </a>
    <button class="icon-btn" id="search-open" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="search-panel">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
@@ -114,6 +118,8 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <p class="hero-sample" id="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
   </div>
  </section>
+
+ <div id="secs"></div>
 
  <section class="index" aria-labelledby="h-indice">
   <div class="index-head">
@@ -442,13 +448,21 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
  </div>
 </section>
 
-<!-- ===== CUENTA ===== -->
+<!-- ===== CUENTA (incluye guardadas y, para el equipo, el panel) ===== -->
 <section id="v-cuenta" data-view="cuenta" hidden>
  <div class="page-wrap">
-  <h1 class="page-title" id="h-cuenta" tabindex="-1">Tu cuenta</h1>
+  <h1 class="page-title" id="h-cuenta" tabindex="-1">Cuenta</h1>
   <p class="lead" id="cuenta-mail"></p>
-  <div class="ok-actions"><a class="btn btn-dark" id="cuenta-admin" href="#admin" hidden>Panel del equipo</a><button class="btn btn-line" id="logout" type="button">Salir</button></div>
-  <section class="proc-sec" aria-labelledby="h-user">
+  <div class="ok-actions"><a class="btn btn-dark" id="cuenta-login" href="#ingresar" hidden>Ingresar</a><button class="btn btn-line" id="logout" type="button" hidden>Salir</button></div>
+  <section class="proc-sec" aria-labelledby="h-guardadas">
+   <h2 id="h-guardadas">Guardadas</h2>
+   <p class="lead" id="g-lead"></p>
+   <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
+   <div class="g-tools" id="g-tools"></div>
+   <ol class="list" id="g-list"></ol>
+   <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
+  </section>
+  <section class="proc-sec" id="user-sec" aria-labelledby="h-user" hidden>
    <h2 id="h-user">Nombre de usuario</h2>
    <p id="u-cur"></p>
    <form id="user-form" novalidate>
@@ -456,22 +470,10 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     <div class="submit-row"><button class="btn btn-dark" id="u-btn" type="submit">Guardar nombre</button></div>
    </form>
   </section>
-  <section class="proc-sec" aria-labelledby="h-saved">
-   <h2 id="h-saved">Notas guardadas</h2>
-   <p><a class="btn btn-line" href="#guardadas">Ver mis guardadas y carpetas</a></p>
-  </section>
  </div>
-</section>
-
-<!-- ===== GUARDADAS ===== -->
-<section id="v-guardadas" data-view="guardadas" hidden>
- <div class="page-wrap">
-  <h1 class="page-title" id="h-guardadas" tabindex="-1">Guardadas</h1>
-  <p class="lead" id="g-lead"></p>
-  <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
-  <div class="g-tools" id="g-tools"></div>
-  <ol class="list" id="g-list"></ol>
-  <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
+ <div class="admin team" id="team-sec" hidden>
+  <div class="admin-bar"><h2 class="admin-title">Panel del equipo</h2></div>
+  <div id="cuenta-admin-body"></div>
  </div>
 </section>
 

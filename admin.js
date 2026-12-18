@@ -8,7 +8,8 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 var LV=["","Abierto","Editado","Arbitrado"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
 var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
-function box(){return $("#admin-body")}
+var ROOT=null;
+function box(){return ROOT||$("#admin-body")}
 function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
 function author(s){var a=s.submission_authors;return Array.isArray(a)?a[0]||{}:a||{}}
 function slug(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60)||"nota"}
@@ -19,7 +20,8 @@ function load(){
  S.err="";
  return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null}),JR.adminSettings().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3];if(r[4]===null)S.cfg=null;else{S.cfg={};r[4].forEach(function(x){S.cfg[x.key]=x.value})}}).catch(fail);
 }
-function mount(editId){
+function mount(editId,root){
+ ROOT=root||null;
  $("#admin-mail").textContent=JR.user.email||"";
  S.tab="envios";S.sel=null;S.ed=null;S.iss=null;S.msg="";
  box().innerHTML='<p class="note">Cargando…</p>';
