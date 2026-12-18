@@ -21,6 +21,7 @@ function inl(node){
   if(t==="br"){out+=" ";return}
   if(n.classList.contains("jr-math")){var tx=(n.getAttribute("data-tex")||"").trim();if(tx)out+="$"+tx+"$";return}
   if(n.classList.contains("fnref")){var id=n.getAttribute("data-ref");out+="[^"+((FM&&FM[id])||id)+"]";return}
+  if(n.classList.contains("eqref")){out+="[eq:"+n.getAttribute("data-eq")+"]";return}
   if(t==="img"||t==="figure"||t==="script"||t==="style")return;
   var inner=inl(n);
   if(t==="b"||t==="strong")out+=wrap(inner,"**");
@@ -34,7 +35,7 @@ function inl(node){
 }
 function one(s){return String(s).replace(/\s+/g," ").trim()}
 function hasBlock(n){return [].some.call(n.children,function(c){return /^(p|div|h[1-6]|ul|ol|blockquote|figure|table|section)$/i.test(c.tagName)})}
-function optsOf(n){var o=[],a=n.getAttribute("data-align"),z=n.getAttribute("data-size");if(a&&a!=="centro")o.push(a);if(z&&z!=="mediano")o.push(z);return o.length?" {"+o.join(",")+"}":""}
+function optsOf(n){var o=[],a=n.getAttribute("data-align"),z=n.getAttribute("data-size"),q=n.getAttribute("data-eq");if(q)o.push("n="+q);if(a&&a!=="centro")o.push(a);if(z&&z!=="mediano")o.push(z);return o.length?" {"+o.join(",")+"}":""}
 function block(n,out){
  if(n.nodeType===3){var tx=n.nodeValue.replace(/\$/g,"\\$").trim();if(tx)out.push(tx);return}
  if(n.nodeType!==1)return;
@@ -57,7 +58,7 @@ function block(n,out){
    if(i===0&&head)lines.push("| "+cs.map(function(){return "---"}).join(" | ")+" |");
   });
   out.push((capTx?": "+capTx+"\n":"")+lines.join("\n"));return}
- if(/^h[1-6]$/.test(t)){var h=one(inl(n).replace(/\*\*|\+\+|~~/g,""));if(h)out.push((/^h[12]$/.test(t)?"## ":"### ")+h);return}
+ if(/^h[1-6]$/.test(t)){var h=one(inl(n).replace(/\*\*|\+\+|~~/g,""));if(h)out.push(({h1:"## ",h2:"## ",h3:"### ",h4:"#### "}[t]||"##### ")+h);return}
  if(t==="blockquote"){var q=one(inl(n));if(q)out.push("> "+q);return}
  if(t==="ul"||t==="ol"){
   var items=[].filter.call(n.children,function(l){return l.tagName==="LI"}).map(function(l){var cl=l.cloneNode(true);$$("ul,ol",cl).forEach(function(x){x.remove()});return one(inl(cl))}).filter(Boolean);
