@@ -6,6 +6,13 @@
 <description>Notas y artículos del Círculo de Ciencias Políticas de UCEMA.</description>
 <language>es-AR</language>
 <atom:link href="https://garontom2020.github.io/junto-review/feed.xml" rel="self" type="application/rss+xml"/>
-
+<item>
+<title>Mercado Legislativo</title>
+<link>https://garontom2020.github.io/junto-review/n/mercado-legislativo/</link>
+<guid isPermaLink="true">https://garontom2020.github.io/junto-review/n/mercado-legislativo/</guid>
+<pubDate>Fri, 18 Dec 2026 19:07:29 GMT</pubDate>
+<dc:creator>Tomas Garona</dc:creator>
+<description>Esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Productiva [IELP]) que mida la “eficiencia legislativa” de un parlamento, y permita el análisis de rendimiento de un Poder Legislativo Nacional (PLN) relativo a otro.</description>
+</item>
 </channel>
 </rss>
