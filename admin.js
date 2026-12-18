@@ -34,7 +34,7 @@ function mount(editId,root){
 
 /* ---------- vistas ---------- */
 function tabsHTML(){
- return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["metricas","Métricas"],["diseno","Diseño"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["metricas","Métricas"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function msgHTML(){return (S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")}
 function enviosHTML(){
@@ -194,8 +194,6 @@ function issCollect(){
  var f=$("#iss-form");if(!f||!S.iss)return;
  ["vol","n","anio","nombre","fecha","pdf"].forEach(function(k){var el=$("#i-"+k);if(el&&!el.readOnly)S.iss[k]=el.value});
  var d=dNorm(S.iss.d);
- d.cover=($("#i-cover")||{}).value||"";d.layout=($("#i-layout")||{}).value||"lista";d.introt=($("#i-introt")||{}).value||"";d.intro=($("#i-intro")||{}).value||"";
- d.apos=[].map.call(f.querySelectorAll("[data-apos]"),function(r){return {t:r.querySelector("input").value,x:r.querySelector("textarea").value}});
  d.secs=[].map.call(f.querySelectorAll("[data-sec]"),function(r){return r.querySelector("input").value});
  d.extras=[].map.call(f.querySelectorAll("[data-extra]"),function(r){return {t:r.querySelector("input").value,x:r.querySelector("textarea").value}});
  d.asig={};[].forEach.call(f.querySelectorAll("[data-asig]"),function(s){if(s.value!=="")d.asig[s.dataset.asig]=+s.value});
@@ -203,18 +201,11 @@ function issCollect(){
 }
 function numerosHTML(){
  var i=S.iss||{vol:"",anio:new Date().getFullYear(),n:"",nombre:"",fecha:"",pdf:""},d=dNorm(i.d),cfgOk=S.cfg!==null;
- function row(att,idx,a,b,ph1,ph2,rm){return '<div class="dz-row" '+att+'="'+idx+'"><input type="text" value="'+esc(a)+'" placeholder="'+ph1+'" aria-label="'+ph1+'">'+(ph2?'<textarea rows="3" placeholder="'+ph2+'" aria-label="'+ph2+'">'+esc(b)+'</textarea>':'')+'<button class="btn btn-line sm" type="button" data-d="'+rm+'-'+idx+'">Quitar</button></div>'}
  var chk=i._chk;
  var design=cfgOk?(
-  '<fieldset class="pick dz"><legend>Diseño del número</legend>'+
-  '<div class="field"><label for="i-cover">Imagen de portada (enlace https, opcional)</label><input id="i-cover" type="text" inputmode="url" value="'+esc(d.cover||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-d="cover-up">Subir imagen</button>'+(d.cover?'<button class="btn btn-line sm" type="button" data-d="cover-x">Quitar imagen</button>':'')+'</div><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden></div>'+
-  '<div class="field"><label for="i-layout">Cómo se muestra el índice del número</label><select id="i-layout">'+[["lista","Lista"],["descripciones","Con descripciones"],["mosaico","Mosaico"]].map(function(o){return '<option value="'+o[0]+'"'+((d.layout||"lista")===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select><p class="note">Es la presentación de partida: cada lector puede cambiarla con los botones «Ver como».</p></div>'+
-  '<div class="field"><label for="i-introt">Título del texto de apertura (por ejemplo «Editorial» o «Carta de la dirección»)</label><input id="i-introt" type="text" value="'+esc(d.introt||"")+'" placeholder="Editorial"></div>'+
-  '<div class="field"><label for="i-intro">Texto de apertura</label><textarea id="i-intro" rows="8" placeholder="Escribí acá el editorial del número. Admite **negrita**, *cursiva*, ## títulos, > citas y [enlaces](https://…).">'+esc(d.intro||"")+'</textarea></div>'+
-  '<h3 class="adm-h">Apostillas</h3><p class="note">Notas breves al margen del editorial: una aclaración, un agradecimiento, un dato.</p>'+d.apos.map(function(a,k){return row("data-apos",k,a.t,a.x,"Título de la apostilla (opcional)","Texto de la apostilla","apos")}).join("")+'<div class="ok-actions"><button class="btn btn-line sm" type="button" data-d="apos+">Agregar apostilla</button></div>'+
-  '<h3 class="adm-h">Secciones del número</h3><p class="note">Agrupan las notas en el índice y en el libro (por ejemplo «Dossier» o «Entrevistas»). Después elegís la sección de cada nota en la lista de abajo.</p>'+d.secs.map(function(nm,k){return '<div class="dz-row" data-sec="'+k+'"><input type="text" value="'+esc(nm)+'" placeholder="Nombre de la sección" aria-label="Nombre de la sección"><button class="btn btn-line sm" type="button" data-d="sec-'+k+'">Quitar</button></div>'}).join("")+'<div class="ok-actions"><button class="btn btn-line sm" type="button" data-d="sec+">Agregar sección</button></div>'+
-  '<h3 class="adm-h">Secciones con texto propio</h3><p class="note">Páginas que no son notas publicadas: una entrevista breve, una reseña, una agenda. Se ven al final del número y en su índice.</p>'+d.extras.map(function(a,k){return row("data-extra",k,a.t,a.x,"Título de la sección","Texto (admite **negrita**, *cursiva*, ## títulos, > citas, listas y [enlaces](https://…))","extra")}).join("")+'<div class="ok-actions"><button class="btn btn-line sm" type="button" data-d="extra+">Agregar sección con texto</button></div>'+
-  '</fieldset>'):'<p class="note">Para personalizar el número (portada, editorial, apostillas y secciones) hace falta instalar los ajustes: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
+  '<fieldset class="pick dz"><legend>Secciones del número</legend>'+
+  '<p class="note">Agrupan las notas en el índice y en el libro (por ejemplo «Dossier» o «Entrevistas»). Después elegís la sección de cada nota en la lista de abajo.</p>'+d.secs.map(function(nm,k){return '<div class="dz-row" data-sec="'+k+'"><input type="text" value="'+esc(nm)+'" placeholder="Nombre de la sección" aria-label="Nombre de la sección"><button class="btn btn-line sm" type="button" data-d="sec-'+k+'">Quitar</button></div>'}).join("")+'<div class="ok-actions"><button class="btn btn-line sm" type="button" data-d="sec+">Agregar sección</button></div>'+
+  '</fieldset>'):'<p class="note">Para armar secciones en el número hace falta instalar los ajustes: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
  return (S.issues.length?'<ul class="adm-list">'+S.issues.map(function(x){return '<li><button class="adm-row" type="button" data-iss="'+x.vol+'-'+x.n+'"><span class="ar-t">Vol. '+x.vol+' · N.º '+x.n+' · '+esc(x.nombre)+'</span><span class="ar-m">'+x.anio+(x.fecha?' · '+esc(x.fecha):'')+'</span></button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay números.</p>')+
  msgHTML()+'<h2 class="adm-h">'+(S.iss&&S.iss._exists?"Editar número":"Agregar número")+'</h2><form id="iss-form" novalidate>'+
  [["vol","Volumen","i-vol"],["n","Número","i-n"],["anio","Año","i-anio"],["nombre","Nombre","i-nombre"],["fecha","Fecha (texto)","i-fecha"],["pdf","Enlace al PDF (opcional)","i-pdf"]].map(function(f){return '<div class="field"><label for="'+f[2]+'">'+f[1]+'</label><input id="'+f[2]+'" type="text" value="'+esc(i[f[0]]==null?"":i[f[0]])+'"'+((S.iss&&S.iss._exists&&(f[0]==="vol"||f[0]==="n"))?" readonly":"")+'></div>'}).join("")+
@@ -223,78 +214,6 @@ function numerosHTML(){
   var sel=(cfgOk&&d.secs.length)?'<select class="sec-pick" data-asig="'+esc(x.id)+'" aria-label="Sección de «'+esc(x.titulo)+'»"><option value="">Sin sección</option>'+d.secs.map(function(nm,k){return nm?'<option value="'+k+'"'+(d.asig[x.id]===k?" selected":"")+'>'+esc(nm)+'</option>':''}).join("")+'</select>':'';
   return '<label class="check-row"><input type="checkbox" data-nn="'+esc(x.id)+'"'+(on?" checked":"")+'> '+esc(x.titulo)+(other?' <span class="note" style="display:inline">(hoy en Vol. '+x.vol+' N.º '+x.numero+')</span>':'')+(x.publicada?'':' <span class="note" style="display:inline">(borrador)</span>')+'</label>'+sel}).join(""):'<p class="note">Todavía no hay notas para sumar.</p>')+'</fieldset>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar número</button>'+(S.iss?'<button class="btn btn-line" type="button" data-act="iss-new">Cancelar</button>':'')+(S.iss&&S.iss._exists?'<button class="btn btn-danger" type="button" data-act="del-iss">Eliminar número</button>':'')+'</div></form>'+(S.iss&&S.iss._exists?avisoHTML(S.iss):'');
-}
-/* ---------- Diseño de páginas: bloques ---------- */
-var LPAGES=[["portada","Portada"],["numeros","Hemeroteca"],["enviar","Enviar"],["nosotros","Nosotros"]];
-var LKINDS=[["nota","Nota"],["img","Imagen"],["texto","Texto"],["lista","Lista de notas"],["deco","Adorno"],["sep","Línea separadora"]];
-var LOPT={
- tam:[["1","1 de 4 (angosto)"],["2","2 de 4 (mitad)"],["3","3 de 4"],["4","4 de 4 (ancho completo)"]],
- ipos:[["arriba","Arriba del título"],["izq","A la izquierda"],["der","A la derecha"],["fondo","De fondo, con el título encima"],["sin","Sin imagen"]],
- forma:[["horizontal","Horizontal"],["panoramica","Panorámica"],["cuadrada","Cuadrada"],["vertical","Vertical"]],
- foco:[["centro","Centro"],["arriba","Arriba"],["abajo","Abajo"],["izquierda","Izquierda"],["derecha","Derecha"]],
- zoom:[["1","Entera (100 %)"],["1.25","Acercada 125 %"],["1.5","Acercada 150 %"],["2","Acercada 200 %"]],
- alto:[["","Automático"],["14","Bajo"],["20","Medio"],["28","Alto"],["36","Muy alto"]],
- ts:[["","Normal"],["chico","Chico"],["grande","Grande"]],
- fondo:[["","Sin fondo"],["papel","Papel"],["salvia","Salvia"],["musgo","Musgo"],["nogal","Nogal"]],
- alin:[["centro","Centro"],["izquierda","Izquierda"],["derecha","Derecha"]]
-};
-var LFIELDS={
- nota:[["id","Nota","nota"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["ipos","Lugar de la imagen","ipos"],["forma","Forma de la imagen","forma"],["rel","Proporción propia (por ejemplo 4:3; reemplaza a la forma)","txt"],["fx","Encuadre horizontal (0 izquierda, 100 derecha)","rng:0:100:1:%"],["fy","Encuadre vertical (0 arriba, 100 abajo)","rng:0:100:1:%"],["zoom","Tamaño de la imagen","rng:100:300:5:%"],["alto","Alto mínimo (0 = automático)","rng:0:60:1: rem"],["ts","Tamaño del título","ts"],["fondo","Fondo","fondo"],["etq","Etiqueta sobre el título (opcional)","txt"],["resumen","Mostrar el resumen","chk"],["iurl","Otra imagen (enlace https, opcional)","img"]],
- img:[["url","Imagen (enlace https)","img"],["pie","Pie de foto (opcional)","txt"],["link","Al tocarla va a (enlace https o #nota-…, opcional)","txt"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["forma","Forma","forma"],["rel","Proporción propia (por ejemplo 4:3)","txt"],["fx","Encuadre horizontal","rng:0:100:1:%"],["fy","Encuadre vertical","rng:0:100:1:%"],["zoom","Tamaño de la imagen","rng:100:300:5:%"]],
- texto:[["etq","Etiqueta (opcional)","txt"],["t","Título","txt"],["x","Texto (admite **negrita**, *cursiva*, listas y [enlaces](https://…))","area"],["link","Título enlazado a (opcional)","txt"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["fondo","Fondo","fondo"],["ts","Tamaño del título","ts"]],
- lista:[["t","Título de la lista","txt"],["ids","Notas (Ctrl o ⌘ para elegir varias)","notas"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["fondo","Fondo","fondo"]],
- deco:[["nombre","Adorno","deco"],["cols","Ancho (columnas de 12)","rng:1:12:1:"],["alin","Alineación","alin"],["zoom","Tamaño","rng:100:300:5:%"]],
- sep:[["cols","Ancho (columnas de 12)","rng:1:12:1:"]]
-};
-function lblk(b){var k=(LKINDS.filter(function(x){return x[0]===b.k})[0]||["","Bloque"])[1],n=b.k==="nota"&&b.id?(S.notes.filter(function(x){return x.id===b.id})[0]||{}).titulo:(b.t||b.pie||b.nombre||"");return k+(n?" · "+n:"")}
-function pos50(foco,ax){var m={centro:[50,50],arriba:[50,0],abajo:[50,100],izquierda:[0,50],derecha:[100,50]}[foco]||[50,50];return m[ax]}
-function lfield(f,b,i){
- var id="lf-"+i+"-"+f[0],v=b[f[0]],kind=f[2],h='<div class="field"><label for="'+id+'">'+f[1]+'</label>';
- if(LOPT[kind])h+='<select id="'+id+'" data-f="'+f[0]+'">'+LOPT[kind].map(function(o){return '<option value="'+o[0]+'"'+(String(v==null?(kind==="tam"?"2":kind==="zoom"?"1":kind==="forma"?"horizontal":kind==="foco"?"centro":kind==="ipos"?"arriba":kind==="alin"?"centro":""):v)===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>';
- else if(kind==="nota")h+='<select id="'+id+'" data-f="id"><option value="">Elegí una nota</option>'+S.notes.filter(function(x){return x.publicada}).map(function(x){return '<option value="'+esc(x.id)+'"'+(v===x.id?" selected":"")+'>'+esc(x.titulo)+'</option>'}).join("")+'</select>';
- else if(kind==="notas")h+='<select id="'+id+'" data-f="ids" multiple size="5">'+S.notes.filter(function(x){return x.publicada}).map(function(x){return '<option value="'+esc(x.id)+'"'+((v||[]).indexOf(x.id)>-1?" selected":"")+'>'+esc(x.titulo)+'</option>'}).join("")+'</select>';
- else if(kind==="deco")h+='<select id="'+id+'" data-f="nombre">'+DECO.map(function(d){return '<option value="'+d[0]+'"'+(v===d[0]?" selected":"")+'>'+d[1]+'</option>'}).join("")+'</select>';
- else if(/^rng:/.test(kind)){var rp=kind.split(":"),def=f[0]==="cols"?(b.cols!=null?b.cols:Math.min(4,Math.max(1,+b.tam||2))*3):(f[0]==="fx"?(b.fx!=null?b.fx:pos50(b.foco,0)):f[0]==="fy"?(b.fy!=null?b.fy:pos50(b.foco,1)):f[0]==="zoom"?(b.zoom!=null?(+b.zoom<10?Math.round(+b.zoom*100):+b.zoom):100):(b.alto!=null?b.alto:0)),cur=v==null?def:v;h+='<div class="lay-rng"><input id="'+id+'" type="range" min="'+rp[1]+'" max="'+rp[2]+'" step="'+rp[3]+'" data-f="'+f[0]+'" value="'+cur+'" data-u="'+(rp[4]||"")+'"><output for="'+id+'">'+cur+(rp[4]||"")+'</output></div>'}
- else if(kind==="chk")h='<div class="field"><label class="check-row"><input id="'+id+'" type="checkbox" data-f="'+f[0]+'"'+(v?" checked":"")+'> '+f[1]+'</label>';
- else if(kind==="area")h+='<textarea id="'+id+'" data-f="'+f[0]+'" rows="4">'+esc(v||"")+'</textarea>';
- else if(kind==="img")h+='<input id="'+id+'" type="text" inputmode="url" data-f="'+f[0]+'" value="'+esc(v||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-L="up-'+i+'-'+f[0]+'">Subir imagen</button></div>';
- else h+='<input id="'+id+'" type="text" data-f="'+f[0]+'" value="'+esc(v||"")+'">';
- return h+'</div>';
-}
-function disenoHTML(){
- if(S.cfg===null)return '<p class="note">El diseño de páginas necesita los ajustes: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
- if(!S.lay){var pg0="portada";S.lay={page:pg0,list:parseL(S.cfg["layout:"+pg0])}}
- var L=S.lay;
- return '<h2 class="adm-h">Diseño de las páginas</h2><p class="note">Armás la página con bloques en una grilla de 4 columnas: notas, imágenes, textos, listas y adornos. Cada bloque elige su ancho (en 12 columnas) y, si tiene imagen, su lugar, forma, encuadre con deslizadores, tamaño y alto. Los bloques se reordenan arrastrando su título. Si una página no tiene bloques, se ve como siempre. En celular los bloques se apilan.</p>'+msgHTML()+
- '<div class="lay-ed"><div class="field"><label for="lay-page">Página</label><select id="lay-page">'+LPAGES.map(function(p){return '<option value="'+p[0]+'"'+(L.page===p[0]?" selected":"")+'>'+p[1]+'</option>'}).join("")+'</select><p class="note">'+(L.page==="portada"?'Los bloques van entre la nota de tapa y el índice.':'Los bloques van debajo del título de la página.')+'</p></div>'+
- '<form id="lay-form" novalidate>'+(L.list.length?L.list.map(function(b,i){return '<details class="lay-blk" data-blk="'+i+'" data-k="'+b.k+'"'+(L.open===i?" open":"")+'><summary draggable="true" title="Arrastralo para cambiar el orden">'+(i+1)+'. '+esc(lblk(b))+'</summary><div class="lay-grid">'+LFIELDS[b.k].map(function(f){return lfield(f,b,i)}).join("")+'</div><div class="ok-actions"><button class="btn btn-line sm" type="button" data-L="mv-'+i+'--1"'+(i===0?" disabled":"")+'>Subir</button><button class="btn btn-line sm" type="button" data-L="mv-'+i+'-1"'+(i===L.list.length-1?" disabled":"")+'>Bajar</button><button class="btn btn-line sm" type="button" data-L="dup-'+i+'">Duplicar</button><button class="btn btn-line sm" type="button" data-L="del-'+i+'">Quitar</button></div></details>'}).join(""):'<p class="list-empty">Esta página todavía no tiene bloques.</p>')+
- '<div class="field"><label for="lay-add">Agregar un bloque</label><div class="ok-actions"><select id="lay-add">'+LKINDS.map(function(k){return '<option value="'+k[0]+'">'+k[1]+'</option>'}).join("")+'</select><button class="btn btn-line" type="button" data-L="add">Agregar</button></div></div>'+
- '<input id="img-file" type="file" accept="image/*" hidden><p class="note" id="img-msg" role="status"></p>'+
- '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar el diseño de esta página</button><button class="btn btn-line" type="button" data-L="clear">Vaciar la página</button></div></form>'+
- '<h3 class="adm-h">Vista previa</h3><div class="lay-prev"><div class="blocks" id="lay-prev"></div></div></div>';
-}
-function parseL(v){try{var l=JSON.parse(v||"[]");return Array.isArray(l)?l:[]}catch(e){return []}}
-function layCollect(){
- var f=$("#lay-form");if(!f||!S.lay)return;
- S.lay.list=[].map.call(f.querySelectorAll("[data-blk]"),function(el,i){
-  var b={k:el.dataset.k};
-  [].forEach.call(el.querySelectorAll("[data-f]"),function(x){
-   b[x.dataset.f]=x.type==="checkbox"?x.checked:x.multiple?[].filter.call(x.options,function(o){return o.selected}).map(function(o){return o.value}):x.value.trim();
-  });
-  return b;
- });
- var o=f.querySelector("details[open]");S.lay.open=o?+o.dataset.blk:null;
-}
-function layPreview(){var p=$("#lay-prev");if(p&&window.JRBlocks){layCollect();p.innerHTML=JRBlocks.html(S.lay.list,S.notes.filter(function(x){return x.publicada}).map(function(x){return {id:x.id,linea:x.linea,titulo:x.titulo,resumen:x.resumen||"",min:x.min||"",autor:x.autor||null,img:x.portada_img||null,tags:[],real:true}}))||'<p class="list-empty">Sin bloques.</p>'}}
-function layClick(k){
- layCollect();var L=S.lay,m;
- if(k==="add"){var kind=$("#lay-add").value,nb={k:kind,cols:kind==="sep"?12:6};if(kind==="nota"){nb.ipos="arriba";nb.forma="horizontal"}L.list.push(nb);L.open=L.list.length-1}
- else if(k==="clear"){if(!sure("¿Vaciar todos los bloques de esta página? Se guarda recién al apretar «Guardar»."))return;L.list=[]}
- else if((m=/^mv-(\d+)-(-?1)$/.exec(k))){var i=+m[1],j=i+ +m[2];if(j<0||j>=L.list.length)return;var t=L.list[i];L.list[i]=L.list[j];L.list[j]=t;L.open=j}
- else if((m=/^dup-(\d+)$/.exec(k))){L.list.splice(+m[1]+1,0,JSON.parse(JSON.stringify(L.list[+m[1]])));L.open=+m[1]+1}
- else if((m=/^del-(\d+)$/.exec(k))){L.list.splice(+m[1],1);L.open=null}
- else if((m=/^up-(\d+)-(\w+)$/.exec(k))){S.imgMode="lay:"+m[1]+":"+m[2];$("#img-file").value="";$("#img-file").click();return}
- draw();layPreview();
 }
 function ajustesHTML(){
  if(S.cfg===null)return '<p class="note">Los ajustes todavía no están instalados: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
@@ -351,10 +270,9 @@ function draw(){
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
- else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="metricas"?msgHTML()+metricasHTML():S.tab==="diseno"?disenoHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="metricas"?msgHTML()+metricasHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)setupEditor();
- if(S.tab==="diseno"&&S.cfg!==null)layPreview();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
   var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
@@ -810,13 +728,8 @@ function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
  var t=e.target.closest("button,a");if(!t)return;
- if(t.dataset.l){layClick(t.dataset.l);return}
  if(t.dataset.d){if(!S.iss)S.iss={vol:"",n:"",anio:new Date().getFullYear(),nombre:"",fecha:"",pdf:""};issCollect();var dd=dNorm(S.iss&&S.iss.d),k=t.dataset.d,mm=/^(apos|sec|extra)-(\d+)$/.exec(k);
-  if(k==="cover-up"){S.imgMode="iss-cover";$("#img-file").value="";$("#img-file").click();return}
-  if(k==="cover-x")dd.cover="";
-  else if(k==="apos+")dd.apos.push({t:"",x:""});
-  else if(k==="sec+")dd.secs.push("");
-  else if(k==="extra+")dd.extras.push({t:"",x:""});
+  if(k==="sec+")dd.secs.push("");
   else if(mm){var ix=+mm[2];if(mm[1]==="apos")dd.apos.splice(ix,1);else if(mm[1]==="extra")dd.extras.splice(ix,1);else{dd.secs.splice(ix,1);Object.keys(dd.asig).forEach(function(id){if(dd.asig[id]===ix)delete dd.asig[id];else if(dd.asig[id]>ix)dd.asig[id]--})}}
   if(S.iss)S.iss.d=dd;draw();return}
  if(t.dataset.delsub){if(!sure("¿Eliminar a "+t.dataset.delsub+" de la lista?"))return;JR.adminDeleteSubscriber(t.dataset.delsub).then(function(){return load()}).then(function(){say("Suscriptor eliminado.")}).catch(fail);return}
@@ -827,7 +740,7 @@ document.addEventListener("click",function(e){
   if(t.dataset.act==="csv-subs"){var bl=new Blob(["email,confirmado,fecha\n"+(S.suscr||[]).map(function(x){return x.email+","+x.confirmado+","+x.created_at}).join("\n")],{type:"text/csv"}),u=URL.createObjectURL(bl),an=document.createElement("a");an.href=u;an.download="suscriptores.csv";document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);mm.textContent="Descargado.";return}
   var txt=okm.join(", ");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){mm.textContent=okm.length+" mails copiados."},function(){mm.textContent="Tu navegador no dejó copiar solo: copiá los mails de la ventana que se abrió.";window.prompt("Copiá los mails:",txt)});return}
- if(t.dataset.tab){S.tab=t.dataset.tab;S.lay=null;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="metricas")loadStats();return}
+ if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="metricas")loadStats();return}
  if(t.dataset.act==="dg"){S.dgDays=+t.dataset.d;JR.adminDigest(S.dgDays).then(function(x){S.digest=x;draw()},function(){S.err="No se pudo armar el resumen.";draw()});return}
  if(t.dataset.act==="dg-send"){t.disabled=true;JR.adminSendDigest(S.dgDays||7).then(function(ok){S.msg=ok?"Resumen enviado al mail de avisos del equipo.":"No se pudo enviar: falta configurar los mails (avisos.sql y el ajuste aviso_a).";S.err="";draw()},function(){S.err="No se pudo enviar el resumen.";draw()});return}
  if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}
@@ -934,9 +847,6 @@ document.addEventListener("submit",function(e){
   if(n.publicada&&n.orden==null)n.orden=frontOrder();
   JR.adminSaveNote(n).then(function(){return sub&&n.publicada?JR.adminUpdateSubmission(sub,{estado:"publicado"}):null}).then(function(){return load()}).then(function(){S.ed=null;S.tab="notas";say(n.publicada?"Nota guardada y publicada.":"Nota guardada como borrador.")}).catch(fail);
  }
- if(e.target.id==="lay-form"){
-  e.preventDefault();layCollect();var pg=S.lay.page,clean=S.lay.list.filter(function(b){return b&&LFIELDS[b.k]});
-  JR.adminSetting("layout:"+pg,JSON.stringify(clean)).then(function(){return load()}).then(function(){S.lay=null;say("Diseño guardado. Se ve en la página al recargarla.")}).catch(fail);return}
  if(e.target.id==="iss-form"){
   e.preventDefault();
   var r={vol:parseInt($("#i-vol").value,10),n:parseInt($("#i-n").value,10),anio:parseInt($("#i-anio").value,10),nombre:$("#i-nombre").value.trim(),fecha:$("#i-fecha").value.trim()||null,pdf:$("#i-pdf").value.trim()||null};
@@ -948,9 +858,9 @@ document.addEventListener("submit",function(e){
   if(S.cfg!==null){
    if(!S.iss)S.iss={};issCollect();var d0=dNorm(S.iss.d),map={},secs=[];
    d0.secs.forEach(function(nm,k){nm=nm.trim();if(nm){map[k]=secs.length;secs.push(nm)}});
-   dz={cover:/^https:\/\//.test(d0.cover.trim())?d0.cover.trim():"",layout:d0.layout,introt:d0.introt.trim(),intro:d0.intro.trim(),
-    apos:d0.apos.map(function(a){return {t:a.t.trim(),x:a.x.trim()}}).filter(function(a){return a.x}),secs:secs,asig:{},
-    extras:d0.extras.map(function(a){return {t:a.t.trim(),x:a.x.trim()}}).filter(function(a){return a.t&&a.x})};
+   dz={cover:d0.cover||"",layout:d0.layout,introt:d0.introt||"",intro:d0.intro||"",
+    apos:d0.apos,secs:secs,asig:{},
+    extras:d0.extras};
    Object.keys(d0.asig).forEach(function(id){if(checked.indexOf(id)>-1&&map[d0.asig[id]]!=null)dz.asig[id]=map[d0.asig[id]]});
   }
   JR.adminSaveIssue(r).then(function(){return JR.adminAssign(r.vol,r.n,add,rem)}).then(function(){return dz?JR.adminSetting("issue:"+r.vol+"-"+r.n,JSON.stringify(dz)):null}).then(function(){return load()}).then(function(){S.iss=null;say("Número guardado"+(add.length||rem.length?" con sus notas.":"."))}).catch(fail);
@@ -974,17 +884,13 @@ document.addEventListener("mouseover",function(e){var b=e.target.closest&&e.targ
 document.addEventListener("focusin",function(e){var b=e.target.closest&&e.target.closest("[data-help]");if(b)setHint(b.dataset.help)});
 document.addEventListener("mouseout",function(e){if(e.target.closest&&e.target.closest("#wys-tb"))setHint()});
 document.addEventListener("change",function(e){
- if(e.target.id==="lay-page"){S.lay={page:e.target.value,list:parseL(S.cfg&&S.cfg["layout:"+e.target.value])};draw();return}
  if(e.target.type==="range"&&e.target.nextElementSibling)e.target.nextElementSibling.textContent=e.target.value+(e.target.dataset.u||"");
- if(e.target.closest&&e.target.closest("#lay-form")&&e.target.id!=="img-file"){layPreview();var op=e.target.closest("details");if(op)S.lay.open=+op.dataset.blk;return}
  if(e.target.id!=="img-file"||!e.target.files||!e.target.files[0])return;
  var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
  m.textContent="Achicando y subiendo…";
  compress(f).then(function(o){return JR.uploadImage(o.blob).then(function(u){return {u:u,kb:Math.round(o.blob.size/1024),o:o}})}).then(function(r){
-  var lm=/^lay:(\d+):(\w+)$/.exec(mode||"");
-  if(lm){var le=document.querySelector("[data-blk=\""+lm[1]+"\"] [data-f=\""+lm[2]+"\"]");if(le)le.value=r.u;layPreview()}
-  else if(mode==="iss-cover"){$("#i-cover").value=r.u}else if(mode==="img-cover"){$("#n-portada").value=r.u;coverPrev()}else putBody("![]("+r.u+")");
-  m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+((mode==="img-cover"||mode==="iss-cover"||/^lay:/.test(mode))?"":" Escribí el pie de foto debajo de la imagen, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
+  if(mode==="iss-cover"){$("#i-cover").value=r.u}else if(mode==="img-cover"){$("#n-portada").value=r.u;coverPrev()}else putBody("![]("+r.u+")");
+  m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+((mode==="img-cover"||mode==="iss-cover")?"":" Escribí el pie de foto debajo de la imagen, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
  }).catch(function(err){m.textContent=sqlHint(err)||"No se pudo subir la imagen."});
 });
 document.addEventListener("keydown",function(e){
@@ -1028,19 +934,5 @@ document.addEventListener("drop",function(e){
  JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg="Orden actualizado.";draw()}).catch(fail);
 });
 
-document.addEventListener("input",function(e){
- if(e.target.type==="range"&&e.target.closest&&e.target.closest("#lay-form")){e.target.nextElementSibling.textContent=e.target.value+(e.target.dataset.u||"");layPreview()}
-});
-/* arrastrar los bloques del diseño por su título */
-(function(){
- var from=null;
- document.addEventListener("dragstart",function(e){var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d)return;from=+d.dataset.blk;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain","blk")}catch(x){}});
- document.addEventListener("dragover",function(e){var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d||from==null)return;e.preventDefault();[].forEach.call(document.querySelectorAll(".lay-blk.drop"),function(x){x.classList.remove("drop")});d.classList.add("drop")});
- document.addEventListener("dragend",function(){from=null;[].forEach.call(document.querySelectorAll(".lay-blk.drop"),function(x){x.classList.remove("drop")})});
- document.addEventListener("drop",function(e){
-  var d=e.target.closest&&e.target.closest("details.lay-blk");if(!d||from==null)return;e.preventDefault();
-  var to=+d.dataset.blk;layCollect();var L=S.lay,it=L.list.splice(from,1)[0];L.list.splice(to,0,it);L.open=to;from=null;setTimeout(function(){draw();layPreview()},0);
- });
-})();
 window.JRAdmin={mount:mount};
 })();

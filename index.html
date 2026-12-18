@@ -30,7 +30,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
  var h=document.documentElement,w=innerWidth,m=matchMedia,touch=m("(pointer: coarse)").matches||m("(hover: none)").matches;
  h.dataset.device=(w<820||(touch&&w<1100))?"mobile":"desktop";h.dataset.input=touch?"touch":"mouse";
  h.classList.add("boot");window.__t0=Date.now();
- try{if(sessionStorage.getItem("jr-seen"))h.classList.add("boot-fast")}catch(e){}
+ try{var nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&nv.type==="reload")sessionStorage.removeItem("jr-seen");if(sessionStorage.getItem("jr-seen"))h.classList.add("boot-fast")}catch(e){}
  setTimeout(function(){if(window.__endSplash)window.__endSplash();else{h.classList.remove("boot");var s=document.getElementById("splash");if(s)s.className="out"}},9000);
 })();
 </script>
