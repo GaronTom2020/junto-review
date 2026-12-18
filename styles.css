@@ -241,8 +241,8 @@ html[data-device="desktop"] .rail{display:grid;gap:var(--s3);align-content:start
 .book{counter-reset:folio}
 .sheet:not(.cover)::after{content:counter(folio);position:absolute;bottom:1.25rem;right:1.5rem;font:400 .75rem/1 var(--f-text);color:var(--muted)}
 .sheet:not(.cover):nth-of-type(even)::after{right:auto;left:1.5rem}
-.cover{min-height:min(46rem,100svh - 8rem);padding:0;isolation:isolate;display:grid}
-.cover::before{content:"";position:absolute;left:1.75rem;top:0;bottom:0;width:1px;background:var(--nogal)}
+.sheet.cover{min-height:min(46rem,100svh - 8rem);padding:0;isolation:isolate;display:grid}
+.sheet.cover::before{content:"";position:absolute;left:1.75rem;top:0;bottom:0;width:1px;background:var(--nogal)}
 .cover-arcs{position:absolute;z-index:-1;right:-38%;top:-8%;width:95%;max-width:none}
 .cover-txt{align-self:center;padding:var(--s7) var(--s5) var(--s7) 3.75rem;display:grid;gap:var(--s4);max-width:78%}
 .cover-kicker{margin:0;font:700 .8125rem/1.2 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -279,8 +279,8 @@ html[data-device="desktop"] .rail{display:grid;gap:var(--s3);align-content:start
 html[data-device="desktop"] .book{padding-top:var(--s5)}
 html[data-device="desktop"] .book-bar,html[data-device="desktop"] .sheet{max-width:60rem}
 html[data-device="desktop"] .sheet{padding:var(--s7) 5rem 5.5rem;margin-bottom:var(--s6)}
-html[data-device="desktop"] .cover{min-height:46rem;padding:0}
-html[data-device="desktop"] .cover::before{left:3rem}
+html[data-device="desktop"] .sheet.cover{min-height:46rem;padding:0}
+html[data-device="desktop"] .sheet.cover::before{left:3rem}
 html[data-device="desktop"] .cover-txt{padding:0 var(--s6) 0 7rem;max-width:62%}
 html[data-device="desktop"] .cover-foot{left:7rem;bottom:2.5rem}
 html[data-device="desktop"] .cover-arcs{right:-28%;top:-12%;width:80%}
