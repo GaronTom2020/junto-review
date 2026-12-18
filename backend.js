@@ -75,7 +75,7 @@ JR.loadPublic=function(){
   var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
   var bios={};Object.keys(cfg).forEach(function(k){if(k.indexOf("bio:")===0&&cfg[k])bios[k.slice(4)]=cfg[k]});
   var layouts={};Object.keys(cfg).forEach(function(k){if(k.indexOf("layout:")===0){try{var l=JSON.parse(cfg[k]);if(Array.isArray(l))layouts[k.slice(7)]=l}catch(e){}}});
-  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,layouts:layouts};
+  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,layouts:layouts,portada:cfg.portada||""};
  }).catch(function(){return null});
 };
 JR.adminSetting=function(key,value){return JR.db.from("site_settings").upsert({key:key,value:value},{onConflict:"key"}).then(need)};
