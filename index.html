@@ -136,11 +136,12 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     <label class="lbl" for="f-orden">Orden</label>
     <select id="f-orden"><option value="">Editorial</option><option value="nuevas">Más nuevas</option><option value="leidas">Más leídas</option><option value="queridas">Más queridas</option></select>
    </div>
+   <div class="lay" role="group" aria-label="Cómo ver el índice" data-lay-for="list"><span class="lbl">Ver como</span><button class="lay-b" type="button" data-lay="lista" aria-pressed="true">Lista</button><button class="lay-b" type="button" data-lay="descripciones" aria-pressed="false">Descripciones</button><button class="lay-b" type="button" data-lay="mosaico" aria-pressed="false">Mosaico</button></div>
    <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
    <a class="link-dark" href="#feed">Leer las últimas notas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
   </div>
   <div>
-   <ol class="list" id="list"></ol>
+   <ol class="list" id="list" data-layout="lista"></ol>
    <p class="list-empty" id="list-empty" hidden>No hay piezas con esos filtros. <a href="#portada">Ver todo</a></p>
   </div>
  </section>
@@ -151,6 +152,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <h2 id="h-call">Escribí para la revista.</h2>
    <p class="lead">Estudiantes de UCEMA y de afuera. Todo se publica y vos elegís cuánta revisión querés.</p>
    <a class="link-light" href="#enviar">Enviar mi pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <p class="call-sub">Elegís cuánta revisión querés. <a href="#proceso">Cómo se revisa una pieza</a></p>
   </div>
  </section>
 
@@ -167,15 +169,6 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
   </div>
  </section>
 
- <section class="seals" aria-labelledby="h-sellos">
-  <h2 id="h-sellos">Los tres sellos</h2>
-  <dl>
-   <div class="seal"><dt><span data-meter="1"></span>Abierto</dt><dd>Se publica con una revisión mínima de formato.</dd></div>
-   <div class="seal"><dt><span data-meter="2"></span>Editado</dt><dd>Un editor corrige y devuelve comentarios antes de publicar.</dd></div>
-   <div class="seal"><dt><span data-meter="3"></span>Arbitrado</dt><dd>Dos revisores leen el trabajo. Es el camino de los textos académicos.</dd></div>
-  </dl>
-  <a class="link-dark" href="#proceso">Cómo se revisa una pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
- </section>
  <div class="pull-end" id="home-pull"><button class="ball" type="button" data-dir="1" aria-label="Pasar a leer las notas"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para leer las últimas notas</span><span class="pull-t" id="home-pull-t"></span></p></div>
 </section>
 
@@ -223,6 +216,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
  <div class="page-wrap">
   <h1 class="page-title" tabindex="-1">Hemeroteca</h1>
   <p class="lead">Cada entrega queda archivada por volumen y número. Se puede leer en la pantalla o bajar en PDF.</p>
+  <div class="lay" role="group" aria-label="Cómo ver los números" data-lay-for="vols"><span class="lbl">Ver como</span><button class="lay-b" type="button" data-lay="lista" aria-pressed="true">Lista</button><button class="lay-b" type="button" data-lay="descripciones" aria-pressed="false">Descripciones</button><button class="lay-b" type="button" data-lay="mosaico" aria-pressed="false">Mosaico</button></div>
   <div id="vols"></div>
  </div>
 </section>
@@ -256,9 +250,9 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     </div>
     <div class="field">
      <label for="f-resumen">Resumen <span class="req">obligatorio</span></label>
-     <textarea id="f-resumen" name="resumen" maxlength="280" aria-describedby="e-resumen c-resumen"></textarea>
-     <p class="count" id="c-resumen">0 de 280</p>
-     <p class="err" id="e-resumen" hidden>Contá en al menos 40 caracteres de qué trata la pieza.</p>
+     <textarea id="f-resumen" name="resumen" maxlength="2500" aria-describedby="e-resumen c-resumen"></textarea>
+     <p class="count" id="c-resumen">0 de 300 palabras</p>
+     <p class="err" id="e-resumen" hidden>Contá de qué trata la pieza, entre 40 caracteres y 300 palabras.</p>
     </div>
     <div class="field">
      <label for="f-enlace">Tu texto <span class="req">obligatorio</span></label>
