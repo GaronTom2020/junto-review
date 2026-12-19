@@ -44,7 +44,8 @@ function block(n,out){
  if(c.contains("jr-math")){var m=(n.getAttribute("data-tex")||"").trim();if(m)out.push("$$"+m+"$$"+optsOf(n));return}
  if(c.contains("fig")){
   var im=n.querySelector("img"),cap=n.querySelector("figcaption"),src=n.getAttribute("data-src")||(im&&im.getAttribute("src"))||"";
-  if(/^https:\/\//.test(src))out.push("!["+one(cap?cap.textContent:"").replace(/[\[\]]/g," ")+"]("+src+")");return}
+  var fo=[],fw=+n.getAttribute("data-w"),fa=n.getAttribute("data-align");if(fw&&fw<100)fo.push("w="+fw);if(fa&&fa!=="centro")fo.push(fa);
+  if(/^https:\/\//.test(src))out.push("!["+one(cap?cap.textContent:"").replace(/[\[\]]/g," ")+"]("+src+")"+(fo.length?" {"+fo.join(",")+"}":""));return}
  if(c.contains("video")){var r=n.getAttribute("data-raw");if(r)out.push("@video "+r);return}
  if(c.contains("tuit")){var u=n.getAttribute("data-raw");if(u)out.push("@tuit "+u);return}
  if(c.contains("deco-w")){var d=n.getAttribute("data-deco");if(d)out.push("@deco "+d+optsOf(n));return}

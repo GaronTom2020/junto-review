@@ -63,7 +63,7 @@ function cuerpoHTML(t) {
     const ls = c.split("\n");
     if (ls.every((l) => /^- /.test(l))) return `<ul>${ls.map((l) => `<li>${inline(l.slice(2))}</li>`).join("")}</ul>`;
     if (ls.every((l) => /^\d+[.)] /.test(l))) return `<ol>${ls.map((l) => `<li>${inline(l.replace(/^\d+[.)] /, ""))}</li>`).join("")}</ol>`;
-    if ((m = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/.exec(c))) return `<figure><img src="${esc(m[2])}" alt="${esc(m[1])}"></figure>`;
+    if ((m = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)(?:[ \t]*\{[^}]*\})?$/.exec(c))) return `<figure><img src="${esc(m[2])}" alt="${esc(m[1])}"></figure>`;
     if ((m = /^@(?:video|tuit)\s+(https:\/\/\S+)$/.exec(c))) return `<p><a href="${esc(m[1])}" rel="noopener noreferrer">${esc(m[1])}</a></p>`;
     return `<p>${inline(c.replace(/\n/g, " "))}</p>`;
   }).join("\n");

@@ -262,6 +262,29 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
      <div class="file"><input id="f-archivo" name="archivo" type="file" accept=".docx,.pdf"><label class="btn btn-line" for="f-archivo">Elegir archivo</label><span id="file-name">Ningún archivo elegido</span></div>
      <p class="err" id="e-texto" hidden>Pegá un enlace que empiece con https:// o subí un archivo.</p>
     </div>
+    <fieldset class="field material" id="material">
+     <legend class="legend">Imágenes, videos y enlaces <span class="req">opcional</span></legend>
+     <p class="count" style="text-align:left;margin:0 0 var(--s3)">Lo más cómodo es dejar todo dentro del Word: las imágenes, tablas y ecuaciones viajan con el texto. Si no, usá estos campos y el equipo los ubica.</p>
+     <div class="mat-row">
+      <b class="mat-t">Imagen de portada</b>
+      <p class="count" style="text-align:left;margin:0">Es la foto que encabeza la nota y se ve en las tarjetas y en la tapa del número. Una sola, horizontal si se puede.</p>
+      <div class="file"><input id="f-portada" name="portada" type="file" accept="image/jpeg,image/png,image/webp"><label class="btn btn-line" for="f-portada">Elegir portada</label><span id="portada-name">Ninguna elegida</span></div>
+     </div>
+     <div class="mat-row">
+      <b class="mat-t">Imágenes dentro del texto</b>
+      <p class="count" style="text-align:left;margin:0">Hasta 6 imágenes sueltas. Si no están en el Word, escribí abajo (en «Dónde va cada una») el pie de foto y el lugar del texto.</p>
+      <div class="file"><input id="f-imgs" name="imgs" type="file" accept="image/jpeg,image/png,image/webp" multiple><label class="btn btn-line" for="f-imgs">Elegir imágenes</label><span id="imgs-name">Ninguna elegida</span></div>
+     </div>
+     <div class="mat-row">
+      <label class="mat-t" for="f-links">Videos y enlaces</label>
+      <p class="count" style="text-align:left;margin:0">Un enlace por línea: YouTube, Vimeo, publicaciones de X, o cualquier fuente que quieras citar. Si querés, agregá una aclaración después del enlace.</p>
+      <textarea id="f-links" name="links" maxlength="2000" placeholder="https://www.youtube.com/watch?v=… (entrevista completa)"></textarea>
+     </div>
+     <div class="mat-row">
+      <label class="mat-t" for="f-donde">Dónde va cada una</label>
+      <textarea id="f-donde" name="donde" maxlength="1500" placeholder="Imagen 1: pie de foto y párrafo donde entra. Video: después de la introducción."></textarea>
+     </div>
+    </fieldset>
     <fieldset class="levels">
      <legend class="legend">Cuánta revisión querés</legend>
      <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
@@ -286,6 +309,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     </div>
     <div class="field">
      <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
+     <label class="check" for="f-formato" id="wrap-formato"><input id="f-formato" name="formato" type="checkbox"><span>Mi texto no pasa las 24 páginas, referencias incluidas, y las referencias siguen el formato APA 7.ª edición. <span class="req">obligatorio en la línea Académica</span></span></label>
      <label class="check" for="f-licencia"><input id="f-licencia" name="licencia" type="checkbox"><span>Autorizo a la revista a publicarlo. Sigue siendo mío. <span class="req">obligatorio</span></span></label>
     </div>
     <input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
@@ -321,8 +345,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <p>Tu pieza no se perdió: sigue en el formulario. Podés reintentar o mandarla desde tu correo, con el mismo número de seguimiento <b id="fail-n"></b>.</p>
    <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
   </section>
- </div>
-<div id="proc-wrap">
+<aside id="proc-wrap" aria-label="Cómo se revisa una pieza">
  <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p></div>
 <section class="wide" aria-labelledby="h-etapas">
   <h2 class="wide-h" id="h-etapas">Qué pasa después de enviar</h2>
@@ -356,6 +379,8 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <dl class="facts">
     <div><dt>Periodismo</dt><dd>De 600 a 1.500 palabras.</dd></div>
     <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
+    <div><dt>Extensión máxima</dt><dd>24 páginas, <b>incluidas las referencias</b>.</dd></div>
+    <div><dt>Referencias</dt><dd>Formato APA, 7.ª edición.</dd></div>
    </dl>
   </div>
   <div>
@@ -367,7 +392,8 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    </dl>
   </div>
  </section>
-</div>
+</aside>
+ </div>
 </section>
 
 <!-- ===== RESPONDER (solo administración) ===== -->

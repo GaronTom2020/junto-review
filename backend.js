@@ -104,8 +104,17 @@ JR.submit=function(d){
   var viaSb=function(){return JR.db.storage.from("envios").upload(path,d.archivo,{contentType:d.archivo.type||undefined}).then(function(r){if(r.error)throw r.error;return path})};
   up=cfg.driveUrl?drivePost("envio",d.archivo,d.archivo.name).then(function(j){return "drive:"+j.id}).catch(viaSb):viaSb();
  }
- return up.then(function(path){
-  return JR.db.rpc("submit_piece",{p:{titulo:d.titulo,tipo:d.tipo,linea:d.linea,resumen:d.resumen,enlace:d.enlace,archivo:path,archivo_nombre:d.archivo?d.archivo.name:null,nivel:d.nivel,modo:d.modo,nombre:d.nombre,email:d.email}});
+ /* material complementario: portada, imágenes sueltas (bucket envios), enlaces y dónde va cada cosa */
+ var folder=uuid();
+ var upImg=function(f,name){
+  var ext=((f.name.split(".").pop()||"jpg")+"").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg",path=folder+"/"+name+"."+ext;
+  return JR.db.storage.from("envios").upload(path,f,{contentType:f.type||undefined}).then(function(r){if(r.error)throw r.error;return {path:path,nombre:f.name}});
+ };
+ var mat=Promise.all([d.portada?upImg(d.portada,"portada"):null].concat((d.imgs||[]).map(function(f,i){return upImg(f,"img-"+(i+1))})));
+ return Promise.all([up,mat]).then(function(r){
+  var path=r[0],m=r[1],material=null;
+  if(m[0]||m.length>1||(d.links&&d.links.length)||d.donde)material={portada:m[0]||null,imagenes:m.slice(1),enlaces:d.links||[],donde:d.donde||""};
+  return JR.db.rpc("submit_piece",{p:{titulo:d.titulo,tipo:d.tipo,linea:d.linea,resumen:d.resumen,enlace:d.enlace,archivo:path,archivo_nombre:d.archivo?d.archivo.name:null,nivel:d.nivel,modo:d.modo,nombre:d.nombre,email:d.email,material:material}});
  }).then(need);
 };
 JR.track=function(track,email){return JR.db.rpc("track_status",{p_track:track,p_email:email}).then(need)};
@@ -186,6 +195,8 @@ function viaSupabase(blob){
  var path=uuid()+(blob.type==="image/webp"?".webp":".jpg");
  return JR.db.storage.from("imagenes").upload(path,blob,{contentType:blob.type||"image/jpeg",cacheControl:"31536000"}).then(function(r){if(r.error)throw r.error;return JR.db.storage.from("imagenes").getPublicUrl(path).data.publicUrl});
 }
+/* cambio en masa: el mismo ajuste (publicar, número, línea, sello…) para varias notas a la vez */
+JR.adminBulk=function(ids,patch){return JR.db.from("notes").update(patch).in("id",ids).then(need)};
 JR.adminDeleteNote=function(id){return JR.db.from("notes").delete().eq("id",id).then(need)};
 JR.adminDeleteIssue=function(vol,n){return JR.db.from("issues").delete().eq("vol",vol).eq("n",n).then(need)};
 JR.adminDeleteSubmission=function(s){
@@ -199,7 +210,7 @@ JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{a
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
 /* cada cambio público del equipo actualiza la marca de versión: así los lectores vuelven a pedir las notas solo cuando hace falta */
 function bump(){return JR.db.from("site_settings").upsert({key:"v",value:String(Date.now())},{onConflict:"key"}).then(function(){},function(){})}
-["adminSetting","adminSaveNote","adminReorder","adminAssign","adminDeleteNote","adminDeleteIssue","adminSaveIssue"].forEach(function(n){
+["adminSetting","adminBulk","adminSaveNote","adminReorder","adminAssign","adminDeleteNote","adminDeleteIssue","adminSaveIssue"].forEach(function(n){
  var f=JR[n];if(!f)return;
  JR[n]=function(){return f.apply(JR,arguments).then(function(r){return bump().then(function(){return r})})};
 });

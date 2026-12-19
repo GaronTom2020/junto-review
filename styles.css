@@ -368,6 +368,9 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
 
 /* ---------- Impresión / PDF de un número ---------- */
 @page{size:A4;margin:22mm 20mm 24mm}
+@page tapa{size:A4;margin:0}
+@page tapa:left{@bottom-left{content:none}}
+@page tapa:right{@bottom-right{content:none}}
 @page :left{@bottom-left{content:counter(page);font:9pt Georgia,serif;color:#6B5A4B}}
 @page :right{@bottom-right{content:counter(page);font:9pt Georgia,serif;color:#6B5A4B}}
 @media print{
@@ -375,14 +378,38 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
  body{background:#fff;font-size:11pt}
  .mast,.foot,.rail,#progress,.skip,.book-bar,.back,.search-panel{display:none!important}
  .book{background:none;padding:0;counter-reset:none}
- .sheet{max-width:none;margin:0;padding:0;border:0;background:none;break-after:page;overflow:visible}
+ .sheet{max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none;break-after:page;overflow:visible}
  .sheet::after{display:none!important}
- .cover{min-height:245mm;border:0;break-after:page;background:var(--papel);margin:-22mm -20mm 0;padding:0;width:210mm}
+ .cover{page:tapa;width:210mm;height:297mm;min-height:0;margin:0;padding:0;border:0;break-after:page;background:var(--papel);overflow:hidden;position:relative}
+ .cover .cover-txt{max-width:72%;padding-left:28mm}
+ .cover .cover-foot{left:28mm;bottom:14mm}
+ .cover::before{left:12mm!important}
+ .cover-arcs{right:-18%!important;top:-4%!important;width:78%!important}
  .sheet:last-of-type{break-after:auto}
  .b-body{column-count:2;column-gap:12mm}
  .b-body p{text-align:justify;font-size:10.5pt;line-height:1.7}
  .b-title{font-size:26pt}
  a{color:inherit;text-decoration:none}
+ /* tipografía fija en todo el texto del libro: sin saltos de letra entre párrafos, citas, tablas y notas */
+ .b-body,.b-body :where(p,li,td,th,blockquote,figcaption,em,strong,span,a,sup,sub){font-family:Georgia,"Times New Roman",serif}
+ .b-body :where(.lbl,figcaption,.tblfig figcaption){font-family:Arial,sans-serif}
+ .b-body{font-synthesis:none;hyphens:auto;orphans:3;widows:3}
+ /* figuras, tablas y ecuaciones no se parten ni se achican a una columna angosta */
+ .b-body .fig,.b-body .tblfig,.b-body .jr-math.blk,.b-body .b-quote,.b-body .deco-w{break-inside:avoid}
+ .b-body .tblfig{column-span:all;margin:6mm 0;display:block}
+ .b-body .tbl{overflow:visible!important;max-width:none;width:100%}
+ .b-body .tbl table{width:100%;min-width:0;font-size:9.5pt;table-layout:auto}
+ .b-body .tbl th,.b-body .tbl td{padding:1.2mm 2mm;white-space:normal}
+ .b-body .tbl th.n,.b-body .tbl td.n{white-space:nowrap}
+ .b-body .tbl *{outline:0!important}
+ .b-body .tbl::-webkit-scrollbar{display:none}
+ .b-body .fig{margin:5mm 0;text-align:center}
+ .b-body .fig img,.b-body img{max-width:100%!important;height:auto!important;width:auto;break-inside:avoid;opacity:1!important;transform:none!important;filter:none!important}
+ .b-body .video,.b-body .tuit{display:none}
+ .b-body .fnotes{column-span:all;font-size:9pt;border-top:.2mm solid #999;margin-top:6mm;padding-top:3mm}
+ .b-body .fnotes .fnback{display:none}
+ .b-body h2,.b-body h3,.b-body h4,.b-body h5{break-after:avoid}
+ .cover-img,.cover-img img{break-inside:avoid}
 }
 
 /* ---------- Lectura: una nota por pantalla y bola de pase ---------- */
@@ -565,7 +592,7 @@ html[data-device="desktop"] .sub-box{max-width:88rem;padding-left:var(--s6);padd
 /* Barra a todo el ancho en escritorio; el resto del contenido conserva su medida */
 html[data-device="desktop"] .mast-in{max-width:none;padding-left:clamp(1.5rem,4vw,5rem);padding-right:clamp(1.5rem,4vw,5rem)}
 .proc-head{display:grid;gap:var(--s3);padding-bottom:0}
-#proc-wrap{border-top:1px solid var(--linea);margin-top:var(--s5)}
+
 .lead a,.about-p a{color:var(--lacre);text-underline-offset:.2em}
 .lead a:hover,.about-p a:hover{color:var(--cuero)}
 
@@ -902,7 +929,7 @@ html[data-device="desktop"] .list[data-layout="descripciones"] .row{grid-templat
 /* portada del número con foto */
 .cover.has-photo{color:var(--papel)}
 .cover-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
-.cover.has-photo::after{content:"";position:absolute;inset:0;background:rgba(42,31,23,.58);z-index:-1}
+.cover.has-photo::after{content:"";position:absolute;inset:0;background:rgba(42,31,23,var(--dim,.58));z-index:-1}
 .cover.has-photo::before{background:var(--papel)}
 .cover.has-photo .cover-kicker{color:var(--papel)}
 .cover.has-photo .cover-foot img{filter:brightness(0) invert(1)}
@@ -913,7 +940,7 @@ html[data-device="desktop"] .list[data-layout="descripciones"] .row{grid-templat
 .apos p{margin:0;font:400 .9375rem/1.55 var(--f-text)}
 .apos .lbl{margin:0 0 var(--s2)}
 html[data-device="desktop"] .ed-grid{grid-template-columns:1fr 15rem;gap:var(--s6)}
-@media print{.lay{display:none!important}.toc[data-layout]{display:grid;grid-template-columns:1fr}.toc[data-layout] .toc-img{display:none}.cover-photo{display:none}.cover.has-photo{color:var(--nogal)}.cover.has-photo::after{display:none}.cover.has-photo .cover-foot img{filter:none}.cover.has-photo .cover-kicker{color:var(--muted)}}
+@media print{.lay{display:none!important}.toc[data-layout]{display:grid;grid-template-columns:1fr}.toc[data-layout] .toc-img{display:none}.cover-photo{display:block;width:100%;height:100%}}
 .list[data-layout="mosaico"] .row-img{max-height:12rem}
 @media (min-width:36rem){.list[data-layout="mosaico"] li:first-child .row-img{max-height:15rem}}
 .toc[data-layout="mosaico"] .toc-img{max-height:11rem}
@@ -1011,7 +1038,10 @@ body.editando{padding-bottom:16rem!important}
 html[data-device="desktop"] .adminbar.lienzo-bar{right:1rem}
 
 /* ---------- Página como pila de bandas ---------- */
-.bandcol:not([hidden]){display:flex;flex-direction:column}
+.bandcol:not([hidden]){display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:auto;align-items:start}
+html[data-device="mobile"] .bandcol>*{grid-column:1/-1!important;grid-row:auto!important}
+html[data-device="desktop"] .bandcol{column-gap:var(--s4)}
+html[data-device="desktop"] .bandcol>[data-band]{align-self:stretch}
 .bandcol>*{width:100%;min-width:0}
 .bnd-off{display:none!important}
 .idx-no-tabs .tabs,.idx-no-vista .lay,.idx-no-mas .link-dark{display:none}
@@ -1139,3 +1169,72 @@ html[data-device="mobile"] .tb-b{flex-wrap:nowrap}
 html[data-device="mobile"] .wys-tb .btn{flex:none;white-space:nowrap;min-height:2.5rem;padding:.4rem .75rem}
 html[data-device="mobile"] .wys-tb .tb-g:nth-child(3){order:-1}
 html[data-device="mobile"] #wys-hint{display:none}
+
+/* ---------- Enviar v17: formulario a la izquierda, cómo se revisa a la derecha (escritorio) ---------- */
+.material{border:0;padding:0;margin:0 0 var(--s5);display:grid;gap:var(--s4)}
+.mat-row{display:grid;gap:var(--s2);padding:var(--s4) 0;border-top:1px solid var(--linea)}
+.mat-t{font:700 .9375rem/1.3 var(--f-ui)}
+#f-portada,#f-imgs{position:absolute;width:1px;height:1px;opacity:0}
+#f-portada:focus-visible+label,#f-imgs:focus-visible+label{outline:3px solid var(--lacre);outline-offset:3px}
+#wrap-formato[hidden]{display:none}
+
+.send #proc-wrap .wide{max-width:none;padding:var(--s5) 0}
+.send #proc-wrap .wide.tone{background:none;padding:var(--s5) 0}
+.send #proc-wrap .wide.tone>*{max-width:none;padding:0}
+.send #proc-wrap .wide-h{font-size:clamp(1.4rem,3vw,1.9rem)}
+.send #proc-wrap .proc-head.wide{padding-top:var(--s5)}
+.send #proc-wrap .two{display:grid;gap:var(--s5)}
+.send #proc-wrap .flow li{padding-left:3rem}
+.send #proc-wrap .facts>div{grid-template-columns:1fr}
+html[data-device="desktop"] .send #proc-wrap .facts>div{grid-template-columns:1fr;gap:.25rem}
+/* la tabla comparativa se apila en la columna angosta */
+.send #proc-wrap .cmp thead td,.send #proc-wrap .cmp th[scope=col]{display:none}
+.send #proc-wrap .cmp tbody tr{display:block;padding:var(--s4) 0;border-top:1px solid var(--linea)}
+.send #proc-wrap .cmp th[scope=row]{display:block;width:auto;padding:0 0 var(--s2);border:0}
+.send #proc-wrap .cmp td{display:block;padding:var(--s2) 0;border:0}
+.send #proc-wrap .cmp td::before{content:attr(data-l);display:block;font:700 .75rem/1.2 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@media (min-width:64rem){
+ html[data-device="desktop"] .send{max-width:84rem;display:grid;grid-template-columns:minmax(0,40rem) minmax(0,1fr);column-gap:var(--s7);align-items:start}
+ html[data-device="desktop"] .send>.back{grid-column:1/-1}
+ html[data-device="desktop"] .send>#form-wrap,html[data-device="desktop"] .send>.ok{grid-column:1}
+ html[data-device="desktop"] .send>#proc-wrap{grid-column:2;grid-row:2/span 4;border-top:0;margin-top:0;position:sticky;top:5.5rem;max-height:calc(100svh - 7rem);overflow:auto;padding-left:var(--s5);border-left:1px solid var(--linea)}
+}
+@media print{.send #proc-wrap{display:none}}
+#proc-wrap{border-top:1px solid var(--linea);margin-top:var(--s5)}
+.adm-list>li{position:relative}
+.pick-c{display:grid;place-items:center;padding:0 .5rem;cursor:pointer}
+.pick-c input{width:1.15rem;height:1.15rem;accent-color:var(--musgo)}
+.adm-list>li:has(.pick-c){display:grid;grid-template-columns:auto 1fr;align-items:stretch}
+.adm-list>li:has(.pick-c) .ord{grid-column:2}
+.bulk{display:grid;gap:var(--s3);margin:var(--s4) 0}
+.bulk-row{display:flex;gap:var(--s3);flex-wrap:wrap;align-items:center}
+.bulk-row label{font:700 .8125rem var(--f-ui);min-width:4.5rem}
+.bulk-row select{width:auto;min-height:2.5rem;padding:.4rem 2rem .4rem .6rem}
+/* vista previa A4 de la tapa (panel) */
+.cv-a4{width:min(14rem,100%);margin:0 0 var(--s4)}
+.cv-a4-in{position:relative;aspect-ratio:210/297;background:var(--papel2) center/cover;border:1px solid var(--linea);display:grid;align-content:center;gap:.35rem;padding:1.1rem 1rem 1.1rem 1.6rem;overflow:hidden}
+.cv-a4-in.has-img{color:var(--papel)}
+.cv-a4-in .k{font:700 .55rem/1.2 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
+.cv-a4-in .t{font:700 1.15rem/1.05 var(--f-ui);text-transform:uppercase}
+.cv-a4-in .s{font:400 .6rem/1.3 var(--f-ui)}
+/* imagen con ancho elegido (data-w) y alineación */
+.fig[data-w]{margin-left:auto;margin-right:auto}
+.fig[data-w][data-align="izquierda"]{margin-left:0}
+.fig[data-w][data-align="derecha"]{margin-right:0}
+.fig[data-align="izquierda"]:not([data-w]),.fig[data-align="derecha"]:not([data-w]){margin-left:auto;margin-right:auto}
+@media (max-width:30rem){.fig[data-w]{width:100%!important}}
+
+/* arrastrar notas dentro de las secciones (equipo) */
+body.editando .band-sec a[href^="#nota-"]{cursor:grab}
+.dnd-src{opacity:.4}
+.dnd-before,.dnd-after{position:relative}
+.dnd-before::before,.dnd-after::after{content:"";position:absolute;z-index:6;background:var(--lacre);pointer-events:none}
+.dnd-before::before{left:-.4rem;top:0;bottom:0;width:4px}
+.dnd-after::after{right:-.4rem;top:0;bottom:0;width:4px}
+.band-sec.dnd-into{outline:3px dashed var(--lacre);outline-offset:-3px}
+.lienzo-bar select[data-cw]{min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui);max-width:12rem}
+html[data-device="desktop"] .send #proc-wrap .flow{display:grid;grid-template-columns:1fr;gap:0}
+html[data-device="desktop"] .send #proc-wrap .flow li{border-top:1px solid var(--linea);padding:var(--s4) 0 var(--s4) 3rem}
+html[data-device="desktop"] .send #proc-wrap .flow li:last-child{border-bottom:1px solid var(--linea)}
+html[data-device="desktop"] .send #proc-wrap .fn{position:absolute;left:0;top:var(--s4)}
+html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
