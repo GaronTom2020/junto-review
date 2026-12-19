@@ -7,7 +7,7 @@ function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var LV=["","Abierto","Editado","Arbitrado"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
-var S={tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
+var S={pick:{},tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
 var ROOT=null;
 function box(){return ROOT||$("#admin-body")}
 function fecha(t){try{return new Date(t).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch(e){return ""}}
@@ -57,13 +57,18 @@ function replyLink(s){
 }
 function detailHTML(s){
  var a=author(s);
+ var m=s.material||{},mat="";
+ if(m.portada)mat+='<div><b>Portada:</b> <a class="a-mat" data-path="'+esc(m.portada.path)+'" href="#" target="_blank" rel="noopener">'+esc(m.portada.nombre||"portada")+'</a></div>';
+ (m.imagenes||[]).forEach(function(i,k){mat+='<div><b>Imagen '+(k+1)+':</b> <a class="a-mat" data-path="'+esc(i.path)+'" href="#" target="_blank" rel="noopener">'+esc(i.nombre||"imagen")+'</a></div>'});
+ (m.enlaces||[]).forEach(function(l){var u=(l.match(/https?:\/\/\S+/)||[""])[0];mat+='<div>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(l)+'</a>':esc(l))+'</div>'});
+ if(m.donde)mat+='<div><b>Dónde va cada una:</b> '+esc(m.donde)+'</div>';
  var texto=s.enlace?'<a href="'+esc(s.enlace)+'" target="_blank" rel="noopener">'+esc(s.enlace)+'</a>':(s.archivo?'<a id="a-file" href="#" target="_blank" rel="noopener">'+esc(s.archivo_nombre||"Archivo adjunto")+' (generando enlace…)</a>':"—");
  return '<button class="back" type="button" data-act="back">← Envíos</button>'+
  '<h2 class="adm-h">'+esc(s.titulo)+'</h2>'+msgHTML()+
  '<dl class="facts"><div><dt>Seguimiento</dt><dd>'+esc(s.track)+'</dd></div><div><dt>Tipo</dt><dd>'+esc(s.tipo)+' · '+esc(s.linea||"")+'</dd></div><div><dt>Sello pedido</dt><dd>'+LV[s.nivel]+'</dd></div>'+
  '<div><dt>Cómo figura</dt><dd>'+(s.modo==="anonimo"?"Anónimo (no mostrar el nombre en la nota)":"Con nombre")+'</dd></div>'+
  '<div><dt>Contacto (solo equipo)</dt><dd>'+(a.nombre?esc(a.nombre)+' · ':"")+esc(a.email||"")+'</dd></div>'+
- '<div><dt>Resumen</dt><dd>'+esc(s.resumen)+'</dd></div><div><dt>Texto</dt><dd>'+texto+'</dd></div><div><dt>Recibida</dt><dd>'+fecha(s.created_at)+'</dd></div></dl>'+
+ '<div><dt>Resumen</dt><dd>'+esc(s.resumen)+'</dd></div><div><dt>Texto</dt><dd>'+texto+'</dd></div>'+(mat?'<div><dt>Material</dt><dd>'+mat+'</dd></div>':'')+'<div><dt>Recibida</dt><dd>'+fecha(s.created_at)+'</dd></div></dl>'+
  '<div class="field"><label for="a-estado">Estado</label><select id="a-estado">'+Object.keys(ESTADOS).map(function(k){return '<option value="'+k+'"'+(k===s.estado?" selected":"")+'>'+ESTADOS[k]+'</option>'}).join("")+'</select></div>'+
  '<div class="field"><label for="a-notas">Notas internas (no las ve el autor)</label><textarea id="a-notas">'+esc(s.notas_internas||"")+'</textarea></div>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="save-sub">Guardar estado y notas</button><a class="btn btn-line" href="'+replyLink(s)+'" target="_blank" rel="noopener">Responder al autor</a><button class="btn btn-line" type="button" data-act="publish">Publicar como nota</button></div>'+
@@ -105,14 +110,26 @@ function pubOrder(){
   return ao-bo||(new Date(b.publicada_en||0)-new Date(a.publicada_en||0));
  });
 }
+function bulkHTML(){
+ var ids=Object.keys(S.pick).filter(function(k){return S.pick[k]&&S.notes.some(function(n){return n.id===k})}),c=ids.length;
+ var iss=S.issues.map(function(x){return '<option value="'+x.vol+'-'+x.n+'">Vol. '+x.vol+' · N.º '+x.n+' · '+esc(x.nombre)+'</option>'}).join("");
+ return '<fieldset class="pick bulk"><legend>Selección múltiple</legend>'+
+ '<p class="note">Tildá las notas de la lista (casilla a la izquierda) y aplicá un cambio a todas juntas. '+(c?'<b>'+c+' elegida'+(c>1?'s':'')+'.</b>':'Todavía no elegiste ninguna.')+'</p>'+
+ '<div class="ok-actions"><button class="btn btn-line sm" type="button" data-bk="all">Elegir todas</button><button class="btn btn-line sm" type="button" data-bk="pubs">Elegir las publicadas</button><button class="btn btn-line sm" type="button" data-bk="drafts">Elegir los borradores</button><button class="btn btn-line sm" type="button" data-bk="none">Ninguna</button></div>'+
+ (c?'<div class="ok-actions"><button class="btn btn-dark sm" type="button" data-bk="publish">Publicar las elegidas</button><button class="btn btn-line sm" type="button" data-bk="unpublish">Pasar a borrador</button></div>'+
+ '<div class="bulk-row"><label for="bk-iss">Número</label><select id="bk-iss"><option value="">Elegí un número</option>'+iss+'</select><button class="btn btn-line sm" type="button" data-bk="assign">Asignar</button><button class="btn btn-line sm" type="button" data-bk="unassign">Quitar del número</button></div>'+
+ '<div class="bulk-row"><label for="bk-lin">Línea</label><select id="bk-lin"><option>Periodismo</option><option>Académico</option></select><button class="btn btn-line sm" type="button" data-bk="linea">Aplicar</button></div>'+
+ '<div class="bulk-row"><label for="bk-niv">Sello</label><select id="bk-niv"><option value="1">Abierto</option><option value="2">Editado</option><option value="3">Arbitrado</option></select><button class="btn btn-line sm" type="button" data-bk="nivel">Aplicar</button></div>':'')+
+ '</fieldset>';
+}
 function notasHTML(){
  var pub=pubOrder(),dr=S.notes.filter(function(n){return !n.publicada});
  function row(n,i,isPub){
   var pos=isPub?(i===0?"Portada":"N.º "+(i+1))+" · ":"";
   var ctl=isPub?'<div class="ord"><button class="btn btn-line sm" type="button" data-mv="up" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Subir «'+esc(n.titulo)+'»">Subir</button><button class="btn btn-line sm" type="button" data-mv="down" data-id="'+esc(n.id)+'"'+(i===pub.length-1?" disabled":"")+' aria-label="Bajar «'+esc(n.titulo)+'»">Bajar</button><button class="btn btn-line sm" type="button" data-mv="top" data-id="'+esc(n.id)+'"'+(i===0?" disabled":"")+' aria-label="Poner «'+esc(n.titulo)+'» en portada">Portada</button></div>':"";
-  return '<li'+(isPub?' draggable="true" data-dnd="'+esc(n.id)+'"':'')+'><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+pos+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button>'+ctl+'</li>';
+  return '<li'+(isPub?' draggable="true" data-dnd="'+esc(n.id)+'"':'')+'><label class="pick-c" title="Elegir para cambios en masa"><input type="checkbox" data-pick="'+esc(n.id)+'"'+(S.pick[n.id]?" checked":"")+' aria-label="Elegir «'+esc(n.titulo)+'»"></label><button class="adm-row" type="button" data-note="'+esc(n.id)+'"><span class="ar-t">'+esc(n.titulo)+'</span><span class="ar-m">'+pos+esc(n.linea)+' · '+LV[n.nivel]+' · '+esc(n.autor||"Anónimo")+(n.vol!=null?' · Vol. '+n.vol+' N.º '+n.numero:'')+'</span><span class="ar-s '+(n.publicada?"st-publicado":"st-recibido")+'">'+(n.publicada?"Publicada":"Borrador")+'</span></button>'+ctl+'</li>';
  }
- return '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="new-note">Nueva nota</button></div>'+
+ return '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="new-note">Nueva nota</button></div>'+bulkHTML()+
  (pub.length?'<h2 class="adm-h">En el sitio, en este orden</h2><p class="note">La primera es la nota de tapa de la portada y la que abre «Leer las últimas notas».</p><ul class="adm-list">'+pub.map(function(n,i){return row(n,i,true)}).join("")+'</ul>':"")+
  (dr.length?'<h2 class="adm-h">Borradores</h2><ul class="adm-list">'+dr.map(function(n,i){return row(n,i,false)}).join("")+'</ul>':"")+
  (S.notes.length?"":'<p class="list-empty">Todavía no hay notas. Publicá una desde un envío o creá una nueva.</p>');
@@ -198,6 +215,7 @@ function issCollect(){
  var f=$("#iss-form");if(!f||!S.iss)return;
  ["vol","n","anio","nombre","fecha","pdf"].forEach(function(k){var el=$("#i-"+k);if(el&&!el.readOnly)S.iss[k]=el.value});
  var d=dNorm(S.iss.d);
+ if($("#i-cover")){d.cover=$("#i-cover").value.trim();d.covt=$("#i-covt").value.trim();d.covs=$("#i-covs").value.trim();d.covd=+$("#i-covd").value}
  d.secs=[].map.call(f.querySelectorAll("[data-sec]"),function(r){return r.querySelector("input").value});
  d.extras=[].map.call(f.querySelectorAll("[data-extra]"),function(r){return {t:r.querySelector("input").value,x:r.querySelector("textarea").value}});
  d.asig={};[].forEach.call(f.querySelectorAll("[data-asig]"),function(s){if(s.value!=="")d.asig[s.dataset.asig]=+s.value});
@@ -207,6 +225,15 @@ function numerosHTML(){
  var i=S.iss||{vol:"",anio:new Date().getFullYear(),n:"",nombre:"",fecha:"",pdf:""},d=dNorm(i.d),cfgOk=S.cfg!==null;
  var chk=i._chk;
  var design=cfgOk?(
+  '<fieldset class="pick dz"><legend>Tapa del número (hoja A4)</legend>'+
+  '<p class="note">La tapa se imprime a página completa en A4, sin márgenes. Una imagen vertical (proporción 210 × 297) queda mejor. Si no cargás imagen, se usa el dibujo de arcos del manual.</p>'+
+  '<div class="cv-a4"><div class="cv-a4-in'+(d.cover?' has-img':'')+'" id="cv-prev"'+(d.cover?' style="background-image:url(\''+esc(d.cover)+'\')"':'')+'><span class="k">Volumen '+esc(i.vol||"–")+' · Número '+esc(i.n===""||i.n==null?"–":i.n)+'</span><span class="t">'+esc(d.covt||i.nombre||"Nombre del número")+'</span><span class="s">'+esc(d.covs==null||d.covs===""?"Círculo de Ciencias Políticas UCEMA":d.covs)+'</span></div></div>'+
+  '<div class="field"><label for="i-cover">Imagen de tapa (enlace https)</label><input id="i-cover" type="text" inputmode="url" value="'+esc(d.cover||"")+'"></div>'+
+  '<div class="ok-actions"><button class="btn btn-line sm" type="button" data-act="iss-cover">Subir imagen de tapa</button><button class="btn btn-line sm" type="button" data-act="iss-cover-off">Quitar imagen</button></div><p class="note" id="img-msg" role="status"></p><input id="img-file" type="file" accept="image/*" hidden>'+
+  '<div class="field"><label for="i-covt">Título en la tapa (si es distinto del nombre)</label><input id="i-covt" type="text" value="'+esc(d.covt||"")+'"></div>'+
+  '<div class="field"><label for="i-covs">Texto bajo el título</label><input id="i-covs" type="text" value="'+esc(d.covs==null?"":d.covs)+'" placeholder="Círculo de Ciencias Políticas UCEMA"></div>'+
+  '<div class="field"><label for="i-covd">Oscurecer la imagen para que se lea el texto</label><select id="i-covd">'+[["58","Bastante (recomendado)"],["30","Poco"],["0","Nada"],["75","Mucho"]].map(function(o){return '<option value="'+o[0]+'"'+(String(d.covd==null?58:d.covd)===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'+
+  '</fieldset>'+
   '<fieldset class="pick dz"><legend>Secciones del número</legend>'+
   '<p class="note">Agrupan las notas en el índice y en el libro (por ejemplo «Dossier» o «Entrevistas»). Después elegís la sección de cada nota en la lista de abajo.</p>'+d.secs.map(function(nm,k){return '<div class="dz-row" data-sec="'+k+'"><input type="text" value="'+esc(nm)+'" placeholder="Nombre de la sección" aria-label="Nombre de la sección"><button class="btn btn-line sm" type="button" data-d="sec-'+k+'">Quitar</button></div>'}).join("")+'<div class="ok-actions"><button class="btn btn-line sm" type="button" data-d="sec+">Agregar sección</button></div>'+
   '</fieldset>'):'<p class="note">Para armar secciones en el número hace falta instalar los ajustes: corré <code>supabase/v9-muestra.sql</code> en el SQL Editor de Supabase.</p>';
@@ -224,7 +251,7 @@ function ajustesHTML(){
  var on=S.cfg.muestra!=="off";
  return '<h2 class="adm-h">Modo de muestra</h2>'+
  '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
- '<p class="note">'+(on?'Encendido: si todavía no hay notas publicadas se ven las de ejemplo, y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan, y la cita bibliográfica no se muestra hasta que se decida el nombre de la revista. Si no hay notas, la portada lo dice.')+'</p>'+
+ '<p class="note">'+(on?'Encendido: las notas de ejemplo se ven siempre, sumadas a las publicadas (cualquiera sea su cantidad), y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan, y la cita bibliográfica no se muestra hasta que se decida el nombre de la revista. Si no hay notas, la portada lo dice.')+'</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
  '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+biosHTML();
 }
@@ -289,6 +316,7 @@ function draw(){
  if(S.tab==="notas"&&S.ed)setupEditor();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  window.scrollTo(0,y);
+ if(S.tab==="envios"&&S.sel){$$(".a-mat").forEach(function(a){JR.adminFileUrl(a.dataset.path).then(function(u){a.href=u}).catch(function(){a.textContent+=" (sin enlace)"})})}
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
   var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
  }
@@ -369,6 +397,10 @@ function ctxUpdate(){
  if(isMath)h+='<button class="btn btn-line sm" type="button" data-ctx="mathedit">Editar ecuación</button>';
  if(isMath&&blk)h+='<button class="btn btn-line sm" type="button" data-ctx="eqn">'+(target.getAttribute("data-eq")?"Número: ("+target.getAttribute("data-eq")+")":"Numerar")+'</button>';
  if(isDeco||(isMath&&blk))h+=grp("al",target.getAttribute("data-align")||"centro",[["izquierda","Izquierda"],["centro","Centro"],["derecha","Derecha"]]);
+ if(cl.contains("fig")){var cw=+target.getAttribute("data-w")||100;
+  h+='<span class="ctx-g" role="group" aria-label="Tamaño de la imagen"><button class="btn btn-line sm" type="button" data-ctx="fw-">Achicar</button><span class="tb-l" aria-live="polite">'+cw+'%</span><button class="btn btn-line sm" type="button" data-ctx="fw+">Agrandar</button></span>'+
+  grp("fw",String(cw),[["30","30%"],["50","50%"],["75","75%"],["100","Ancho completo"]])+
+  grp("al",target.getAttribute("data-align")||"centro",[["izquierda","Izquierda"],["centro","Centro"],["derecha","Derecha"]]);}
  if(isDeco)h+=grp("sz",target.getAttribute("data-size")||"mediano",[["chico","Chico"],["mediano","Mediano"],["grande","Grande"]]);
  if(tbl&&JRWys.inside("td,th"))h+='<button class="btn btn-line sm" type="button" data-ctx="row+">Agregar fila</button><button class="btn btn-line sm" type="button" data-ctx="row-">Quitar fila</button><button class="btn btn-line sm" type="button" data-ctx="col+">Agregar columna</button><button class="btn btn-line sm" type="button" data-ctx="col-">Quitar columna</button>';
  if(!cl.contains("fnref")){
@@ -740,9 +772,28 @@ function importDocx(buf,say){
 function insertAtCursor(ta,txt){var p=ta.selectionStart==null?ta.value.length:ta.selectionStart;ta.value=ta.value.slice(0,p)+txt+ta.value.slice(ta.selectionEnd==null?p:ta.selectionEnd);ta.focus();ta.selectionStart=ta.selectionEnd=p+txt.length}
 function sqlHint(e){var m=(e&&e.message)||"";return /portada_img|orden|imagenes|bucket/i.test(m)?"Falta instalar lo nuevo en Supabase: corré supabase/v7-imagenes-orden.sql en el SQL Editor y probá de nuevo.":m}
 function uniqueId(base){var id=base,k=2;while(S.notes.some(function(n){return n.id===id}))id=base+"-"+k++;return id}
+document.addEventListener("change",function(e){
+ var c=e.target.closest&&e.target.closest("[data-pick]");if(!c)return;
+ S.pick[c.dataset.pick]=c.checked;draw();
+});
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
  var t=e.target.closest("button,a");if(!t)return;
+ if(t.dataset.bk){
+  var kk=t.dataset.bk,all=S.notes;
+  if(kk==="all"||kk==="pubs"||kk==="drafts"||kk==="none"){S.pick={};all.forEach(function(n){if(kk==="all"||(kk==="pubs"&&n.publicada)||(kk==="drafts"&&!n.publicada))S.pick[n.id]=true});draw();return}
+  var ids=Object.keys(S.pick).filter(function(k){return S.pick[k]});if(!ids.length)return;
+  var patch=null,msg="";
+  if(kk==="publish"){patch={publicada:true};msg="Publicadas."}
+  else if(kk==="unpublish"){if(!sure("¿Pasar a borrador "+ids.length+" nota(s)? Dejan de verse en el sitio."))return;patch={publicada:false};msg="Pasadas a borrador."}
+  else if(kk==="assign"){var v=($("#bk-iss")||{}).value;if(!v){S.err="Elegí primero el número al que van.";S.msg="";draw();return}var vn=v.split("-");patch={vol:+vn[0],numero:+vn[1]};msg="Asignadas al número."}
+  else if(kk==="unassign"){patch={vol:null,numero:null};msg="Quitadas de su número."}
+  else if(kk==="linea"){patch={linea:$("#bk-lin").value};msg="Línea cambiada."}
+  else if(kk==="nivel"){patch={nivel:+$("#bk-niv").value};msg="Sello cambiado."}
+  if(!patch)return;
+  t.disabled=true;
+  JR.adminBulk(ids,patch).then(function(){return load()}).then(function(){say(msg+" ("+ids.length+")")}).catch(fail);
+  return}
  if(t.dataset.d){if(!S.iss)S.iss={vol:"",n:"",anio:new Date().getFullYear(),nombre:"",fecha:"",pdf:""};issCollect();var dd=dNorm(S.iss&&S.iss.d),k=t.dataset.d,mm=/^(apos|sec|extra)-(\d+)$/.exec(k);
   if(k==="sec+")dd.secs.push("");
   else if(mm){var ix=+mm[2];if(mm[1]==="apos")dd.apos.splice(ix,1);else if(mm[1]==="extra")dd.extras.splice(ix,1);else{dd.secs.splice(ix,1);Object.keys(dd.asig).forEach(function(id){if(dd.asig[id]===ix)delete dd.asig[id];else if(dd.asig[id]>ix)dd.asig[id]--})}}
@@ -779,6 +830,9 @@ document.addEventListener("click",function(e){
   else if(k==="up")JRWys.moveBlock(tg,-1);
   else if(k==="down")JRWys.moveBlock(tg,1);
   else if(k.indexOf("al:")===0){var av=k.slice(3);if(av==="centro")tg.removeAttribute("data-align");else tg.setAttribute("data-align",av);JRWys.sync()}
+  else if(k==="fw-"||k==="fw+"||k.indexOf("fw:")===0){
+   var cur=+tg.getAttribute("data-w")||100,nw=k==="fw-"?cur-10:k==="fw+"?cur+10:+k.slice(3);nw=Math.max(15,Math.min(100,nw));
+   if(nw>=100){tg.removeAttribute("data-w");tg.style.width=""}else{tg.setAttribute("data-w",String(nw));tg.style.width=nw+"%"}JRWys.sync()}
   else if(k.indexOf("sz:")===0){var zv=k.slice(3);if(zv==="mediano")tg.removeAttribute("data-size");else tg.setAttribute("data-size",zv);JRWys.sync()}
   else if(k==="del"){if(tg.classList.contains("jr-math")&&!tg.classList.contains("blk")){tg.remove();JRWys.sync()}else JRWys.removeBlock(tg.closest(".tblfig,.tbl,.fig,.video,.tuit,.deco-w,.jr-math")||tg)}
   else JRWys.tblAct(k);
@@ -821,7 +875,8 @@ document.addEventListener("click",function(e){
  if(act==="toggle-muestra"){
   var nxt=(S.cfg&&S.cfg.muestra==="off")?"on":"off";
   t.disabled=true;JR.adminSetting("muestra",nxt).then(function(){return load()}).then(function(){say(nxt==="off"?"Modo de muestra apagado. Recargá el sitio para verlo.":"Modo de muestra encendido.")}).catch(fail);return}
- if(act==="img-body"||act==="img-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
+ if(act==="iss-cover-off"){issCollect();if(S.iss&&S.iss.d)S.iss.d.cover="";draw();return}
+ if(act==="img-body"||act==="img-cover"||act==="iss-cover"){S.imgMode=act;$("#img-file").value="";$("#img-file").click();return}
  if(act==="back"){S.sel=null;S.ed=null;S.msg="";S.err="";draw();return}
  if(act==="iss-new"){S.iss=null;S.msg="";draw();return}
  if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false,orden:null,portada_img:null};S.msg="";draw();return}
@@ -873,7 +928,7 @@ document.addEventListener("submit",function(e){
   if(S.cfg!==null){
    if(!S.iss)S.iss={};issCollect();var d0=dNorm(S.iss.d),map={},secs=[];
    d0.secs.forEach(function(nm,k){nm=nm.trim();if(nm){map[k]=secs.length;secs.push(nm)}});
-   dz={cover:d0.cover||"",layout:d0.layout,introt:d0.introt||"",intro:d0.intro||"",
+   dz={cover:d0.cover||"",covt:d0.covt||"",covs:d0.covs||"",covd:d0.covd==null?58:d0.covd,layout:d0.layout,introt:d0.introt||"",intro:d0.intro||"",
     apos:d0.apos,secs:secs,asig:{},
     extras:d0.extras};
    Object.keys(d0.asig).forEach(function(id){if(checked.indexOf(id)>-1&&map[d0.asig[id]]!=null)dz.asig[id]=map[d0.asig[id]]});
@@ -935,7 +990,7 @@ document.addEventListener("change",function(e){
  var f=e.target.files[0],m=$("#img-msg"),mode=S.imgMode;
  m.textContent="Achicando y subiendo…";
  compress(f).then(function(o){return JR.uploadImage(o.blob).then(function(u){return {u:u,kb:Math.round(o.blob.size/1024),o:o}})}).then(function(r){
-  if(mode==="iss-cover"){$("#i-cover").value=r.u}else if(mode==="img-cover"){$("#n-portada").value=r.u;coverPrev()}else putBody("![]("+r.u+")");
+  if(mode==="iss-cover"){$("#i-cover").value=r.u;issCollect();draw()}else if(mode==="img-cover"){$("#n-portada").value=r.u;coverPrev()}else putBody("![]("+r.u+")");
   m.textContent="Imagen subida ("+r.o.w+"×"+r.o.h+" px, "+r.kb+" KB)."+((mode==="img-cover"||mode==="iss-cover")?"":" Escribí el pie de foto debajo de la imagen, o dejalo vacío.")+(r.o.srcW<1200?" Atención: el original es chico ("+r.o.srcW+" px de ancho) y puede verse pixelada en pantallas grandes. Conviene una de al menos 1600 px.":"");updatePrev();
  }).catch(function(err){m.textContent=sqlHint(err)||"No se pudo subir la imagen."});
 });
