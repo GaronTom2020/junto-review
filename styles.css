@@ -1107,7 +1107,7 @@ html[data-device="desktop"] .acct-wrap{max-width:68rem}
 .acct-user{max-width:30rem;padding:var(--s4) 0 0}
 .acct-tabs{position:sticky;top:var(--mast,3rem);z-index:5;background:var(--papel);margin:0 0 var(--s5)}
 #ct-guardadas .note{margin:var(--s4) 0 var(--s3)}
-.team{margin-top:0}
+#team-sec.team{margin:0;padding:0;max-width:none}
 .adm-msg{position:sticky;top:calc(var(--mast,3rem) + 3.25rem);z-index:4;background:var(--papel);padding:var(--s2) 0}
 .adm-msg p{margin:0}
 .team .atabs{position:static;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
