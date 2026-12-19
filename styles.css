@@ -368,7 +368,7 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
 
 /* ---------- Impresión / PDF de un número ---------- */
 @page{size:A4;margin:22mm 20mm 24mm}
-@page tapa{size:A4;margin:0}
+@page tapa{size:A4;margin:0;background:#f2f0e7}
 @page tapa:left{@bottom-left{content:none}}
 @page tapa:right{@bottom-right{content:none}}
 @page :left{@bottom-left{content:counter(page);font:9pt Georgia,serif;color:#6B5A4B}}
@@ -377,10 +377,12 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  body{background:#fff;font-size:11pt}
  .mast,.foot,.rail,#progress,.skip,.book-bar,.back,.search-panel{display:none!important}
- .book{background:none;padding:0;counter-reset:none}
+ .book,html[data-device] .book{background:none;padding:0!important;margin:0!important;counter-reset:none}
+ #contenido,#v-numero,main{padding:0!important;margin:0!important}
  .sheet{max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none;break-after:page;overflow:visible}
  .sheet::after{display:none!important}
- .cover{page:tapa;width:210mm;height:297mm;min-height:0;margin:0;padding:0;border:0;break-after:page;background:var(--papel);overflow:hidden;position:relative}
+ .cover{page:tapa;width:210mm;height:297mm!important;min-height:0!important;contain:paint;margin:0;padding:0;border:0;break-after:page;background:var(--papel);overflow:hidden;position:relative;break-inside:avoid}
+ .cover::before{bottom:0!important;top:0!important}
  .cover .cover-txt{max-width:72%;padding-left:28mm}
  .cover .cover-foot{left:28mm;bottom:14mm}
  .cover::before{left:12mm!important}
@@ -1245,3 +1247,12 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
  .band-sec .mosaic{grid-template-columns:repeat(min(var(--cols,2),2),minmax(0,1fr))!important}
 }
 @container (max-width:30rem){.band-sec .mosaic{grid-template-columns:1fr!important}}
+
+@media print{
+ .b-body,.b-head,.toc-head,.toc,.sheet>*{max-width:170mm;box-sizing:border-box}
+ .sheet:not(.cover) *{max-width:100%}
+ .sheet:not(.cover) .jr-math.blk,.sheet:not(.cover) .katex-display{overflow:hidden}
+ .sheet:not(.cover) pre,.sheet:not(.cover) code{white-space:pre-wrap;word-break:break-word}
+ .sheet:not(.cover) h1,.sheet:not(.cover) h2,.sheet:not(.cover) h3,.sheet:not(.cover) p,.sheet:not(.cover) li{overflow-wrap:anywhere}
+ .sheet:not(.cover) img,.sheet:not(.cover) svg,.sheet:not(.cover) figure{max-width:100%;max-height:245mm;object-fit:contain}
+}
