@@ -2,7 +2,7 @@
    - Páginas, scripts y estilos: primero la red (si tarda más de 3 s, lo guardado), para que un cambio publicado se vea enseguida.
    - Imágenes, fuentes y librerías: primero lo guardado.
    - Supabase, mails y todo lo de otros dominios: no se toca. Para forzar una actualización, subí VERSION. */
-var VERSION="jr-v15",SHELL=["./","index.html","styles.css","app.js","backend.js","editor.js","admin.js","lienzo.js","config.js","manifest.webmanifest","assets/img/j-tinta.webp","assets/img/logotipo-tinta.webp","assets/img/icon-192.png"];
+var VERSION="jr-v16",SHELL=["./","index.html","styles.css","app.js","backend.js","editor.js","admin.js","lienzo.js","config.js","manifest.webmanifest","assets/img/j-tinta.webp","assets/img/logotipo-tinta.webp","assets/img/icon-192.png"];
 var CDN=/^https:\/\/(cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener("install",function(e){
  e.waitUntil(caches.open(VERSION).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));

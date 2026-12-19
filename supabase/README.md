@@ -249,3 +249,17 @@ Revisa que el proyecto esté activo, que estén las tablas y funciones de cada v
 - No hay captcha: solo los topes de envíos y de tamaño de archivo.
 - La accesibilidad se revisó con teclado y contraste, no con lector de pantalla, y las pruebas se hicieron solo en Chromium.
 - La publicación de cambios al sitio es manual (GitHub Desktop).
+
+## Parte L: eficiencia (v16)
+
+Corré `supabase/v16-eficiencia.sql` una vez en el SQL Editor (después de `v13-metricas.sql`). Qué hace:
+
+- Agrega índices y contadores por nota (`note_counts`): el número de lectores y de me gusta deja de calcularse contando todas las visitas cada vez que alguien abre el sitio.
+- `record_view()` ya no cuenta todas las visitas del día en cada visita.
+- Limpieza semanal programada (`purge_old()`, con pg_cron si está disponible): borra visitas de más de 120 días (los contadores se conservan), el registro de pedidos de mail de más de 2 días y los mails del panel de más de 180 días. Si pg_cron no está, podés correr `select public.purge_old();` a mano de vez en cuando.
+
+Del lado del sitio, sin tocar nada más:
+
+- La portada ya no baja el texto de todas las notas: baja solo los datos de cada una, y el texto se pide al abrirla (y el de la siguiente, de antemano).
+- Se guarda una copia en el aparato. Cada visita pregunta solo por la marca de versión (`v` en `site_settings`, que el panel actualiza al publicar o cambiar algo); si no cambió, no se vuelven a pedir las notas (como máximo se refresca cada 30 minutos).
+- Las cifras de lectores y me gusta se piden una vez cada 10 minutos por sesión, y cada nota se anota como visita una sola vez por día y por aparato.
