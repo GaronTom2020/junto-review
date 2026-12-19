@@ -4,7 +4,7 @@
    Lo carga app.js solo cuando el equipo pide «Editar esta página». Sin dependencias. */
 (function(){
 "use strict";
-var O=null,cv=null,sec=null,selBand=null,sel=null,hist=[],fut=[],last="",dirty=false,preview=false,frame=null,guides=null,box=null,clipb=null,editId=null,addOpen=false,idxOpen=false,drag=null,lastTap={id:"",t:0};
+var O=null,cv=null,sec=null,selBand=null,selEl=null,sel=null,hist=[],fut=[],last="",dirty=false,preview=false,frame=null,guides=null,box=null,clipb=null,editId=null,addOpen=false,idxOpen=false,drag=null,lastTap={id:"",t:0};
 var DECOS=["arcos-marca","hebras-esquina-tinta","hebras-tinta","hebras-papel","hemiciclo-secretarias","sello-tinta","sello-papel","comillas-cuero","comillas-papel","icono-agenda-tinta","icono-analisis-tinta","icono-ciencia-politica-tinta","icono-contacto-tinta","icono-debate-tinta","icono-equipo-tinta","icono-inscripciones-tinta","icono-lecturas-tinta","icono-votacion-tinta"];
 var COLS=["papel","papel2","salvia","musgo","nogal","cuero","lacre","ocre","mar"];
 var CNAME={papel:"Papel",papel2:"Papel alto",salvia:"Salvia",musgo:"Musgo",nogal:"Nogal",cuero:"Cuero",lacre:"Lacre",ocre:"Ocre",mar:"Verde mar"};
@@ -80,6 +80,28 @@ function select(id,bandId){
 }
 
 /* ---------- bandas ---------- */
+function wrapOf(b){return sec&&sec.querySelector('.nat-wrap[data-band="'+b.id+'"]')}
+function markEl(){
+ [].forEach.call(sec.querySelectorAll(".el-sel"),function(e){e.classList.remove("el-sel")});
+ var b=curBand();if(!b||selEl==null)return;var w=wrapOf(b);if(!w)return;var c=O.cands(w,b)[selEl];if(c)c.classList.add("el-sel");
+}
+function elText(){var b=curBand();if(!b||selEl==null)return null;var w=wrapOf(b),c=w&&O.cands(w,b)[selEl];return c||null}
+function elEdit(){
+ var c=elText();if(!c)return;var b=curBand(),i=selEl;
+ c.setAttribute("contenteditable","plaintext-only");if(c.contentEditable!=="plaintext-only")c.setAttribute("contenteditable","true");
+ c.focus();var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);
+ c.addEventListener("blur",function(){
+  c.removeAttribute("contenteditable");var v=c.innerText.replace(/\u00a0/g," ").trim().slice(0,400);b.tx=b.tx||{};
+  if(v&&v!==c.dataset.d0)b.tx[String(i)]=v;else delete b.tx[String(i)];
+  commit();O.applyText(b,wrapOf(b),true);markEl();
+ },{once:true});
+}
+function elHide(){
+ var b=curBand();if(!b||selEl==null)return;b.hd=b.hd||[];var k=b.hd.indexOf(selEl);
+ if(k>=0)b.hd.splice(k,1);else b.hd.push(selEl);
+ commit();O.applyText(b,wrapOf(b),true);markEl();
+}
+function elRestore(){var b=curBand();if(!b)return;b.hd=[];b.tx={};commit();O.applyText(b,wrapOf(b),true);markEl()}
 function bandIndex(id){for(var i=0;i<cv.bands.length;i++)if(cv.bands[i].id===id)return i;return -1}
 function moveBand(id,dir){var i=bandIndex(id),j=i+dir;if(i<0||j<0||j>=cv.bands.length)return;var b=cv.bands.splice(i,1)[0];cv.bands.splice(j,0,b);commit();redraw()}
 function addBand(kind){
@@ -226,17 +248,25 @@ function onClick(e){
  if(bs){
   var strip=bs.closest(".bnd-strip"),id=strip.dataset.band,a=bs.dataset.bs;
   if(a==="up")moveBand(id,-1);else if(a==="down")moveBand(id,1);
-  else{selBand=id;sel=null;idxOpen=false;markBand();syncFrame();renderBar()}
+  else{selBand=id;sel=null;idxOpen=false;selEl=null;markBand();syncFrame();renderBar()}
   e.preventDefault();return;
  }
  if(t.closest&&t.closest(".cv")){if(t.closest("a"))e.preventDefault();return}
  var child=t;while(child&&child.parentNode!==sec)child=child.parentNode;
  if(!child||child.classList.contains("cv-zone")||child.classList.contains("bnd-strip"))return;
  var ord=parseInt(child.style.order,10);
- if(ord%3===2){var b=cv.bands[(ord-2)/3];if(b&&b.id!==selBand){selBand=b.id;sel=null;idxOpen=false;markBand();syncFrame();renderBar()}}
+ if(ord%3===2){
+  var b=cv.bands[(ord-2)/3];
+  if(b&&b.id!==selBand){selBand=b.id;sel=null;idxOpen=false;selEl=null;markBand();syncFrame();renderBar()}
+  if(b&&b.k==="nat"&&child.classList.contains("nat-wrap")){
+   var idx=-1;O.cands(child,b).forEach(function(c,i){if(c===t||c.contains(t))idx=i});
+   var prev=selEl;selEl=idx>=0?idx:null;markEl();if(prev!==selEl)renderBar();
+  }
+ }
  var a=t.closest&&t.closest("a");if(a)e.preventDefault();
 }
 
+function onDbl(e){if(preview||selEl==null)return;var b=curBand();if(b&&b.k==="nat"&&elText()&&elText().contains(e.target)){e.preventDefault();elEdit()}}
 /* ---------- texto en el lugar ---------- */
 function startText(id){
  var el=itemEl(id);if(!el)return;var t=$("[data-tx]",el);if(!t)return;
@@ -366,7 +396,9 @@ function renderBar(){
  if(addOpen&&!preview)h+='<div class="ab-row ab-add"><button type="button" class="btn btn-dark sm" data-a="bsec">+ Sección automática</button><button type="button" class="btn btn-dark sm" data-a="bnew">+ Banda de lienzo</button>'+[["nota","Nota"],["img","Imagen"],["txt","Texto"],["lista","Lista fija"],["deco","Adorno"],["forma","Forma"],["datos:lista","Índice / lista filtrada"],["datos:tarjetas","Tarjetas filtradas"],["datos:kpi","Indicador"],["datos:barras","Gráfico de barras"],["seg","Segmentador"]].map(function(k){return '<button type="button" class="btn btn-line sm" data-add="'+k[0]+'">'+k[1]+'</button>'}).join("")+'</div>';
  if(!preview){
   if(it)h+='<div class="ab-row ab-ctx">'+ctxHTML(it)+'</div>';
-  else if(bd){h+='<div class="ab-row ab-ctx"><span class="lbl">Banda: '+esc(bd.k==="lienzo"?"lienzo libre":(bd.k==="sec"?"sección automática":O.natLabel(bd.n)))+'</span>'+bandCtx(bd)+'</div>';if(bd.k==="nat"&&bd.n==="indice"&&idxOpen)h+=idxPanel(bd)}
+  else if(bd){
+   if(bd.k==="nat"&&selEl!=null){var ce=elText();if(ce){var off=(bd.hd||[]).indexOf(selEl)>=0;h+='<div class="ab-row ab-ctx"><span class="lbl">Texto elegido: «'+esc(ce.textContent.slice(0,40))+'»</span><button type="button" class="b" data-a="eltext">Editar texto</button><button type="button" class="b" data-a="elhide">'+(off?'Mostrar':'Quitar')+' este texto</button>'+((bd.hd&&bd.hd.length)||(bd.tx&&Object.keys(bd.tx).length)?'<button type="button" class="b" data-a="elrestore">Restaurar textos originales</button>':'')+'</div>'}}
+   h+='<div class="ab-row ab-ctx"><span class="lbl">Banda: '+esc(bd.k==="lienzo"?"lienzo libre":(bd.k==="sec"?"sección automática":O.natLabel(bd.n)))+'</span>'+bandCtx(bd)+'</div>';if(bd.k==="nat"&&bd.n==="indice"&&idxOpen)h+=idxPanel(bd)}
   else h+='<p class="ab-hint">La página es una pila de bandas. Tocá el nombre de una banda para moverla, ocultarla o configurarla; tocá un elemento de un lienzo para editarlo: se arrastra, se estira desde las manijas y se gira con la de arriba. Doble toque en un texto para escribir.</p>';
  }
  b.className="adminbar lienzo-bar";b.hidden=false;b.innerHTML=h;b.scrollTop=st;
@@ -449,6 +481,7 @@ function onBarClick(e){
  else if(a==="bdup")dupBand();else if(a==="bdel")delBand();
  else if(a==="hide")toggleHide();
  else if(a==="idx"){idxOpen=!idxOpen;renderBar()}
+ else if(a==="eltext")elEdit();else if(a==="elhide")elHide();else if(a==="elrestore")elRestore();
  else if(a==="linea"){var l=cur();if(l){l.h=.5;l.sh="rect";if(!l.bg)l.bg="nogal";refresh(l);commit()}}
 }
 function save(btn){
@@ -511,7 +544,7 @@ function start(o){
  addOpen=!cv.bands.some(function(b){return b.k==="lienzo"&&b.items.length});last=snap();
  redraw();
  document.body.classList.add("editando");
- sec.addEventListener("pointerdown",onDown);sec.addEventListener("pointermove",onMove);sec.addEventListener("pointerup",onUp);sec.addEventListener("pointercancel",onUp);sec.addEventListener("click",onClick,true);
+ sec.addEventListener("pointerdown",onDown);sec.addEventListener("pointermove",onMove);sec.addEventListener("pointerup",onUp);sec.addEventListener("pointercancel",onUp);sec.addEventListener("click",onClick,true);sec.addEventListener("dblclick",onDbl);
  document.addEventListener("keydown",onKey);
  var b=document.getElementById("adminbar");b.addEventListener("input",onBarInput);b.addEventListener("change",onBarChange);b.addEventListener("click",onBarClick);
  renderBar();
@@ -521,7 +554,7 @@ function stop(force){
  if(dirty&&!force&&!window.confirm("Hay cambios sin guardar. ¿Salir igual y descartarlos?"))return false;
  var o=O;O=null;
  document.removeEventListener("keydown",onKey);
- if(sec){sec.removeEventListener("pointerdown",onDown);sec.removeEventListener("pointermove",onMove);sec.removeEventListener("pointerup",onUp);sec.removeEventListener("pointercancel",onUp);sec.removeEventListener("click",onClick,true);sec.classList.remove("cv-preview")}
+ if(sec){sec.removeEventListener("pointerdown",onDown);sec.removeEventListener("pointermove",onMove);sec.removeEventListener("pointerup",onUp);sec.removeEventListener("pointercancel",onUp);sec.removeEventListener("click",onClick,true);sec.removeEventListener("dblclick",onDbl);sec.classList.remove("cv-preview")}
  var b=document.getElementById("adminbar");b.removeEventListener("input",onBarInput);b.removeEventListener("change",onBarChange);b.removeEventListener("click",onBarClick);b.className="adminbar";
  var pk=document.querySelector(".cv-pick");if(pk)pk.remove();
  sec=box=frame=guides=null;sel=selBand=null;editId=null;drag=null;

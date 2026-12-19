@@ -1091,3 +1091,7 @@ body.editando .bandcol a{cursor:default}
 .sg-b i{font-style:normal;opacity:.6;margin-left:.3em}
 .lienzo-bar .pf{display:grid;grid-template-columns:repeat(3,auto);gap:.2rem .8rem}
 .lienzo-bar input[type=number][data-p]{width:5rem;min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui)}
+.el-off{display:none!important}
+.el-dim{opacity:.35;text-decoration:line-through}
+.el-sel{outline:2px dashed var(--lacre);outline-offset:3px}
+body.editando .nat-wrap h1,body.editando .nat-wrap h2,body.editando .nat-wrap h3,body.editando .nat-wrap p,body.editando .nat-wrap li{cursor:text}
