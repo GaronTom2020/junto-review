@@ -1105,10 +1105,10 @@ html[data-device="desktop"] .acct-wrap{max-width:68rem}
 .acct-who #u-cur{color:var(--nogal);font-weight:700}
 .acct-act{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .acct-user{max-width:30rem;padding:var(--s4) 0 0}
-.acct-tabs{position:sticky;top:var(--mast,3rem);z-index:5;background:var(--papel);margin:0 0 var(--s5)}
+.acct-tabs{background:var(--papel);margin:0 0 var(--s5)}
 #ct-guardadas .note{margin:var(--s4) 0 var(--s3)}
 #team-sec.team{margin:0;padding:0;max-width:none}
-.adm-msg{position:sticky;top:calc(var(--mast,3rem) + 3.25rem);z-index:4;background:var(--papel);padding:var(--s2) 0}
+.adm-msg{position:sticky;top:calc(var(--mast,3rem) + .25rem);z-index:4;background:var(--papel);padding:var(--s2) 0}
 .adm-msg p{margin:0}
 .team .atabs{position:static;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
 .team .atab{flex:none}
@@ -1118,3 +1118,24 @@ html[data-device="mobile"] .adm-row .ar-s{grid-row:auto;grid-column:1;align-self
 .team .chips-row,#g-folders{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
 .team .chips-row::-webkit-scrollbar,#g-folders::-webkit-scrollbar{display:none}
 .team .chips-row .chip,#g-folders .chip{flex:none;white-space:nowrap}
+
+/* lista de notas: controles de orden compactos en una fila */
+.ord{flex-wrap:nowrap}
+.ord .btn{flex:none;min-height:2.25rem;padding:.4rem .8rem;font-size:.8125rem}
+/* barra flotante de formato sobre la selección */
+.wys-bubble{position:fixed;z-index:90;display:flex;gap:1px;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;background:var(--nogal);padding:3px;box-shadow:0 4px 14px rgba(42,31,23,.35)}
+.wys-bubble[hidden]{display:none}
+.wys-bubble::-webkit-scrollbar{display:none}
+.wys-bubble button{flex:none;min-width:2.5rem;min-height:2.5rem;padding:0 .7rem;background:transparent;border:0;color:var(--papel);font:700 .875rem/1 var(--f-ui);cursor:pointer}
+.wys-bubble button:hover,.wys-bubble button:focus-visible{background:var(--cuero)}
+.wys-bubble button[aria-pressed="true"]{background:var(--salvia);color:var(--nogal)}
+/* editor en el celular: una sola barra deslizable, sin rótulos ni ayuda para el mouse */
+html[data-device="mobile"] .wys-tb{flex-wrap:nowrap;overflow-x:auto;gap:0;padding:var(--s2);scrollbar-width:none;position:sticky;top:var(--mast);z-index:20}
+html[data-device="mobile"] .wys-tb::-webkit-scrollbar{display:none}
+html[data-device="mobile"] .tb-l{display:none}
+html[data-device="mobile"] .tb-g{display:flex;flex:none;padding:0 var(--s2);border-right:1px solid var(--linea)}
+html[data-device="mobile"] .tb-g:last-child{border-right:0}
+html[data-device="mobile"] .tb-b{flex-wrap:nowrap}
+html[data-device="mobile"] .wys-tb .btn{flex:none;white-space:nowrap;min-height:2.5rem;padding:.4rem .75rem}
+html[data-device="mobile"] .wys-tb .tb-g:nth-child(3){order:-1}
+html[data-device="mobile"] #wys-hint{display:none}
