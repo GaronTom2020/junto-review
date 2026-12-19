@@ -254,10 +254,33 @@ function mount(r,textarea,cb){
   if(e.key==="Enter"&&inside("figcaption,td,th,.fnotes li")){e.preventDefault();return}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==="k"){e.preventDefault();window.JRWysEvents&&window.JRWysEvents("link")}
  });
+ /* imágenes: se estiran tirando de las esquinas o de los costados, como en Google Docs */
+ function figHandles(){
+  $$(".fig-h",r).forEach(function(x){x.remove()});
+  var f=$(".fig.wys-sel",r);if(!f)return;
+  ["nw","ne","sw","se","w","e"].forEach(function(k){var h=document.createElement("i");h.className="fig-h fig-"+k;h.setAttribute("contenteditable","false");h.dataset.h=k;f.appendChild(h)});
+ }
+ r.addEventListener("pointerdown",function(e){
+  var h=e.target.closest&&e.target.closest(".fig-h");if(!h)return;
+  e.preventDefault();e.stopPropagation();
+  var f=h.parentNode,cw=f.parentNode.getBoundingClientRect().width,sw=f.getBoundingClientRect().width,sx=e.clientX,
+   dir=h.dataset.h.indexOf("w")>=0?-1:1,fac=(f.getAttribute("data-align")||"centro")==="centro"?2:1;
+  if(fac===1&&f.getAttribute("data-align")==="derecha")dir=-dir;
+  var tip=document.createElement("b");tip.className="fig-pct";f.appendChild(tip);
+  try{h.setPointerCapture(e.pointerId)}catch(x){}
+  function mv(ev){
+   var w=sw+dir*(ev.clientX-sx)*fac,pct=Math.max(15,Math.min(100,Math.round(w/cw*100/5)*5));
+   if(pct>=100){f.removeAttribute("data-w");f.style.width=""}else{f.setAttribute("data-w",String(pct));f.style.width=pct+"%"}
+   tip.textContent=pct+"%";
+  }
+  function up(){h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up);h.removeEventListener("pointercancel",up);tip.remove();sync();window.JRWysEvents&&window.JRWysEvents("ctx")}
+  h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up);h.addEventListener("pointercancel",up);
+ });
  r.addEventListener("click",function(e){
   var sp=e.target.closest&&e.target.closest(SPECIAL+",.jr-math,.fnref");
   $$(".wys-sel",r).forEach(function(x){x.classList.remove("wys-sel")});
   if(sp&&r.contains(sp)&&!e.target.closest("figcaption,td,th")){sp.classList.add("wys-sel")}
+  figHandles();
   window.JRWysEvents&&window.JRWysEvents("ctx");
  });
  r.addEventListener("keyup",function(){window.JRWysEvents&&window.JRWysEvents("ctx")});

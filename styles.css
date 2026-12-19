@@ -379,9 +379,9 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
  .mast,.foot,.rail,#progress,.skip,.book-bar,.back,.search-panel{display:none!important}
  .book,html[data-device] .book{background:none;padding:0!important;margin:0!important;counter-reset:none}
  #contenido,#v-numero,main{padding:0!important;margin:0!important}
- .sheet{max-width:none!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;background:none;break-after:page;overflow:visible}
+ .sheet{max-width:none!important;margin:0!important;border:0!important;box-shadow:none!important;background:none;break-after:page;overflow:visible}
  .sheet::after{display:none!important}
- .cover{page:tapa;width:210mm;height:297mm!important;min-height:0!important;contain:paint;margin:0;padding:0;border:0;break-after:page;background:var(--papel);overflow:hidden;position:relative;break-inside:avoid}
+ .cover{page:tapa;width:100vw;height:calc(100vh - .3mm)!important;min-height:0!important;contain:paint;margin:0;padding:0;border:0;break-after:page;background:var(--papel);overflow:hidden;position:relative;break-inside:avoid}
  .cover::before{bottom:0!important;top:0!important}
  .cover .cover-txt{max-width:72%;padding-left:28mm}
  .cover .cover-foot{left:28mm;bottom:14mm}
@@ -1017,7 +1017,7 @@ html[data-device="desktop"] .ed-grid{grid-template-columns:1fr 15rem;gap:var(--s
 /* barra de edición fija abajo */
 body.editando{padding-bottom:16rem!important}
 .adminbar.lienzo-bar{display:grid;gap:.4rem;padding:.5rem .6rem;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
-.lienzo-bar .ab-row{display:flex;align-items:flex-end;gap:.4rem .6rem;overflow-x:auto;padding-bottom:.2rem;scrollbar-width:thin}
+.lienzo-bar .ab-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.4rem .6rem;padding-bottom:.2rem}
 .lienzo-bar .ab-row>*{flex:none}
 .lienzo-bar .lbl{align-self:center}
 .lienzo-bar .ab-hint{margin:0;font:400 .8125rem/1.35 var(--f-ui);color:var(--muted)}
@@ -1199,7 +1199,7 @@ html[data-device="desktop"] .send #proc-wrap .facts>div{grid-template-columns:1f
  html[data-device="desktop"] .send{max-width:84rem;display:grid;grid-template-columns:minmax(0,40rem) minmax(0,1fr);column-gap:var(--s7);align-items:start}
  html[data-device="desktop"] .send>.back{grid-column:1/-1}
  html[data-device="desktop"] .send>#form-wrap,html[data-device="desktop"] .send>.ok{grid-column:1}
- html[data-device="desktop"] .send>#proc-wrap{grid-column:2;grid-row:2/span 4;border-top:0;margin-top:0;position:sticky;top:5.5rem;max-height:calc(100svh - 7rem);overflow:auto;padding-left:var(--s5);border-left:1px solid var(--linea)}
+ html[data-device="desktop"] .send>#proc-wrap{grid-column:2;grid-row:2/span 4;border-top:0;margin-top:0;padding-left:var(--s5);border-left:1px solid var(--linea)}
 }
 @media print{.send #proc-wrap{display:none}}
 #proc-wrap{border-top:1px solid var(--linea);margin-top:var(--s5)}
@@ -1249,10 +1249,46 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 @container (max-width:30rem){.band-sec .mosaic{grid-template-columns:1fr!important}}
 
 @media print{
- .b-body,.b-head,.toc-head,.toc,.sheet>*{max-width:170mm;box-sizing:border-box}
+ .sheet:not(.cover)>*{max-width:100%;box-sizing:border-box}
  .sheet:not(.cover) *{max-width:100%}
  .sheet:not(.cover) .jr-math.blk,.sheet:not(.cover) .katex-display{overflow:hidden}
  .sheet:not(.cover) pre,.sheet:not(.cover) code{white-space:pre-wrap;word-break:break-word}
  .sheet:not(.cover) h1,.sheet:not(.cover) h2,.sheet:not(.cover) h3,.sheet:not(.cover) p,.sheet:not(.cover) li{overflow-wrap:anywhere}
  .sheet:not(.cover) img,.sheet:not(.cover) svg,.sheet:not(.cover) figure{max-width:100%;max-height:245mm;object-fit:contain}
 }
+
+/* Margen de seguridad: si el diálogo de impresión deja márgenes menores a los del manual (por ejemplo «Mínimos»),
+   el texto se sangra por su cuenta. En la hoja real 100vw/100vh miden el área imprimible. */
+@media print{
+ .sheet:not(.cover){--sx:max(0mm,20mm - (210mm - 100vw)/2);--sy:0mm;
+  padding:var(--sy) var(--sx)!important;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ /* un solo tamaño de letra para todo el cuerpo */
+ .b-body{font-size:10.5pt;line-height:1.7}
+ .b-body p,.b-body .lst,.b-body .lst li,.b-body li{font:400 10.5pt/1.7 Georgia,"Times New Roman",serif!important}
+ .b-body .lst{padding-left:1.2em;margin:0 0 4mm}
+ .b-body .b-sub{font:700 13pt/1.3 Georgia,serif!important}
+ .b-body .b-sub2{font:700 11.5pt/1.35 Georgia,serif!important}
+ .b-body .b-sub3{font:700 10.5pt/1.4 Georgia,serif!important}
+ .b-body .b-sub4{font:italic 700 10.5pt/1.4 Georgia,serif!important}
+ .b-body .b-quote p{font:400 14pt/1.3 "Libre Caslon Display",Georgia,serif!important}
+ .b-body .fnotes li,.b-body .fnotes li *{font:400 9pt/1.5 Georgia,serif!important}
+ .b-body .tbl td,.b-body .tbl th{font:400 9.5pt/1.4 Georgia,serif!important}
+ .b-body figcaption{font:400 9pt/1.4 Arial,sans-serif!important}
+}
+/* manijas de las imágenes en el editor */
+.wys .fig{position:relative}
+.wys .fig.wys-sel{outline:2px solid var(--lacre);outline-offset:2px}
+.fig-h{position:absolute;width:.8rem;height:.8rem;background:#fff;border:2px solid var(--lacre);border-radius:50%;z-index:5;touch-action:none}
+.fig-nw{left:-.4rem;top:-.4rem;cursor:nwse-resize}.fig-ne{right:-.4rem;top:-.4rem;cursor:nesw-resize}
+.fig-sw{left:-.4rem;bottom:-.4rem;cursor:nesw-resize}.fig-se{right:-.4rem;bottom:-.4rem;cursor:nwse-resize}
+.fig-w{left:-.4rem;top:50%;margin-top:-.4rem;cursor:ew-resize}.fig-e{right:-.4rem;top:50%;margin-top:-.4rem;cursor:ew-resize}
+.fig-pct{position:absolute;left:50%;top:.5rem;transform:translateX(-50%);padding:.2rem .5rem;background:var(--nogal);color:var(--papel);font:700 .75rem var(--f-ui);z-index:6;pointer-events:none}
+
+.bnd-strip{cursor:grab}
+.bnd-strip.dnd-src{opacity:.4}
+[class*="dnd-b-"]{position:relative}
+.dnd-b-before::before,.dnd-b-after::after,.dnd-b-left::before,.dnd-b-right::after{content:"";position:absolute;z-index:40;background:var(--lacre);pointer-events:none}
+.dnd-b-before::before{left:0;right:0;top:0;height:6px}
+.dnd-b-after::after{left:0;right:0;bottom:0;height:6px}
+.dnd-b-left::before{top:0;bottom:0;left:0;width:8px}
+.dnd-b-right::after{top:0;bottom:0;right:0;width:8px}

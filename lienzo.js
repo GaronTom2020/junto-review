@@ -114,8 +114,16 @@ function dupBand(){
  var c=JSON.parse(JSON.stringify(b));c.id=uid();(c.items||[]).forEach(function(i){i.id=uid()});
  var n=O.band(c,O.page);cv.bands.splice(bandIndex(b.id)+1,0,n);selBand=n.id;sel=null;commit();redraw();
 }
+function clearPage(){
+ if(!window.confirm("¿Vaciar la página? Se quitan las secciones y bandas de lienzo, y se ocultan las partes propias de la página (se pueden volver a mostrar una por una). Podés deshacerlo."))return;
+ cv.bands=cv.bands.filter(function(b){return b.k==="nat"});
+ cv.bands.forEach(function(b){b.hide=true});
+ selBand=null;sel=null;commit();redraw();renderBar();
+}
 function delBand(){
- var b=curBand();if(!b||b.k==="nat")return;
+ var b=curBand();
+ if(b&&b.k==="nat"){b.hide=true;commit();redraw();renderBar();return}
+ if(!b)return;
  if(b.k==="lienzo"&&b.items.length&&!window.confirm("¿Borrar esta banda y sus "+b.items.length+" elementos?"))return;
  cv.bands.splice(bandIndex(b.id),1);selBand=null;sel=null;commit();redraw();
 }
@@ -364,7 +372,7 @@ function bandCtx(b){
  }else if(b.k==="sec"){
   h+=secCtx(b)+'<button type="button" class="b" data-a="hide" aria-pressed="'+!!b.hide+'">'+(b.hide?'Mostrar al público':'Ocultar al público')+'</button><button type="button" class="b" data-a="bdup">Duplicar sección</button><button type="button" class="b" data-a="bdel">Eliminar sección</button>';
  }else{
-  h+='<button type="button" class="b" data-a="hide" aria-pressed="'+!!b.hide+'">'+(b.hide?'Mostrar al público':'Ocultar al público')+'</button><label class="cb ck"><input type="checkbox" data-bp="full"'+(b.full?' checked':'')+'> A todo el ancho</label>'+natCtx(b)+'<span class="ab-hint">Con «+ Agregar» ponés imágenes, textos y formas encima de esta banda.</span>';
+  h+='<button type="button" class="b" data-a="hide" aria-pressed="'+!!b.hide+'">'+(b.hide?'Volver a mostrar':'Quitar de la página')+'</button><label class="cb ck"><input type="checkbox" data-bp="full"'+(b.full?' checked':'')+'> A todo el ancho</label>'+natCtx(b)+'<span class="ab-hint">Con «+ Agregar» ponés imágenes, textos y formas encima de esta banda.</span>';
   if(b.n==="indice")h+='<button type="button" class="b" data-a="idx" aria-expanded="'+idxOpen+'">'+(idxOpen?'Cerrar configuración':'Configurar el índice')+'</button>';
  }
  return h;
@@ -394,7 +402,7 @@ function renderBar(){
  var st=b.scrollTop,it=cur(),bd=curBand(),
   h='<div class="ab-row"><span class="lbl">Editando '+esc(O.title||"la página")+'</span><button type="button" class="btn btn-dark sm" data-a="save">Guardar</button><button type="button" class="btn btn-line sm" data-a="add" aria-expanded="'+addOpen+'">+ Agregar</button>'+
   '<button type="button" class="btn btn-line sm" data-a="undo"'+(hist.length?'':' disabled')+'>Deshacer</button><button type="button" class="btn btn-line sm" data-a="redo"'+(fut.length?'':' disabled')+'>Rehacer</button>'+
-  '<button type="button" class="btn btn-line sm" data-a="prev" aria-pressed="'+preview+'">'+(preview?'Seguir editando':'Vista previa')+'</button><button type="button" class="btn btn-line sm" data-a="exit">Salir</button></div>';
+  '<button type="button" class="btn btn-line sm" data-a="prev" aria-pressed="'+preview+'">'+(preview?'Seguir editando':'Vista previa')+'</button><button type="button" class="btn btn-line sm" data-a="clear" title="Deja la página en blanco para armarla desde cero">Vaciar página</button><button type="button" class="btn btn-line sm" data-a="exit">Salir</button></div>';
  if(addOpen&&!preview)h+='<div class="ab-row ab-add"><button type="button" class="btn btn-dark sm" data-a="bsec">+ Sección automática</button><button type="button" class="btn btn-dark sm" data-a="bnew">+ Banda de lienzo</button>'+[["nota","Nota"],["img","Imagen"],["txt","Texto"],["lista","Lista fija"],["deco","Adorno"],["forma","Forma"],["datos:lista","Índice / lista filtrada"],["datos:tarjetas","Tarjetas filtradas"],["datos:kpi","Indicador"],["datos:barras","Gráfico de barras"],["seg","Segmentador"]].map(function(k){return '<button type="button" class="btn btn-line sm" data-add="'+k[0]+'">'+k[1]+'</button>'}).join("")+'</div>';
  if(!preview){
   if(it)h+='<div class="ab-row ab-ctx">'+ctxHTML(it)+'</div>';
@@ -481,6 +489,7 @@ function onBarClick(e){
  else if(a==="text"){var it=cur();if(it)startText(it.id)}
  else if(a==="pick")pickNotes();
  else if(a==="bup"||a==="bdown"){if(selBand)moveBand(selBand,a==="bup"?-1:1)}
+ else if(a==="clear")clearPage();
  else if(a==="bdup")dupBand();else if(a==="bdel")delBand();
  else if(a==="hide")toggleHide();
  else if(a==="idx"){idxOpen=!idxOpen;renderBar()}
@@ -510,9 +519,9 @@ function pickNotes(){
 
 
 /* ---------- arrastrar notas dentro de una sección o de una a otra ---------- */
-var dragN=null;
+var dragN=null,dragB=null;
 function secIds(bandId){var el=sec&&sec.querySelector('.band-sec[data-band="'+bandId+'"]');return el?[].map.call(el.querySelectorAll('a[href^="#nota-"]'),function(a){return a.getAttribute("href").slice(6)}).filter(function(v,i,a){return a.indexOf(v)===i}):[]}
-function clearDnd(){if(!sec)return;[].forEach.call(sec.querySelectorAll(".dnd-before,.dnd-after,.dnd-src,.dnd-into"),function(x){x.classList.remove("dnd-before","dnd-after","dnd-src","dnd-into")})}
+function clearDnd(){if(!sec)return;[].forEach.call(sec.querySelectorAll(".dnd-before,.dnd-after,.dnd-src,.dnd-into,[class*=dnd-b-]"),function(x){x.classList.remove("dnd-before","dnd-after","dnd-src","dnd-into","dnd-b-left","dnd-b-right","dnd-b-before","dnd-b-after")})}
 function dndPoint(e){
  var bs=e.target.closest&&e.target.closest(".band-sec");if(!bs)return null;
  var a=e.target.closest('a[href^="#nota-"]');
@@ -520,14 +529,24 @@ function dndPoint(e){
  var r=a.getBoundingClientRect(),dx=(e.clientX-(r.left+r.width/2))/r.width,dy=(e.clientY-(r.top+r.height/2))/r.height;
  return {bs:bs,a:a,before:Math.abs(dx)>Math.abs(dy)?dx<0:dy<0};
 }
+function bandZone(e,el){
+ var r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+ return x<.25?"left":x>.75?"right":y<.5?"before":"after";
+}
 function onDragStart(e){
  if(preview||!O)return;
+ var st=e.target.closest&&e.target.closest(".bnd-strip");
+ if(st){dragB=st.dataset.band;st.classList.add("dnd-src");try{e.dataTransfer.setData("text/plain","jr-banda");e.dataTransfer.effectAllowed="move"}catch(x){}return}
  var a=e.target.closest&&e.target.closest('.band-sec a[href^="#nota-"]');if(!a)return;
  dragN={id:a.getAttribute("href").slice(6),band:a.closest(".band-sec").dataset.band};
  a.classList.add("dnd-src");
  try{e.dataTransfer.setData("text/plain","jr-nota");e.dataTransfer.effectAllowed="move"}catch(x){}
 }
 function onDragOver(e){
+ if(dragB){
+  var te=e.target.closest&&e.target.closest("[data-band]");if(!te||te.dataset.band===dragB)return;
+  e.preventDefault();clearDnd();
+  var tz=te.classList.contains("bnd-strip")?"before":bandZone(e,te);te.classList.add("dnd-b-"+tz);return}
  if(!dragN)return;
  var p=dndPoint(e);if(!p)return;
  e.preventDefault();
@@ -536,6 +555,15 @@ function onDragOver(e){
  else if(!p.a)p.bs.classList.add("dnd-into");
 }
 function onDrop(e){
+ if(dragB){
+  var te=e.target.closest&&e.target.closest("[data-band]"),id=dragB;dragB=null;
+  if(!te||te.dataset.band===id){clearDnd();return}
+  e.preventDefault();
+  var z=te.classList.contains("bnd-strip")?"before":bandZone(e,te),mv=bandById(id),tg=bandById(te.dataset.band);clearDnd();if(!mv||!tg)return;
+  cv.bands.splice(bandIndex(id),1);
+  var ti=bandIndex(tg.id);cv.bands.splice(z==="after"||z==="right"?ti+1:ti,0,mv);
+  if(z==="left"||z==="right"){if((tg.cw||12)===12)tg.cw=6;mv.cw=tg.cw}
+  selBand=id;sel=null;commit();redraw();renderBar();return}
  if(!dragN)return;
  var p=dndPoint(e);if(!p){dragN=null;clearDnd();return}
  e.preventDefault();
@@ -551,7 +579,7 @@ function onDrop(e){
  O.fillSec(tb,null,true);if(sb!==tb)O.fillSec(sb,null,true);
  commit();renderBar();
 }
-function onDragEnd(){dragN=null;clearDnd()}
+function onDragEnd(){dragN=null;dragB=null;clearDnd()}
 
 /* ---------- subir una imagen (se achica antes) ---------- */
 function shrink(file){
