@@ -1114,3 +1114,7 @@ html[data-device="desktop"] .acct-wrap{max-width:68rem}
 .team .atab{flex:none}
 html[data-device="mobile"] .adm-row{grid-template-columns:1fr;justify-items:start}
 html[data-device="mobile"] .adm-row .ar-s{grid-row:auto;grid-column:1;align-self:start;margin-top:var(--s2)}
+/* filtros en una sola fila que se desliza (envíos del panel y carpetas de guardadas) */
+.team .chips-row,#g-folders{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.team .chips-row::-webkit-scrollbar,#g-folders::-webkit-scrollbar{display:none}
+.team .chips-row .chip,#g-folders .chip{flex:none;white-space:nowrap}
