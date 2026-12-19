@@ -1041,3 +1041,8 @@ body.editando .bandcol a{cursor:default}
 .lienzo-bar .ix-r .ck{flex:1}
 .lienzo-bar .ck{display:flex;align-items:center;gap:.4rem;font:400 .8125rem/1.2 var(--f-ui);color:var(--nogal)}
 .lienzo-bar .ix input[type=number]{width:6rem;min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui)}
+.band-sec.on{outline:2px solid var(--lacre);outline-offset:-2px}
+.band-sec[hidden]{display:none}
+.lienzo-bar textarea[data-bo]{min-height:2.25rem;width:14rem;padding:.3rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui)}
+.lienzo-bar input[data-bo]{min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui);max-width:13rem}
+.lienzo-bar select[data-bo]{min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui);max-width:12rem}
