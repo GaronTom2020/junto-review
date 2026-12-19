@@ -969,11 +969,26 @@ document.addEventListener("click",function(e){
  if(t.hasAttribute("data-gdel")){var f2=Lib.folder(GF);if(f2&&window.confirm("¿Eliminar la carpeta «"+f2.nombre+"»? Las notas siguen guardadas, sin carpeta."))Lib.delFolder(GF).then(function(){GF="all";renderGuardadas()},function(){sr("No se pudo eliminar.")})}
 });
 
+/* ---------- Cuenta: pestañas (Guardadas / Panel del equipo) y edición del usuario ---------- */
+var CT="guardadas";
+function acctTab(t){
+ CT=t;
+ $$("#acct-tabs [data-ct]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.ct===t))});
+ $("#ct-guardadas").hidden=t!=="guardadas";
+ $("#team-sec").hidden=t!=="equipo"||!(JRX.enabled&&JRX.admin);
+}
+document.addEventListener("click",function(e){
+ if(view!=="cuenta")return;
+ var t=e.target.closest("[data-ct]");if(t){acctTab(t.dataset.ct);return}
+ var u=e.target.closest("#u-edit");if(u){var us=$("#user-sec");us.hidden=!us.hidden;u.setAttribute("aria-expanded",String(!us.hidden));if(!us.hidden)$("#u-name").focus()}
+});
+
 /* ---------- Nombre de usuario (en la cuenta) ---------- */
 function renderUser(){
  JRX.myProfile().then(function(p){
-  $("#u-cur").textContent=p?"Tu nombre de usuario: @"+p.username:"Todavía no elegiste uno.";
+  $("#u-cur").textContent=p?"@"+p.username+" · ":"Sin nombre de usuario · ";
   $("#u-name").value=p?p.username:"";$("#u-btn").textContent=p?"Cambiar nombre":"Guardar nombre";
+  $("#u-edit").textContent=p?"Cambiar usuario":"Elegir usuario";
  });
 }
 $("#user-form").addEventListener("submit",function(e){
@@ -1657,11 +1672,15 @@ function route(){
  if(p==="cuenta"){
   $("#cuenta-mail").textContent=JRX.user?(JRX.user.email||""):(JRX.enabled?"Ingresá para tener tus guardadas y tus lecturas en todos tus aparatos.":"");
   $("#cuenta-login").hidden=!!JRX.user||!JRX.enabled;$("#logout").hidden=!JRX.user;
-  $("#user-sec").hidden=!JRX.user;if(JRX.user)renderUser();
+  $("#u-cur").hidden=!JRX.user;$("#u-edit").hidden=!JRX.user;
+  if(!JRX.user)$("#user-sec").hidden=true;else renderUser();
   renderGuardadas();
-  $("#team-sec").hidden=!(JRX.enabled&&JRX.admin);
+  var isTeam=!!(JRX.enabled&&JRX.admin);
+  $("#acct-tabs").querySelector('[data-ct="equipo"]').hidden=!isTeam;
+  if(!isTeam)CT="guardadas";
+  acctTab(CT);
   show("cuenta","",TITLES.cuenta);
-  if(JRX.enabled&&JRX.admin&&window.JRAdmin)window.JRAdmin.mount(undefined,$("#cuenta-admin-body"));
+  if(isTeam&&window.JRAdmin)window.JRAdmin.mount(undefined,$("#cuenta-admin-body"));
   return}
  if(p==="admin"&&JRX.enabled){
   if(!JRX.user){try{localStorage.setItem("jr-next","admin")}catch(e){}location.hash="ingresar";return}

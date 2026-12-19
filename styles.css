@@ -1095,3 +1095,20 @@ body.editando .bandcol a{cursor:default}
 .el-dim{opacity:.35;text-decoration:line-through}
 .el-sel{outline:2px dashed var(--lacre);outline-offset:3px}
 body.editando .nat-wrap h1,body.editando .nat-wrap h2,body.editando .nat-wrap h3,body.editando .nat-wrap p,body.editando .nat-wrap li{cursor:text}
+
+/* ---------- Cuenta unificada (v17) ---------- */
+.acct-wrap{max-width:60rem;margin:0 auto;padding:var(--s5) var(--s4) var(--s7)}
+html[data-device="desktop"] .acct-wrap{max-width:68rem}
+.acct-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--s3) var(--s5);padding-bottom:var(--s4);border-bottom:3px solid var(--nogal)}
+.acct-head .page-title{margin:0}
+.acct-who{margin:var(--s2) 0 0;font:400 .9375rem/1.4 var(--f-ui);color:var(--muted);overflow-wrap:anywhere}
+.acct-who #u-cur{color:var(--nogal);font-weight:700}
+.acct-act{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.acct-user{max-width:30rem;padding:var(--s4) 0 0}
+.acct-tabs{position:sticky;top:var(--mast,3rem);z-index:5;background:var(--papel);margin:0 0 var(--s5)}
+#ct-guardadas .note{margin:var(--s4) 0 var(--s3)}
+.team{margin-top:0}
+.adm-msg{position:sticky;top:calc(var(--mast,3rem) + 3.25rem);z-index:4;background:var(--papel);padding:var(--s2) 0}
+.adm-msg p{margin:0}
+.team .atabs{position:static;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+.team .atab{flex:none}

@@ -21,8 +21,12 @@ function load(){
  return Promise.all([JR.adminSubmissions(),JR.adminNotes(),JR.adminIssues(),JR.adminSubscribers().catch(function(){return null}),JR.adminSettings().catch(function(){return null})]).then(function(r){S.subs=r[0]||[];S.notes=r[1]||[];S.issues=r[2]||[];S.suscr=r[3]===null?null:r[3];if(r[4]===null)S.cfg=null;else{S.cfg={};r[4].forEach(function(x){S.cfg[x.key]=x.value})}}).catch(fail);
 }
 function mount(editId,root){
+ var again=S.mounted&&ROOT===(root||null)&&S.who===JR.user.email&&!editId;
  ROOT=root||null;
  $("#admin-mail").textContent=JR.user.email||"";
+ /* ya montado (por ejemplo, la sesión se refrescó): no se pierde la pestaña, el scroll ni lo que se está editando */
+ if(again){if(!S.ed&&!S.sel&&!S.iss)load().then(draw);else draw();return}
+ S.mounted=true;S.who=JR.user.email;
  S.tab="envios";S.sel=null;S.ed=null;S.iss=null;S.msg="";
  box().innerHTML='<p class="note">Cargando…</p>';
  load().then(function(){
@@ -36,7 +40,7 @@ function mount(editId,root){
 function tabsHTML(){
  return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["metricas","Métricas"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
-function msgHTML(){return (S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")}
+function msgHTML(){return (S.err||S.msg)?'<div class="adm-msg">'+(S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")+'</div>':""}
 function enviosHTML(){
  var counts={};S.subs.forEach(function(s){counts[s.estado]=(counts[s.estado]||0)+1});
  var chips='<div class="chips-row"><button class="chip" type="button" data-filtro="" aria-pressed="'+(S.filtro==="")+'">Todas '+S.subs.length+'</button>'+Object.keys(ESTADOS).map(function(k){return '<button class="chip" type="button" data-filtro="'+k+'" aria-pressed="'+(S.filtro===k)+'">'+ESTADOS[k]+' '+(counts[k]||0)+'</button>'}).join("")+'</div>';
@@ -264,8 +268,18 @@ function loadStats(){
  S.stats=undefined;draw();
  return JR.adminNoteStats().then(function(r){S.stats=r||[]},function(){S.stats=null}).then(draw);
 }
+/* pantalla actual (lista, detalle o editor): al cambiar de una a otra se va al tope; al seguir en la misma se conserva la posición */
+function screenKey(){return S.tab+(S.tab==="envios"&&S.sel?":sub:"+S.sel.id:"")+(S.tab==="notas"&&S.ed?":ed:"+(S.ed.id||"nueva"):"")+(S.tab==="numeros"&&S.iss?":iss":"")}
 function draw(){
  var b=box();if(!b)return;
+ var y=window.pageYOffset,key=screenKey(),inList=!(S.sel||S.ed);
+ if(S.lastKey!==undefined&&S.lastKey!==key){
+  /* entrar a un detalle guarda dónde estabas; volver a la lista lo restaura */
+  var wasList=S.lastList;
+  if(!inList&&wasList){S.ret={tab:S.tab,y:y}}
+  y=inList&&S.ret&&S.ret.tab===S.tab?S.ret.y:(inList?y:0);if(inList)S.ret=null;
+ }
+ S.lastKey=key;S.lastList=inList;
  if(S.tab==="notas"&&S.ed)syncEd();
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
@@ -274,13 +288,14 @@ function draw(){
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)setupEditor();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
+ window.scrollTo(0,y);
  if(S.tab==="envios"&&S.sel&&S.sel.archivo&&!S.sel.enlace){
   var id=S.sel.id;JR.adminFileUrl(S.sel.archivo).then(function(u){var a=$("#a-file");if(a&&S.sel&&S.sel.id===id){a.href=u;a.textContent=S.sel.archivo_nombre||"Archivo adjunto"}}).catch(function(){var a=$("#a-file");if(a)a.textContent="No se pudo generar el enlace al archivo"});
  }
 }
 
 /* ---------- acciones ---------- */
-function say(t){S.msg=t;S.err="";draw();window.scrollTo(0,0)}
+function say(t){S.msg=t;S.err="";draw()}
 function parseIssue(v){var p=String(v).split("-");return p.length===2?{vol:+p[0],numero:+p[1]}:{vol:null,numero:null}}
 function noteFromForm(){
  var num=parseIssue($("#n-num").value),body=bodyNow(),words=body.trim()?body.trim().split(/\s+/).length:0;
@@ -744,8 +759,8 @@ document.addEventListener("click",function(e){
  if(t.dataset.act==="dg"){S.dgDays=+t.dataset.d;JR.adminDigest(S.dgDays).then(function(x){S.digest=x;draw()},function(){S.err="No se pudo armar el resumen.";draw()});return}
  if(t.dataset.act==="dg-send"){t.disabled=true;JR.adminSendDigest(S.dgDays||7).then(function(ok){S.msg=ok?"Resumen enviado al mail de avisos del equipo.":"No se pudo enviar: falta configurar los mails (avisos.sql y el ajuste aviso_a).";S.err="";draw()},function(){S.err="No se pudo enviar el resumen.";draw()});return}
  if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}
- if(t.dataset.sub){S.hist=null;S.sel=S.subs.filter(function(s){return s.id===t.dataset.sub})[0]||null;S.msg="";S.err="";draw();window.scrollTo(0,0);return}
- if(t.dataset.note){var n=S.notes.filter(function(x){return x.id===t.dataset.note})[0];if(n){S.ed=Object.assign({_exists:true},n);S.msg="";S.err="";draw();window.scrollTo(0,0)}return}
+ if(t.dataset.sub){S.hist=null;S.sel=S.subs.filter(function(s){return s.id===t.dataset.sub})[0]||null;S.msg="";S.err="";draw();return}
+ if(t.dataset.note){var n=S.notes.filter(function(x){return x.id===t.dataset.note})[0];if(n){S.ed=Object.assign({_exists:true},n);S.msg="";S.err="";draw()}return}
  if(t.dataset.iss){var p=parseIssue(t.dataset.iss),i=S.issues.filter(function(x){return x.vol===p.vol&&x.n===p.numero})[0];if(i){S.iss=Object.assign({_exists:true},i);S.iss.d=dNorm(parseD(S.cfg&&S.cfg["issue:"+i.vol+"-"+i.n]));S.msg="";draw()}return}
  if(t.dataset.mv){
   var ids=pubOrder().map(function(n){return n.id}),ix=ids.indexOf(t.dataset.id);if(ix<0)return;
@@ -835,7 +850,7 @@ document.addEventListener("click",function(e){
   var s2=S.sel,a=author(s2);
   S.tab="notas";S.sel=null;
   S.ed={_exists:false,id:uniqueId(slug(s2.titulo)),titulo:s2.titulo,linea:s2.linea||"Periodismo",nivel:s2.nivel,autor:s2.modo==="nombre"?(a.nombre||""):"",tags:[],min:"",resumen:s2.resumen,cuerpo:"",vol:null,numero:null,publicada:false,submission_id:s2.id};
-  S.msg="Revisá los campos, pegá el texto final y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";draw();window.scrollTo(0,0);return}
+  S.msg="Revisá los campos, pegá el texto final y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";draw();return}
 });
 document.addEventListener("submit",function(e){
  if(e.target.id==="note-form"){
