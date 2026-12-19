@@ -1238,3 +1238,10 @@ html[data-device="desktop"] .send #proc-wrap .flow li{border-top:1px solid var(-
 html[data-device="desktop"] .send #proc-wrap .flow li:last-child{border-bottom:1px solid var(--linea)}
 html[data-device="desktop"] .send #proc-wrap .fn{position:absolute;left:0;top:var(--s4)}
 html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
+/* secciones en columnas angostas (ancho de banda menor al total): título arriba y menos columnas */
+.band-sec{container-type:inline-size}
+@container (max-width:52rem){
+ .band-sec .sec{grid-template-columns:1fr!important;gap:var(--s3)!important}
+ .band-sec .mosaic{grid-template-columns:repeat(min(var(--cols,2),2),minmax(0,1fr))!important}
+}
+@container (max-width:30rem){.band-sec .mosaic{grid-template-columns:1fr!important}}
