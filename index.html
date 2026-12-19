@@ -442,32 +442,36 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
  </div>
 </section>
 
-<!-- ===== CUENTA (incluye guardadas y, para el equipo, el panel) ===== -->
+<!-- ===== CUENTA (guardadas, perfil y, para el equipo, el panel; todo en una sola pantalla con pestañas) ===== -->
 <section id="v-cuenta" data-view="cuenta" hidden>
- <div class="page-wrap">
-  <h1 class="page-title" id="h-cuenta" tabindex="-1">Cuenta</h1>
-  <p class="lead" id="cuenta-mail"></p>
-  <div class="ok-actions"><a class="btn btn-dark" id="cuenta-login" href="#ingresar" hidden>Ingresar</a><button class="btn btn-line" id="logout" type="button" hidden>Salir</button></div>
-  <section class="proc-sec" aria-labelledby="h-guardadas">
-   <h2 id="h-guardadas">Guardadas</h2>
-   <p class="lead" id="g-lead"></p>
-   <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
-   <div class="g-tools" id="g-tools"></div>
-   <ol class="list" id="g-list"></ol>
-   <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
-  </section>
-  <section class="proc-sec" id="user-sec" aria-labelledby="h-user" hidden>
-   <h2 id="h-user">Nombre de usuario</h2>
-   <p id="u-cur"></p>
+ <div class="acct-wrap">
+  <header class="acct-head">
+   <div class="acct-id">
+    <h1 class="page-title" id="h-cuenta" tabindex="-1">Cuenta</h1>
+    <p class="acct-who"><span id="u-cur"></span><span id="cuenta-mail"></span></p>
+   </div>
+   <div class="acct-act"><a class="btn btn-dark sm" id="cuenta-login" href="#ingresar" hidden>Ingresar</a><button class="btn btn-line sm" id="u-edit" type="button" aria-expanded="false" aria-controls="user-sec" hidden>Cambiar usuario</button><button class="btn btn-line sm" id="logout" type="button" hidden>Salir</button></div>
+  </header>
+  <section id="user-sec" class="acct-user" aria-label="Nombre de usuario" hidden>
    <form id="user-form" novalidate>
     <div class="field"><label for="u-name">Nombre de usuario</label><input id="u-name" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="err" id="e-uname" hidden></p><p class="count" style="text-align:left">De 3 a 20 letras, números o guion bajo. Lo ve el equipo en los rankings de lectores; tu mail nunca.</p></div>
     <div class="submit-row"><button class="btn btn-dark" id="u-btn" type="submit">Guardar nombre</button></div>
    </form>
   </section>
- </div>
- <div class="admin team" id="team-sec" hidden>
-  <div class="admin-bar"><h2 class="admin-title">Panel del equipo</h2></div>
-  <div id="cuenta-admin-body"></div>
+  <div class="atabs acct-tabs" id="acct-tabs" role="group" aria-label="Secciones de la cuenta">
+   <button type="button" class="atab" data-ct="guardadas" aria-pressed="true">Guardadas</button>
+   <button type="button" class="atab" data-ct="equipo" aria-pressed="false" hidden>Panel del equipo</button>
+  </div>
+  <section id="ct-guardadas" aria-label="Guardadas">
+   <p class="note" id="g-lead"></p>
+   <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
+   <div class="g-tools" id="g-tools"></div>
+   <ol class="list" id="g-list"></ol>
+   <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
+  </section>
+  <section class="team" id="team-sec" aria-label="Panel del equipo" hidden>
+   <div id="cuenta-admin-body"></div>
+  </section>
  </div>
 </section>
 
