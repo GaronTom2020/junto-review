@@ -51,32 +51,47 @@ JR.init=function(){
 };
 
 /* ---- Público: notas y números publicados (con la forma de data/notes.json) ---- */
+/* Lo público se pide lo menos posible: sin el texto de las notas (se baja de a una al abrirla), con una marca de versión
+   ("v" en site_settings) que dice si cambió algo, y con copia en el aparato mientras nada cambie. */
+var NOTE_COLS="id,linea,nivel,titulo,tags,min,autor,resumen,portada_img,publicada_en,orden,vol,numero";
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function buildPublic(rows,issues,cfg){
+ var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",_b:x.cuerpo!==undefined?1:0,img:x.portada_img||null,pub:x.publicada_en||null,real:true,vol:x.vol,numero:x.numero}});
+ var vols={};
+ (issues||[]).forEach(function(i){
+  var ids=notas.filter(function(n){return n.vol===i.vol&&n.numero===i.n}).map(function(n){return n.id});
+  if(!ids.length)return;
+  var dz=null;try{dz=JSON.parse(cfg["issue:"+i.vol+"-"+i.n]||"null")}catch(e){}
+  (vols[i.vol]=vols[i.vol]||{vol:i.vol,anio:i.anio,numeros:[]}).numeros.push({n:i.n,nombre:i.nombre,fecha:i.fecha||"[FECHA]",pdf:i.pdf||null,notas:ids,d:(dz&&typeof dz==="object")?dz:null});
+ });
+ var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
+ var bios={};Object.keys(cfg).forEach(function(k){if(k.indexOf("bio:")===0&&cfg[k])bios[k.slice(4)]=cfg[k]});
+ var layouts={};Object.keys(cfg).forEach(function(k){if(k.indexOf("layout:")===0){try{var l=JSON.parse(cfg[k]);if(l&&typeof l==="object")layouts[k.slice(7)]=l}catch(e){}}});
+ return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,layouts:layouts,portada:cfg.portada||""};
+}
 JR.loadPublic=function(){
  if(!JR.db)return Promise.resolve(null);
- var notesQ=JR.db.from("notes").select("*").eq("publicada",true).order("orden",{ascending:true,nullsFirst:false}).order("publicada_en",{ascending:false})
-  .then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
- var setQ=JR.db.from("site_settings").select("key,value").then(function(r){return r.error?[]:(r.data||[])},function(){return []});
- return Promise.all([
-  notesQ,
-  JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}),
-  setQ
- ]).then(function(r){
-  if(r[0].error)return null;
-  var cfg={};(r[2]||[]).forEach(function(s){cfg[s.key]=s.value});
-  var rows=r[0].data||[];
-  var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",img:x.portada_img||null,pub:x.publicada_en||null,real:true,vol:x.vol,numero:x.numero}});
-  var vols={};
-  (r[1].data||[]).forEach(function(i){
-   var ids=notas.filter(function(n){return n.vol===i.vol&&n.numero===i.n}).map(function(n){return n.id});
-   if(!ids.length)return;
-   var dz=null;try{dz=JSON.parse(cfg["issue:"+i.vol+"-"+i.n]||"null")}catch(e){}
-   (vols[i.vol]=vols[i.vol]||{vol:i.vol,anio:i.anio,numeros:[]}).numeros.push({n:i.n,nombre:i.nombre,fecha:i.fecha||"[FECHA]",pdf:i.pdf||null,notas:ids,d:(dz&&typeof dz==="object")?dz:null});
+ return JR.db.from("site_settings").select("key,value").then(function(r){return r.error?null:(r.data||[])},function(){return null}).then(function(srows){
+  var cfg={};(srows||[]).forEach(function(s){cfg[s.key]=s.value});
+  var ver=cfg.v||"",cache=lsGet("jr-pub"),age=cache?Date.now()-cache.t:1e12;
+  /* sin red: se muestra lo último que se vio */
+  if(!srows&&cache&&cache.n)return buildPublic(cache.n,cache.i,cache.c||{});
+  /* nada cambió desde la última vez: no se vuelven a pedir las notas */
+  if(srows&&cache&&cache.n&&ver&&cache.v===ver&&age<30*60*1000)return buildPublic(cache.n,cache.i,cfg);
+  if(srows&&cache&&cache.n&&!ver&&age<5*60*1000)return buildPublic(cache.n,cache.i,cfg);
+  var qn=function(cols){return JR.db.from("notes").select(cols).eq("publicada",true).order("orden",{ascending:true,nullsFirst:false}).order("publicada_en",{ascending:false})};
+  var notesQ=qn(NOTE_COLS).then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
+  return Promise.all([notesQ,JR.db.from("issues").select("vol,n,anio,nombre,fecha,pdf").order("vol",{ascending:false}).order("n",{ascending:false})]).then(function(r){
+   if(r[0].error)return cache&&cache.n?buildPublic(cache.n,cache.i,cache.c||{}):null;
+   var rows=r[0].data||[],iss=r[1].data||[];
+   if(rows.length&&rows[0].cuerpo===undefined)lsSet("jr-pub",{t:Date.now(),v:ver,n:rows,i:iss,c:cfg});
+   return buildPublic(rows,iss,cfg);
   });
-  var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
-  var bios={};Object.keys(cfg).forEach(function(k){if(k.indexOf("bio:")===0&&cfg[k])bios[k.slice(4)]=cfg[k]});
-  var layouts={};Object.keys(cfg).forEach(function(k){if(k.indexOf("layout:")===0){try{var l=JSON.parse(cfg[k]);if(l&&typeof l==="object")layouts[k.slice(7)]=l}catch(e){}}});
-  return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,layouts:layouts,portada:cfg.portada||""};
  }).catch(function(){return null});
+};
+JR.noteBodies=function(ids){
+ return JR.db.from("notes").select("id,cuerpo").in("id",ids).eq("publicada",true).then(function(r){var m={};if(!r.error)(r.data||[]).forEach(function(x){m[x.id]=x.cuerpo||""});return m},function(){return {}});
 };
 JR.adminSetting=function(key,value){return JR.db.from("site_settings").upsert({key:key,value:value},{onConflict:"key"}).then(need)};
 JR.adminSettings=function(){return JR.db.from("site_settings").select("key,value").then(need)};
@@ -127,10 +142,18 @@ JR.myProfile=function(){if(!JR.user)return Promise.resolve(null);return JR.db.fr
 JR.usernameAvailable=function(n){return JR.db.rpc("username_available",{p_name:n}).then(need)};
 JR.setUsername=function(n){return JR.db.from("profiles").upsert({user_id:JR.user.id,username:n},{onConflict:"user_id"}).then(function(r){if(r.error){if(r.error.code==="23505")throw new Error("en_uso");throw r.error}})};
 function viewerId(){try{var v=localStorage.getItem("jr-vid");if(!v||v.length<8){v=uuid();localStorage.setItem("jr-vid",v)}return v}catch(e){return uuid()}}
-JR.recordView=function(id){return JR.db.rpc("record_view",{p_note:id,p_viewer:viewerId()}).then(function(){},function(){})};
+JR.recordView=function(id){
+ var d=new Date().toISOString().slice(0,10),m=lsGet("jr-vd")||{};
+ if(m[id]===d)return Promise.resolve();   /* una vez por nota y por día alcanza */
+ m[id]=d;Object.keys(m).forEach(function(k){if(m[k]!==d)delete m[k]});lsSet("jr-vd",m);
+ return JR.db.rpc("record_view",{p_note:id,p_viewer:viewerId()}).then(function(){},function(){});
+};
 JR.recordRead=function(id,done){if(!JR.user)return Promise.resolve(false);return JR.db.rpc("record_read",{p_note:id,p_completed:!!done}).then(function(r){return r.error?false:r.data===true},function(){return false})};
 JR.myReads=function(){if(!JR.user)return Promise.resolve([]);return JR.db.from("note_reads").select("note_id").eq("completed",true).then(function(r){return r.error?[]:(r.data||[]).map(function(x){return x.note_id})},function(){return []})};
-JR.stats=function(){return JR.db.rpc("note_stats").then(function(r){var m={};if(!r.error)(r.data||[]).forEach(function(x){m[x.note_id]={lectores:+x.lectores||0,likes:+x.likes||0}});return m},function(){return {}})};
+JR.stats=function(){
+ try{var c=JSON.parse(sessionStorage.getItem("jr-st")||"null");if(c&&Date.now()-c.t<10*60*1000)return Promise.resolve(c.m)}catch(e){}
+ return JR.db.rpc("note_stats").then(function(r){var m={};if(!r.error){(r.data||[]).forEach(function(x){m[x.note_id]={lectores:+x.lectores||0,likes:+x.likes||0}});try{sessionStorage.setItem("jr-st",JSON.stringify({t:Date.now(),m:m}))}catch(e){}}return m},function(){return {}});
+};
 JR.myLikes=function(){if(!JR.user)return Promise.resolve([]);return JR.db.from("note_likes").select("note_id").then(function(r){return r.error?[]:(r.data||[]).map(function(x){return x.note_id})},function(){return []})};
 JR.setLike=function(id,on){
  var q=on?JR.db.from("note_likes").insert({user_id:JR.user.id,note_id:id}):JR.db.from("note_likes").delete().eq("note_id",id);
@@ -174,4 +197,10 @@ JR.adminSendMail=function(row){return JR.db.from("outbox").insert(row).select("e
 JR.adminOutboxBySubject=function(asunto){return JR.db.rpc("outbox_live",{p_asunto:asunto}).then(function(r){return r.error?JR.db.from("outbox").select("para,estado").eq("asunto",asunto).then(need):r.data})};
 JR.adminIssues=function(){return JR.db.from("issues").select("*").order("vol",{ascending:false}).order("n",{ascending:false}).then(need)};
 JR.adminSaveIssue=function(row){return JR.db.from("issues").upsert(row,{onConflict:"vol,n"}).then(need)};
+/* cada cambio público del equipo actualiza la marca de versión: así los lectores vuelven a pedir las notas solo cuando hace falta */
+function bump(){return JR.db.from("site_settings").upsert({key:"v",value:String(Date.now())},{onConflict:"key"}).then(function(){},function(){})}
+["adminSetting","adminSaveNote","adminReorder","adminAssign","adminDeleteNote","adminDeleteIssue","adminSaveIssue"].forEach(function(n){
+ var f=JR[n];if(!f)return;
+ JR[n]=function(){return f.apply(JR,arguments).then(function(r){return bump().then(function(){return r})})};
+});
 })();
