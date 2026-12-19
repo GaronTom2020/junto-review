@@ -913,16 +913,16 @@ function bubUpdate(){
   var r=s.getRangeAt(0).getBoundingClientRect();if(!r.width&&!r.height){el.hidden=true;return}
   el.hidden=false;
   [].forEach.call(el.querySelectorAll("[data-bc]"),function(b){var st={b:"bold",i:"italic",u:"underline",s:"strikeThrough"}[b.dataset.bc],on=false;try{on=!!st&&document.queryCommandState(st)}catch(x){}b.setAttribute("aria-pressed",String(on))});
-  var bw=el.offsetWidth,bh=el.offsetHeight,touch=document.documentElement.dataset.input==="touch";
+  var bw=el.offsetWidth,bh=el.offsetHeight,touch=isTouch(),nav=touch?72:8,minTop=touch?64:8;
   /* en pantallas táctiles el menú del sistema aparece arriba de la selección: la barra va abajo */
   var top=touch?r.bottom+14:r.top-bh-8;
-  if(top<8)top=r.bottom+10;
-  top=Math.max(8,Math.min(top,innerHeight-bh-8));
+  top=Math.max(minTop,Math.min(top,innerHeight-bh-nav));
   var left=Math.max(8,Math.min(r.left+r.width/2-bw/2,innerWidth-bw-8));
   el.style.top=top+"px";el.style.left=left+"px";
  },touchLag());
 }
-function touchLag(){return document.documentElement.dataset.input==="touch"?180:30}
+function isTouch(){return document.documentElement.dataset.input==="touch"||document.documentElement.dataset.device==="mobile"||matchMedia("(pointer:coarse)").matches}
+function touchLag(){return isTouch()?180:30}
 document.addEventListener("selectionchange",bubUpdate);
 addEventListener("scroll",function(){var el=$("#wys-bubble");if(el&&!el.hidden)bubUpdate()},{passive:true});
 
