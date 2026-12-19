@@ -896,7 +896,7 @@ document.addEventListener("input",function(e){
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="n-titulo")e.preventDefault()});
 document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("#wys-tb button,#wys-bubble button,#ins-panel button,#wys-ctx button,.deco-pick"))e.preventDefault()});
 /* barra flotante sobre lo seleccionado (como en Google Docs, Notas o WhatsApp) */
-var BUB=[["b","<b>N</b>","Negrita"],["i","<i>C</i>","Cursiva"],["u","<u>S</u>","Subrayado"],["s","<s>T</s>","Tachado"],["a","Enlace","Enlace"],["h","Título","Título 1"],["h3","Subtítulo","Título 2"],["q","Cita","Cita"],["l","Lista","Lista con viñetas"]];
+var BUB=[["b","<b>N</b>","Negrita"],["i","<i>C</i>","Cursiva"],["u","<u>S</u>","Subrayado"],["s","<s>T</s>","Tachado"],["a","Enlace","Enlace"],["h","Título","Título 1"],["h3","Sub","Título 2"],["q","Cita","Cita"],["l","Lista","Lista con viñetas"]];
 var bubT=0;
 function bubble(){
  var el=$("#wys-bubble");

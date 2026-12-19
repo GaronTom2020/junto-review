@@ -1126,7 +1126,7 @@ html[data-device="mobile"] .adm-row .ar-s{grid-row:auto;grid-column:1;align-self
 .wys-bubble{position:fixed;z-index:90;display:flex;gap:1px;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;background:var(--nogal);padding:3px;box-shadow:0 4px 14px rgba(42,31,23,.35)}
 .wys-bubble[hidden]{display:none}
 .wys-bubble::-webkit-scrollbar{display:none}
-.wys-bubble button{flex:none;min-width:2.5rem;min-height:2.5rem;padding:0 .7rem;background:transparent;border:0;color:var(--papel);font:700 .875rem/1 var(--f-ui);cursor:pointer}
+.wys-bubble button{flex:none;min-width:2.25rem;min-height:2.5rem;padding:0 .42rem;background:transparent;border:0;color:var(--papel);font:700 .8125rem/1 var(--f-ui);cursor:pointer}
 .wys-bubble button:hover,.wys-bubble button:focus-visible{background:var(--cuero)}
 .wys-bubble button[aria-pressed="true"]{background:var(--salvia);color:var(--nogal)}
 /* editor en el celular: una sola barra deslizable, sin rótulos ni ayuda para el mouse */
