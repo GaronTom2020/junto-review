@@ -1112,3 +1112,5 @@ html[data-device="desktop"] .acct-wrap{max-width:68rem}
 .adm-msg p{margin:0}
 .team .atabs{position:static;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
 .team .atab{flex:none}
+html[data-device="mobile"] .adm-row{grid-template-columns:1fr;justify-items:start}
+html[data-device="mobile"] .adm-row .ar-s{grid-row:auto;grid-column:1;align-self:start;margin-top:var(--s2)}
