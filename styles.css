@@ -1046,3 +1046,14 @@ body.editando .bandcol a{cursor:default}
 .lienzo-bar textarea[data-bo]{min-height:2.25rem;width:14rem;padding:.3rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui)}
 .lienzo-bar input[data-bo]{min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui);max-width:13rem}
 .lienzo-bar select[data-bo]{min-height:2.25rem;padding:.2rem .5rem;border:1px solid var(--nogal);background:#fff;font:400 .8125rem var(--f-ui);max-width:12rem}
+/* bandas propias de cada página: envoltorio con capa de elementos encima */
+.bandcol>.page-wrap:not(.nat-wrap),.bandcol>.send:not(.nat-wrap),.bandcol>.about:not(.nat-wrap){display:none}
+.nat-wrap{position:relative}
+.nat-wrap.page-wrap{padding-top:var(--s5);padding-bottom:var(--s3)}
+.nat-wrap.nat-full{max-width:none!important}
+.nat-ov{position:absolute;inset:0;pointer-events:none;z-index:3}
+.nat-ov .cv-wrap{max-width:none;padding:0;height:100%}
+.nat-ov .cv{height:100%;overflow:visible;pointer-events:none}
+.nat-ov .cv.edit{background:none;outline:0}
+.nat-ov .ci{pointer-events:auto}
+.nat-ov .ci a.ci-in{pointer-events:auto}
