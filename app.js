@@ -1397,7 +1397,7 @@ function layoutPage(pg,bands,edit){
   var span=cvCw(b.cw);if(col+span>12){col=0;row++}
   var pos=function(el,r2){el.style.gridColumn=(col+1)+" / span "+span;el.style.gridRow=String(r2)};
   var r0=row*2+1;
-  if(edit){var strip=document.createElement("div");strip.className="bnd-strip";strip.dataset.band=b.id;strip.style.order=cvOrder(i,1);pos(strip,r0);sec.appendChild(strip)}
+  if(edit){var strip=document.createElement("div");strip.className="bnd-strip";strip.draggable=true;strip.title="Arrastrá para mover esta banda; soltala a un costado de otra para armar columnas";strip.dataset.band=b.id;strip.style.order=cvOrder(i,1);pos(strip,r0);sec.appendChild(strip)}
   if(b.k==="lienzo"){
    var z=document.createElement("div");z.className="cv-zone";z.dataset.band=b.id;z.style.order=cvOrder(i,2);
    if(b.bg)z.style.background="var(--"+b.bg+")";z.classList.toggle("full",!!b.full);pos(z,r0+1);sec.appendChild(z);zones[b.id]=z;
@@ -1406,7 +1406,7 @@ function layoutPage(pg,bands,edit){
    pos(sz,r0+1);sec.appendChild(sz);zones[b.id]=sz;fillSec(b,sz,edit);
   }else{
    var els=(groups[b.n]||[]).slice().sort(function(a,c){return (+a.dataset.i0)-(+c.dataset.i0)});
-   var w=document.createElement("div");w.className="nat-wrap"+(pc?" "+pc:"")+(b.full?" nat-full":"")+(b.hide&&!edit?" bnd-off":"");w.dataset.band=b.id;w.style.order=cvOrder(i,2);
+   var w=document.createElement("div");w.className="nat-wrap"+(pc?" "+pc:"")+(b.full?" nat-full":"")+(b.hide?" bnd-off":"");w.dataset.band=b.id;w.style.order=cvOrder(i,2);
    els.forEach(function(e){w.appendChild(e)});
    var oi=b.ov||b.items||[];
    if(edit||oi.length){var d=document.createElement("div");d.className="nat-ov";d.innerHTML=canvasHTML({id:b.id,items:oi},edit);w.appendChild(d);hydrate(d)}

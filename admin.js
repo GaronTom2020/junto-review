@@ -398,8 +398,7 @@ function ctxUpdate(){
  if(isMath&&blk)h+='<button class="btn btn-line sm" type="button" data-ctx="eqn">'+(target.getAttribute("data-eq")?"Número: ("+target.getAttribute("data-eq")+")":"Numerar")+'</button>';
  if(isDeco||(isMath&&blk))h+=grp("al",target.getAttribute("data-align")||"centro",[["izquierda","Izquierda"],["centro","Centro"],["derecha","Derecha"]]);
  if(cl.contains("fig")){var cw=+target.getAttribute("data-w")||100;
-  h+='<span class="ctx-g" role="group" aria-label="Tamaño de la imagen"><button class="btn btn-line sm" type="button" data-ctx="fw-">Achicar</button><span class="tb-l" aria-live="polite">'+cw+'%</span><button class="btn btn-line sm" type="button" data-ctx="fw+">Agrandar</button></span>'+
-  grp("fw",String(cw),[["30","30%"],["50","50%"],["75","75%"],["100","Ancho completo"]])+
+  h+='<span class="tb-l" aria-live="polite">Ancho '+cw+'% · tirá de las esquinas</span>'+grp("fw",String(cw),[["30","30%"],["50","50%"],["75","75%"],["100","Ancho completo"]])+
   grp("al",target.getAttribute("data-align")||"centro",[["izquierda","Izquierda"],["centro","Centro"],["derecha","Derecha"]]);}
  if(isDeco)h+=grp("sz",target.getAttribute("data-size")||"mediano",[["chico","Chico"],["mediano","Mediano"],["grande","Grande"]]);
  if(tbl&&JRWys.inside("td,th"))h+='<button class="btn btn-line sm" type="button" data-ctx="row+">Agregar fila</button><button class="btn btn-line sm" type="button" data-ctx="row-">Quitar fila</button><button class="btn btn-line sm" type="button" data-ctx="col+">Agregar columna</button><button class="btn btn-line sm" type="button" data-ctx="col-">Quitar columna</button>';
