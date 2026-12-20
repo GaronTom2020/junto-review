@@ -1313,3 +1313,23 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .item input[type=text]:hover,.item input[type=text]:focus{background:transparent}
 .item input[type=text]:focus{outline:0;box-shadow:inset 0 -2px 0 var(--nogal)}
 .items{gap:0}
+/* pestañas de la columna del editor: Material del envío / Datos de la nota */
+.stabs{display:flex;border-bottom:2px solid var(--nogal);margin:0 0 var(--s4)}
+.stabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:.35rem;padding:.7rem .5rem;background:none;border:0;font:700 .72rem/1.2 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.stabs button:hover{color:var(--nogal)}
+.stabs button.on{background:var(--nogal);color:var(--papel)}
+.stabs button:focus-visible{outline:3px solid var(--lacre);outline-offset:-3px}
+.st-badge{font-style:normal;background:var(--lacre);color:#fff;border-radius:9px;padding:1px 6px;font-size:.65rem}
+.mat-panel[hidden],.st-datos[hidden]{display:none}
+.mat-panel{border:1px solid var(--nogal);background:var(--papel)}
+.mat-g{padding:.5rem .75rem .2rem;font:700 .65rem/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--lacre);border-top:1px solid var(--linea)}
+.mat-g:first-child{border-top:0}
+.mat-r{display:flex;align-items:center;gap:.6rem;padding:.4rem .75rem;font:400 .8125rem/1.3 var(--f-ui)}
+.mat-th{flex:none;width:2.5rem;height:1.9rem;background:var(--musgo) center/cover no-repeat}
+.mat-th.v{background:var(--lacre)}.mat-th.t{background:#1d1d1d}
+.mat-t{flex:1;min-width:0}
+.mat-t small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mat-i{flex:none;border:1px solid var(--nogal);background:var(--papel);color:var(--nogal);font:700 .68rem var(--f-ui);padding:.35rem .6rem;cursor:pointer}
+.mat-i:hover{background:var(--nogal);color:var(--papel)}
+.mat-s{flex:none;font:700 .62rem var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--musgo)}
+.mat-f{margin:0;padding:.6rem .75rem;border-top:1px solid var(--linea);font:400 .75rem/1.4 var(--f-ui);color:var(--muted)}
