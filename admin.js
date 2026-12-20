@@ -60,7 +60,7 @@ function detailHTML(s){
  var m=s.material||{},mat="";
  if(m.texto)mat+='<div><b>Texto:</b> '+esc(m.texto)+'</div>';
  if(m.portada)mat+='<div><b>Portada:</b> <a class="a-mat" data-path="'+esc(m.portada.path)+'" href="#" target="_blank" rel="noopener">'+esc(m.portada.nombre||"portada")+'</a>'+(m.portada.etiqueta?' · '+esc(m.portada.etiqueta):'')+'</div>';
- (m.imagenes||[]).forEach(function(i,k){mat+='<div><b>Imagen '+(i.n||k+1)+':</b> <a class="a-mat" data-path="'+esc(i.path)+'" href="#" target="_blank" rel="noopener">'+esc(i.nombre||"imagen")+'</a>'+(i.etiqueta?' · '+esc(i.etiqueta):'')+'</div>'});
+ (m.imagenes||[]).forEach(function(i,k){mat+='<div><b>Figura '+(i.n||k+1)+':</b> <a class="a-mat" data-path="'+esc(i.path)+'" href="#" target="_blank" rel="noopener">'+esc(i.nombre||"imagen")+'</a>'+(i.etiqueta?' · '+esc(i.etiqueta):'')+'</div>'});
  (m.enlaces||[]).forEach(function(l){var u=typeof l==="string"?((l.match(/https?:\/\/\S+/)||[""])[0]):l.url,t=typeof l==="string"?l:l.url;mat+='<div>'+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+'</a>':esc(t))+(l.etiqueta?' · '+esc(l.etiqueta):'')+'</div>'});
  if(m.donde)mat+='<div><b>Dónde va cada una:</b> '+esc(m.donde)+'</div>';
  var texto=s.enlace?'<a href="'+esc(s.enlace)+'" target="_blank" rel="noopener">'+esc(s.enlace)+'</a>':(s.archivo?'<a id="a-file" href="#" target="_blank" rel="noopener">'+esc(s.archivo_nombre||"Archivo adjunto")+' (generando enlace…)</a>':"—");

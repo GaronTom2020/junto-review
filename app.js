@@ -1577,7 +1577,7 @@ function validate(){
 });
 /* ---- Área de trabajo del envío: archivos y enlaces, cada uno con su clasificación y su descripción ---- */
 var WORK=[],wid=0;
-var KINDS={texto:"Texto principal / nota",portada:"Imagen de portada",imagen:"Imagen dentro del texto",enlace:"Video o enlace"};
+var KINDS={texto:"Texto principal / nota",portada:"Imagen de portada",imagen:"Figura del texto",enlace:"Video o enlace"};
 var MAXF=5*1024*1024;
 function isImg(f){return /^image\/(jpeg|png|webp)$/.test(f.type)}
 function isDoc(f){return /\.(docx|pdf)$/i.test(f.name)}
@@ -1615,10 +1615,11 @@ function drawWork(){
  ul.innerHTML=WORK.map(function(it){
   var opts=it.file?(isDoc(it.file)?["texto"]:["portada","imagen"]):["texto","enlace"];
   var num=it.kind==="imagen"?++n:0;
-  var ph={texto:"Descripción (opcional)",portada:"Descripción o pie de la portada",imagen:"Pie de foto y dónde va en el texto",enlace:"Qué es y dónde va (por ejemplo: entrevista completa, después de la introducción)"}[it.kind];
-  return '<li class="item" data-k="'+it.kind+'"><div class="it-top"><span class="it-n">'+(num?'Imagen '+num:KINDS[it.kind])+'</span><span class="it-name">'+esc(it.file?it.file.name:it.url)+'</span>'+
-   '<select data-w="kind" data-id="'+it.id+'" aria-label="Clasificación de '+esc(it.file?it.file.name:it.url)+'">'+opts.map(function(k){return '<option value="'+k+'"'+(k===it.kind?' selected':'')+'>'+KINDS[k]+'</option>'}).join("")+'</select>'+
-   '<button class="btn btn-line sm" type="button" data-w="del" data-id="'+it.id+'" aria-label="Quitar">Quitar</button></div>'+
+  var ph={texto:"Descripción (opcional)",portada:"Descripción o pie de la portada",imagen:"Pie de figura y dónde va",enlace:"Qué es y dónde va"}[it.kind];
+  var nm=it.file?it.file.name:it.url;
+  return '<li class="item" data-k="'+it.kind+'"><div class="it-top"><span class="it-n">'+(num?'Figura '+num:KINDS[it.kind])+'</span><span class="it-name" title="'+esc(nm)+'">'+esc(nm)+'</span>'+
+   '<select data-w="kind" data-id="'+it.id+'" aria-label="Clasificación de '+esc(nm)+'">'+opts.map(function(k){return '<option value="'+k+'"'+(k===it.kind?' selected':'')+'>'+KINDS[k]+'</option>'}).join("")+'</select>'+
+   '<button class="it-x" type="button" data-w="del" data-id="'+it.id+'" aria-label="Quitar '+esc(nm)+'" title="Quitar">×</button></div>'+
    '<input type="text" data-w="label" data-id="'+it.id+'" maxlength="300" value="'+esc(it.label)+'" placeholder="'+ph+'" aria-label="Descripción"></li>';
  }).join("");
  validate();
@@ -1658,7 +1659,7 @@ function collect(){
 function adminLink(d){return baseUrl()+"#responder/"+b64u({n:d.track,e:d.email,nm:d.modo==="nombre"?d.nombre:"",t:d.titulo,v:d.nivel})}
 function matText(d){
  var o=[];if(d.tlabel)o.push("Texto: "+d.tlabel);if(d.portada)o.push("Portada: "+d.portada.name+(d.portadaLabel?" ("+d.portadaLabel+")":""));
- (d.imgs||[]).forEach(function(f,i){o.push("Imagen "+(i+1)+": "+f.name+((d.imgLabels||[])[i]?" ("+d.imgLabels[i]+")":""))});
+ (d.imgs||[]).forEach(function(f,i){o.push("Figura "+(i+1)+": "+f.name+((d.imgLabels||[])[i]?" ("+d.imgLabels[i]+")":""))});
  (d.links||[]).forEach(function(l){o.push(l.url+(l.etiqueta?" ("+l.etiqueta+")":""))});
  return o.join(". ")||"—";
 }

@@ -1300,9 +1300,16 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .add-link .btn{min-height:3rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .items{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3)}
-.item{display:grid;gap:var(--s2);padding:var(--s3);border:1px solid var(--linea);background:var(--papel)}
-.it-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
-.it-n{font:700 .75rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--lacre);min-width:7rem}
-.it-name{flex:1 1 10rem;min-width:0;overflow-wrap:anywhere;font:400 .9375rem/1.3 var(--f-ui)}
-.item select{width:auto;min-height:2.5rem;padding:.3rem 2rem .3rem .6rem}
-.item input[type=text]{min-height:2.5rem}
+.item{display:grid;gap:.15rem;padding:.5rem 0;border-bottom:1px solid var(--linea)}
+.it-top{display:flex;align-items:center;gap:var(--s3)}
+.it-n{flex:none;width:8.5rem;font:700 .6875rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--lacre)}
+.it-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 .9375rem/1.3 var(--f-ui)}
+.item select{flex:none;width:auto;min-height:0;padding:.15rem 2rem .15rem .2rem;border:0;background-color:transparent;font:400 .8125rem var(--f-ui);color:var(--muted);box-shadow:none}
+.item select:hover,.item select:focus{background-color:transparent;color:var(--nogal)}
+.it-x{flex:none;width:1.5rem;height:1.5rem;padding:0;border:0;background:none;color:var(--muted);font:400 1.25rem/1 var(--f-ui);cursor:pointer;border-radius:50%}
+.it-x:hover{background:var(--nogal);color:var(--papel)}
+.it-x:focus-visible{outline:2px solid var(--lacre)}
+.item input[type=text]{min-height:0;padding:.2rem 0 .2rem 9.5rem;border:0;background:transparent;font:400 .8125rem/1.4 var(--f-ui);box-shadow:none;border-radius:0}
+.item input[type=text]:hover,.item input[type=text]:focus{background:transparent}
+.item input[type=text]:focus{outline:0;box-shadow:inset 0 -2px 0 var(--nogal)}
+.items{gap:0}
