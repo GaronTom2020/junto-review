@@ -259,13 +259,14 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
      <p class="count" style="text-align:left;margin:0">Soltá acá tus archivos o agregá enlaces, y clasificá cada uno: texto principal, portada, figuras del texto (se numeran solas) o videos y enlaces. Cada ítem admite una descripción.</p>
      <div class="drop" id="drop" tabindex="0" role="button" aria-labelledby="work-l" aria-describedby="drop-h">
       <p class="drop-t">Arrastrá archivos hasta acá</p>
-      <p class="count" id="drop-h" style="text-align:center">o <button type="button" class="linkbtn" id="drop-pick">elegilos de tu equipo</button>. Word (.docx) o PDF para el texto; JPG, PNG o WebP para imágenes. Hasta 5 MB cada uno.</p>
-      <input id="f-files" type="file" multiple hidden accept=".docx,.pdf,image/jpeg,image/png,image/webp">
+      <p class="count" id="drop-h" style="text-align:center">o <button type="button" class="linkbtn" id="drop-pick">elegilos de tu equipo</button>. El texto se presenta en <b>Word (.docx)</b>; las imágenes, en JPG, PNG o WebP. Hasta 5 MB cada uno.</p>
+      <input id="f-files" type="file" multiple hidden accept=".docx,image/jpeg,image/png,image/webp">
      </div>
      <div class="add-link"><label class="sr" for="f-newlink">Enlace</label><input id="f-newlink" type="url" inputmode="url" placeholder="https://… (documento de Google, video, fuente)" autocomplete="off"><button class="btn btn-line" type="button" id="add-link">Agregar enlace</button></div>
-     <p class="count" style="text-align:left;margin:0">Recomendamos Word (.docx): el equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces, tablas e imágenes. Si escribís en LaTeX, exportalo a Word o a PDF.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Formato de presentación: Word (.docx).</b> El equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces, tablas, ecuaciones e imágenes incluidas. Si escribís en LaTeX o en otro programa, exportalo a Word.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Imágenes que no están dentro del Word:</b> subilas acá como figuras e indicá su ubicación en el texto escribiendo entre llaves, en el lugar exacto, <code>{Figura N, pie de la foto}</code>. Por ejemplo: <code>{Figura 2, Plenario de la Cámara de Diputados, 2024}</code>. El número es el que ves en cada figura de la lista.</p>
      <ul class="items" id="items" aria-live="polite"></ul>
-     <p class="err" id="e-texto" hidden>Falta el texto principal: subí un .docx o .pdf, o agregá el enlace y marcalo como «Texto principal».</p>
+     <p class="err" id="e-texto" hidden>Falta el texto principal: subí el Word (.docx), o agregá el enlace y marcalo como «Texto principal».</p>
      <p class="note" id="work-msg" role="status" hidden></p>
     </div>
     <fieldset class="levels">
@@ -364,6 +365,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
     <div><dt>Extensión máxima</dt><dd>24 páginas, <b>incluidas las referencias</b>.</dd></div>
     <div><dt>Referencias</dt><dd>Formato APA, 7.ª edición.</dd></div>
+    <div><dt>Formato de presentación</dt><dd>Word (.docx). Las figuras que no estén en el Word se indican con <code>{Figura N, pie de la foto}</code> en el lugar del texto.</dd></div>
    </dl>
   </div>
   <div>
