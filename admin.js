@@ -135,15 +135,32 @@ function placeFigures(text,sb,say){
   return {text:out,placed:placed,missing:missing,total:nums.length};
  });
 }
+function linkKind(u){return /(youtube\.com|youtu\.be|vimeo\.com)/i.test(u)?"video":/(x|twitter)\.com\/[^\s]+\/status\//i.test(u)?"tweet":"otro"}
+var EMB_RE=/\{\s*(Video|Tweet|Tuit)\s+(\d+)\s*(?:[,:;]\s*([^}]*))?\}/gi;
+function subLinks(sb){return ((sb&&sb.material&&sb.material.enlaces)||[]).map(function(l){return typeof l==="string"?{url:(l.match(/https?:\/\/\S+/)||[""])[0],etiqueta:""}:l}).filter(function(l){return /^https:\/\//.test(l.url||"")})}
+/* {Video N, pie} y {Tweet N, pie}: el N cuenta por separado entre los videos y los tuits del envío, en el orden en que se cargaron */
+function placeEmbeds(text,sb){
+ var L=subLinks(sb),vids=L.filter(function(l){return linkKind(l.url)==="video"}),tws=L.filter(function(l){return linkKind(l.url)==="tweet"}),used={},missing=[],placed=0;
+ var out=text.replace(EMB_RE,function(m,k,n,c){
+  var isT=/^(tweet|tuit)$/i.test(k),l=(isT?tws:vids)[+n-1];
+  if(!l){missing.push((isT?"Tweet ":"Video ")+n);return m}
+  used[l.url]=1;placed++;
+  var cap=((c||"").trim()||l.etiqueta||"").replace(/\n/g," ");
+  return "\n\n"+(cap?cap+"\n\n":"")+(isT?"@tuit ":"@video ")+l.url+"\n\n";
+ }).replace(/\n{3,}/g,"\n\n").trim();
+ return {text:out,placed:placed,missing:missing,used:used};
+}
 function placeNow(){
- var m=$("#img-msg"),sb=subFigs(S.ed),txt=bodyNow();
- if(!sb){m.textContent="Esta nota no viene de un envío con figuras.";return Promise.resolve()}
- if(!FIG_RE.test(txt)){FIG_RE.lastIndex=0;m.textContent="No hay marcas {Figura N, pie} en el texto.";return Promise.resolve()}
- FIG_RE.lastIndex=0;
+ var m=$("#img-msg"),sb=S.subs.filter(function(x){return S.ed&&x.id===S.ed.submission_id})[0],txt=bodyNow();
+ if(!sb||!(subFigs(S.ed)||subLinks(sb).length)){m.textContent="Esta nota no viene de un envío con figuras, videos o enlaces.";return Promise.resolve()}
+ FIG_RE.lastIndex=0;EMB_RE.lastIndex=0;
+ var hasF=FIG_RE.test(txt);FIG_RE.lastIndex=0;var hasE=EMB_RE.test(txt);EMB_RE.lastIndex=0;
+ if(!hasF&&!hasE){m.textContent="No hay marcas {Figura N, pie}, {Video N, pie} o {Tweet N, pie} en el texto.";return Promise.resolve()}
  return placeFigures(txt,sb,function(t){m.textContent=t}).then(function(r){
-  setBody(r.text);updatePrev();
-  m.textContent="Figuras colocadas: "+r.placed+(r.missing.length?". Sin imagen en el envío para: Figura "+r.missing.join(", Figura ")+" (las marcas quedaron como estaban).":".");
- }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las figuras."});
+  var e=placeEmbeds(r.text,sb);setBody(e.text);updatePrev();
+  var miss=r.missing.map(function(n){return "Figura "+n}).concat(e.missing);
+  m.textContent="Colocadas: "+r.placed+" figura(s), "+e.placed+" video(s) o tuit(s)"+(miss.length?". Sin material en el envío para: "+miss.join(", ")+" (esas marcas quedaron como estaban).":".");
+ }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las marcas."});
 }
 /* Al publicar un envío como nota: importa el Word, pone la portada, convierte las figuras con marca y suma videos y enlaces */
 function autoNote(s2,ed){
@@ -168,9 +185,9 @@ function autoNote(s2,ed){
  });
  p=p.then(function(){
   var en=(m.enlaces||[]).map(function(l){return typeof l==="string"?{url:(l.match(/https?:\/\/\S+/)||[""])[0],etiqueta:""}:l}).filter(function(l){return /^https:\/\//.test(l.url||"")});
-  if(!en.length)return;
+  var pe=placeEmbeds(ed.cuerpo||"",s2);ed.cuerpo=pe.text;if(pe.placed)log.push(pe.placed+" video(s) o tuit(s) en su lugar");
   var vids=[],tuits=[],otros=[],body=ed.cuerpo||"";
-  en.forEach(function(l){if(body.indexOf(l.url)>=0)return;if(/(youtube\.com|youtu\.be|vimeo\.com)/i.test(l.url))vids.push(l);else if(/(x|twitter)\.com\/[^\s]+\/status\//i.test(l.url))tuits.push(l);else otros.push(l)});
+  en.forEach(function(l){if(pe.used[l.url]||body.indexOf(l.url)>=0)return;if(linkKind(l.url)==="video")vids.push(l);else if(linkKind(l.url)==="tweet")tuits.push(l);else otros.push(l)});
   var add=[];
   vids.forEach(function(l){if(l.etiqueta)add.push(l.etiqueta.replace(/\n/g," "));add.push("@video "+l.url)});
   tuits.forEach(function(l){add.push("@tuit "+l.url)});
@@ -249,7 +266,7 @@ function editorHTML(n){
   tbGroup("Texto",tb("b","<b>N</b>","Negrita")+tb("i","<i>C</i>","Cursiva")+tb("u","<u>S</u>","Subrayado")+tb("s","<s>T</s>","Tachado")+tb("a","Enlace"))+
   tbGroup("Párrafo",tb("h","Título 1")+tb("h3","Título 2")+tb("h4","Título 3")+tb("h5","Título 4")+tb("q","Cita")+tb("l","Lista")+tb("o","Lista numerada"))+
   tbGroup("Insertar",'<button class="btn btn-line sm" type="button" data-cmd="ins" aria-expanded="false" aria-controls="ins-panel" data-help="'+esc(HELP.ins)+'" title="'+esc(HELP.ins)+'">Insertar ▾</button>')+
-  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':'')+(subFigs(n)?'<button class="btn btn-line sm" type="button" data-act="place-figs" data-help="Reemplaza las marcas {Figura N, pie} del texto por las imágenes que mandó la persona en su envío." title="Reemplaza las marcas {Figura N, pie} del texto por las imágenes del envío.">Colocar las figuras del envío</button>':''))+
+  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':'')+(subFigs(n)||subLinks(S.subs.filter(function(x){return n&&x.id===n.submission_id})[0]).length?'<button class="btn btn-line sm" type="button" data-act="place-figs" data-help="Reemplaza las marcas {Figura N, pie}, {Video N, pie} y {Tweet N, pie} por el material que mandó la persona en su envío." title="Reemplaza las marcas {Figura N}, {Video N} y {Tweet N} por el material del envío.">Colocar figuras, videos y tuits del envío</button>':''))+
   tbGroup("Vista",tb("modo","Ver como texto"))+
   '</div>'+
   '<p class="wys-hint" id="wys-hint" role="status" aria-live="polite">Acá abajo escribís la nota tal como la va a ver el lector. Pasá el mouse por un botón para ver qué hace.</p>'+

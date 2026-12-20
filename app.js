@@ -1610,14 +1610,15 @@ function setKind(id,k){
  if(k==="portada"&&wHas("portada",id)){WORK.forEach(function(x){if(x.kind==="portada"&&x.id!==id)x.kind="imagen"});}
  it.kind=k;workMsg("");drawWork();
 }
+function linkType(u){return /(youtube\.com|youtu\.be|vimeo\.com)/i.test(u)?"video":/(x|twitter)\.com\/[^\s]+\/status\//i.test(u)?"tweet":"enlace"}
 function drawWork(){
- var n=0,ul=$("#items");
+ var n=0,nv=0,nt=0,ul=$("#items");
  ul.innerHTML=WORK.map(function(it){
   var opts=it.file?(isDoc(it.file)?["texto"]:["portada","imagen"]):["texto","enlace"];
-  var num=it.kind==="imagen"?++n:0;
-  var ph={texto:"Descripción (opcional)",portada:"Descripción o pie de la portada",imagen:"Pie de la figura (y su {Figura N, …} en el texto)",enlace:"Qué es y dónde va"}[it.kind];
+  var num=it.kind==="imagen"?++n:0,lt=it.kind==="enlace"?linkType(it.url):"",tag=num?"Figura "+num:lt==="video"?"Video "+(++nv):lt==="tweet"?"Tweet "+(++nt):KINDS[it.kind];
+  var ph={texto:"Descripción (opcional)",portada:"Descripción o pie de la portada",imagen:"Pie de la figura (y su {Figura N, …} en el texto)",enlace:"Pie, y su {Video N, …} o {Tweet N, …} en el texto"}[it.kind];
   var nm=it.file?it.file.name:it.url;
-  return '<li class="item" data-k="'+it.kind+'"><div class="it-top"><span class="it-n">'+(num?'Figura '+num:KINDS[it.kind])+'</span><span class="it-name" title="'+esc(nm)+'">'+esc(nm)+'</span>'+
+  return '<li class="item" data-k="'+it.kind+'"><div class="it-top"><span class="it-n">'+tag+'</span><span class="it-name" title="'+esc(nm)+'">'+esc(nm)+'</span>'+
    '<select data-w="kind" data-id="'+it.id+'" aria-label="Clasificación de '+esc(nm)+'">'+opts.map(function(k){return '<option value="'+k+'"'+(k===it.kind?' selected':'')+'>'+KINDS[k]+'</option>'}).join("")+'</select>'+
    '<button class="it-x" type="button" data-w="del" data-id="'+it.id+'" aria-label="Quitar '+esc(nm)+'" title="Quitar">×</button></div>'+
    '<input type="text" data-w="label" data-id="'+it.id+'" maxlength="300" value="'+esc(it.label)+'" placeholder="'+ph+'" aria-label="Descripción"></li>';
