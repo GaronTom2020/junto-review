@@ -254,37 +254,21 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
      <p class="count" id="c-resumen">0 de 300 palabras</p>
      <p class="err" id="e-resumen" hidden>Contá de qué trata la pieza, entre 40 caracteres y 300 palabras.</p>
     </div>
-    <div class="field">
-     <label for="f-enlace">Tu texto <span class="req">obligatorio</span></label>
-     <input id="f-enlace" name="enlace" type="url" inputmode="url" placeholder="https://docs.google.com/..." aria-describedby="e-texto">
-     <p class="or">o subí un archivo .docx o .pdf</p>
-     <p class="count" style="text-align:left;margin:0 0 var(--s3)">Recomendamos Word (.docx): el equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces e imágenes. Si escribís en LaTeX, exportalo a Word o a PDF (en Overleaf: Menú → Descargar). El PDF se lee, pero no se convierte solo.</p>
-     <div class="file"><input id="f-archivo" name="archivo" type="file" accept=".docx,.pdf"><label class="btn btn-line" for="f-archivo">Elegir archivo</label><span id="file-name">Ningún archivo elegido</span></div>
-     <p class="err" id="e-texto" hidden>Pegá un enlace que empiece con https:// o subí un archivo.</p>
+    <div class="field work" id="work">
+     <span class="legend" id="work-l">Tu texto y tu material <span class="req">el texto es obligatorio</span></span>
+     <p class="count" style="text-align:left;margin:0">Soltá acá tus archivos o agregá enlaces, y clasificá cada uno: texto principal, portada, figuras del texto (se numeran solas) o videos y enlaces. Cada ítem admite una descripción.</p>
+     <div class="drop" id="drop" tabindex="0" role="button" aria-labelledby="work-l" aria-describedby="drop-h">
+      <p class="drop-t">Arrastrá archivos hasta acá</p>
+      <p class="count" id="drop-h" style="text-align:center">o <button type="button" class="linkbtn" id="drop-pick">elegilos de tu equipo</button>. El texto se presenta en <b>Word (.docx)</b>; las imágenes, en JPG, PNG o WebP. Hasta 5 MB cada uno.</p>
+      <input id="f-files" type="file" multiple hidden accept=".docx,image/jpeg,image/png,image/webp">
+     </div>
+     <div class="add-link"><label class="sr" for="f-newlink">Enlace</label><input id="f-newlink" type="url" inputmode="url" placeholder="https://… (documento de Google, video, fuente)" autocomplete="off"><button class="btn btn-line" type="button" id="add-link">Agregar enlace</button></div>
+     <p class="count" style="text-align:left;margin:0"><b>Formato de presentación: Word (.docx).</b> El equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces, tablas, ecuaciones e imágenes incluidas. Si escribís en LaTeX o en otro programa, exportalo a Word.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Imágenes que no están dentro del Word:</b> subilas acá como figuras e indicá su ubicación en el texto escribiendo entre llaves, en el lugar exacto, <code>{Figura N, pie de la foto}</code>. Por ejemplo: <code>{Figura 2, Plenario de la Cámara de Diputados, 2024}</code>. El número es el que ves en cada figura de la lista.</p>
+     <ul class="items" id="items" aria-live="polite"></ul>
+     <p class="err" id="e-texto" hidden>Falta el texto principal: subí el Word (.docx), o agregá el enlace y marcalo como «Texto principal».</p>
+     <p class="note" id="work-msg" role="status" hidden></p>
     </div>
-    <fieldset class="field material" id="material">
-     <legend class="legend">Imágenes, videos y enlaces <span class="req">opcional</span></legend>
-     <p class="count" style="text-align:left;margin:0 0 var(--s3)">Lo más cómodo es dejar todo dentro del Word: las imágenes, tablas y ecuaciones viajan con el texto. Si no, usá estos campos y el equipo los ubica.</p>
-     <div class="mat-row">
-      <b class="mat-t">Imagen de portada</b>
-      <p class="count" style="text-align:left;margin:0">Es la foto que encabeza la nota y se ve en las tarjetas y en la tapa del número. Una sola, horizontal si se puede.</p>
-      <div class="file"><input id="f-portada" name="portada" type="file" accept="image/jpeg,image/png,image/webp"><label class="btn btn-line" for="f-portada">Elegir portada</label><span id="portada-name">Ninguna elegida</span></div>
-     </div>
-     <div class="mat-row">
-      <b class="mat-t">Imágenes dentro del texto</b>
-      <p class="count" style="text-align:left;margin:0">Hasta 6 imágenes sueltas. Si no están en el Word, escribí abajo (en «Dónde va cada una») el pie de foto y el lugar del texto.</p>
-      <div class="file"><input id="f-imgs" name="imgs" type="file" accept="image/jpeg,image/png,image/webp" multiple><label class="btn btn-line" for="f-imgs">Elegir imágenes</label><span id="imgs-name">Ninguna elegida</span></div>
-     </div>
-     <div class="mat-row">
-      <label class="mat-t" for="f-links">Videos y enlaces</label>
-      <p class="count" style="text-align:left;margin:0">Un enlace por línea: YouTube, Vimeo, publicaciones de X, o cualquier fuente que quieras citar. Si querés, agregá una aclaración después del enlace.</p>
-      <textarea id="f-links" name="links" maxlength="2000" placeholder="https://www.youtube.com/watch?v=… (entrevista completa)"></textarea>
-     </div>
-     <div class="mat-row">
-      <label class="mat-t" for="f-donde">Dónde va cada una</label>
-      <textarea id="f-donde" name="donde" maxlength="1500" placeholder="Imagen 1: pie de foto y párrafo donde entra. Video: después de la introducción."></textarea>
-     </div>
-    </fieldset>
     <fieldset class="levels">
      <legend class="legend">Cuánta revisión querés</legend>
      <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
@@ -381,6 +365,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
     <div><dt>Extensión máxima</dt><dd>24 páginas, <b>incluidas las referencias</b>.</dd></div>
     <div><dt>Referencias</dt><dd>Formato APA, 7.ª edición.</dd></div>
+    <div><dt>Formato de presentación</dt><dd>Word (.docx). Las figuras que no estén en el Word se indican con <code>{Figura N, pie de la foto}</code> en el lugar del texto.</dd></div>
    </dl>
   </div>
   <div>
