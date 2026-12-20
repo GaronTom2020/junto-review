@@ -105,6 +105,46 @@ function subDocx(n){
  var sb=S.subs.filter(function(x){return x.id===n.submission_id})[0];
  return sb&&sb.archivo&&/\.docx$/i.test(sb.archivo)?sb:null;
 }
+function subFigs(n){
+ if(!n||!n.submission_id)return null;
+ var sb=S.subs.filter(function(x){return x.id===n.submission_id})[0];
+ return sb&&sb.material&&(sb.material.imagenes||[]).length?sb:null;
+}
+/* Convierte las marcas {Figura N, pie de la foto} en imágenes: baja cada figura del envío, la achica y la sube al bucket público */
+var FIG_RE=/\{\s*Figura\s+(\d+)\s*(?:[,:;]\s*([^}]*))?\}/gi;
+function placeFigures(text,sb,say){
+ var imgs=(sb&&sb.material&&sb.material.imagenes)||[],cache={},nums=[];
+ text.replace(FIG_RE,function(m,n){if(nums.indexOf(+n)<0)nums.push(+n);return m});
+ var byN=function(n){return imgs.filter(function(i,k){return (i.n||k+1)===n})[0]};
+ var seq=Promise.resolve(),done=0;
+ nums.forEach(function(n){
+  var im=byN(n);if(!im)return;
+  seq=seq.then(function(){
+   say("Subiendo la figura "+n+" ("+(++done)+" de "+nums.filter(byN).length+")…");
+   return JR.adminFileUrl(im.path).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("No se pudo bajar la figura "+n+".");return r.blob()})
+    .then(function(b){return compress(b)}).then(function(o){return JR.uploadImage(o.blob)}).then(function(url){cache[n]=url});
+  });
+ });
+ return seq.then(function(){
+  var missing=[],placed=0;
+  var out=text.replace(FIG_RE,function(m,n,c){
+   n=+n;var u=cache[n];if(!u){if(missing.indexOf(n)<0)missing.push(n);return m}
+   var cap=(c||"").trim()||(byN(n)||{}).etiqueta||"";placed++;
+   return "\n\n!["+cap.replace(/[\[\]\n]/g," ").trim()+"]("+u+")\n\n";
+  }).replace(/\n{3,}/g,"\n\n").trim();
+  return {text:out,placed:placed,missing:missing,total:nums.length};
+ });
+}
+function placeNow(){
+ var m=$("#img-msg"),sb=subFigs(S.ed),txt=bodyNow();
+ if(!sb){m.textContent="Esta nota no viene de un envío con figuras.";return Promise.resolve()}
+ if(!FIG_RE.test(txt)){FIG_RE.lastIndex=0;m.textContent="No hay marcas {Figura N, pie} en el texto.";return Promise.resolve()}
+ FIG_RE.lastIndex=0;
+ return placeFigures(txt,sb,function(t){m.textContent=t}).then(function(r){
+  setBody(r.text);updatePrev();
+  m.textContent="Figuras colocadas: "+r.placed+(r.missing.length?". Sin imagen en el envío para: Figura "+r.missing.join(", Figura ")+" (las marcas quedaron como estaban).":".");
+ }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las figuras."});
+}
 function pubOrder(){
  return S.notes.filter(function(n){return n.publicada}).sort(function(a,b){
   var ao=a.orden==null?1e9:a.orden,bo=b.orden==null?1e9:b.orden;
@@ -171,7 +211,7 @@ function editorHTML(n){
   tbGroup("Texto",tb("b","<b>N</b>","Negrita")+tb("i","<i>C</i>","Cursiva")+tb("u","<u>S</u>","Subrayado")+tb("s","<s>T</s>","Tachado")+tb("a","Enlace"))+
   tbGroup("Párrafo",tb("h","Título 1")+tb("h3","Título 2")+tb("h4","Título 3")+tb("h5","Título 4")+tb("q","Cita")+tb("l","Lista")+tb("o","Lista numerada"))+
   tbGroup("Insertar",'<button class="btn btn-line sm" type="button" data-cmd="ins" aria-expanded="false" aria-controls="ins-panel" data-help="'+esc(HELP.ins)+'" title="'+esc(HELP.ins)+'">Insertar ▾</button>')+
-  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':''))+
+  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':'')+(subFigs(n)?'<button class="btn btn-line sm" type="button" data-act="place-figs" data-help="Reemplaza las marcas {Figura N, pie} del texto por las imágenes que mandó la persona en su envío." title="Reemplaza las marcas {Figura N, pie} del texto por las imágenes del envío.">Colocar las figuras del envío</button>':''))+
   tbGroup("Vista",tb("modo","Ver como texto"))+
   '</div>'+
   '<p class="wys-hint" id="wys-hint" role="status" aria-live="polite">Acá abajo escribís la nota tal como la va a ver el lector. Pasá el mouse por un botón para ver qué hace.</p>'+
@@ -867,6 +907,7 @@ document.addEventListener("click",function(e){
   }).catch(function(e){t.disabled=false;am.textContent=(e&&e.code==="42P01")?"El envío de mails todavía no está instalado (Parte F de la guía).":((e&&e.message)||"No se pudo enviar. Probá de nuevo.")});
   return}
  if(act==="docx"){$("#docx-file").value="";$("#docx-file").click();return}
+ if(act==="place-figs"){placeNow();return}
  if(act==="import-sub"){
   var sbm=subDocx(S.ed);if(!sbm)return;
   var im=$("#img-msg");im.textContent="Bajando el archivo del envío…";
@@ -1009,6 +1050,8 @@ function runImport(buf){
   var words=r.cuerpo.split(/\s+/).length;if(!$("#n-min").value.trim())$("#n-min").value=Math.max(1,Math.ceil(words/200));
   m.textContent="Importado: "+words+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+(r.eqs?", "+r.eqs+(r.eqs>1?" ecuaciones":" ecuación"):"")+"."+(r.skipped?" "+r.skipped+" imagen"+(r.skipped>1?"es no se pudieron":" no se pudo")+" importar (formato no compatible).":"")+(r.titulo?" El título salió del documento.":"")+" Revisá cómo quedó: lo que ves es lo que van a ver los lectores.";
   updatePrev();
+  if(subFigs(S.ed)&&(FIG_RE.lastIndex=0,FIG_RE.test(r.cuerpo))){FIG_RE.lastIndex=0;return placeNow()}
+  FIG_RE.lastIndex=0;
  });
 }
 document.addEventListener("change",function(e){
