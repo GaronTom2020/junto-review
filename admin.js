@@ -105,6 +105,180 @@ function subDocx(n){
  var sb=S.subs.filter(function(x){return x.id===n.submission_id})[0];
  return sb&&sb.archivo&&/\.docx$/i.test(sb.archivo)?sb:null;
 }
+function subFigs(n){
+ if(!n||!n.submission_id)return null;
+ var sb=S.subs.filter(function(x){return x.id===n.submission_id})[0];
+ return sb&&sb.material&&(sb.material.imagenes||[]).length?sb:null;
+}
+/* Convierte las marcas {Figura N, pie de la foto} en imágenes: baja cada figura del envío, la achica y la sube al bucket público */
+var FIG_RE=/\{\s*Figura\s+(\d+)\s*(?:[,:;]\s*([^}]*))?\}/gi;
+function placeFigures(text,sb,say){
+ var imgs=(sb&&sb.material&&sb.material.imagenes)||[],cache={},nums=[];
+ text.replace(FIG_RE,function(m,n){if(nums.indexOf(+n)<0)nums.push(+n);return m});
+ var byN=function(n){return imgs.filter(function(i,k){return (i.n||k+1)===n})[0]};
+ var seq=Promise.resolve(),done=0;
+ nums.forEach(function(n){
+  var im=byN(n);if(!im)return;
+  seq=seq.then(function(){
+   say("Subiendo la figura "+n+" ("+(++done)+" de "+nums.filter(byN).length+")…");
+   return JR.adminFileUrl(im.path).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("No se pudo bajar la figura "+n+".");return r.blob()})
+    .then(function(b){return compress(b)}).then(function(o){return JR.uploadImage(o.blob)}).then(function(url){cache[n]=url;S.matCache=S.matCache||{};S.matCache[im.path]=url});
+  });
+ });
+ return seq.then(function(){
+  var missing=[],placed=0;
+  var out=text.replace(FIG_RE,function(m,n,c){
+   n=+n;var u=cache[n];if(!u){if(missing.indexOf(n)<0)missing.push(n);return m}
+   var cap=(c||"").trim()||(byN(n)||{}).etiqueta||"";placed++;
+   return "\n\n!["+cap.replace(/[\[\]\n]/g," ").trim()+"]("+u+")\n\n";
+  }).replace(/\n{3,}/g,"\n\n").trim();
+  return {text:out,placed:placed,missing:missing,total:nums.length};
+ });
+}
+function linkKind(u){return /(youtube\.com|youtu\.be|vimeo\.com)/i.test(u)?"video":/(x|twitter)\.com\/[^\s]+\/status\//i.test(u)?"tweet":"otro"}
+var EMB_RE=/\{\s*(Video|Tweet|Tuit|Enlace)\s+(\d+)\s*(?:[,:;]\s*([^}]*))?\}/gi;
+function subLinks(sb){return ((sb&&sb.material&&sb.material.enlaces)||[]).map(function(l){return typeof l==="string"?{url:(l.match(/https?:\/\/\S+/)||[""])[0],etiqueta:""}:l}).filter(function(l){return /^https:\/\//.test(l.url||"")})}
+/* {Video N, pie} y {Tweet N, pie}: el N cuenta por separado entre los videos y los tuits del envío, en el orden en que se cargaron */
+function placeEmbeds(text,sb){
+ var L=subLinks(sb),vids=L.filter(function(l){return linkKind(l.url)==="video"}),tws=L.filter(function(l){return linkKind(l.url)==="tweet"}),oth=L.filter(function(l){return linkKind(l.url)==="otro"}),used={},missing=[],placed=0;
+ var out=text.replace(EMB_RE,function(m,k,n,c){
+  var kk=/^(tweet|tuit)$/i.test(k)?"tweet":/^enlace$/i.test(k)?"otro":"video",l=(kk==="tweet"?tws:kk==="otro"?oth:vids)[+n-1];
+  if(!l){missing.push((kk==="tweet"?"Tweet ":kk==="otro"?"Enlace ":"Video ")+n);return m}
+  used[l.url]=1;placed++;
+  var cap=((c||"").trim()||l.etiqueta||"").replace(/\n/g," ");
+  if(kk==="otro")return "["+(cap||l.url).replace(/[\[\]]/g," ")+"]("+l.url+")";
+  return "\n\n"+(cap?cap+"\n\n":"")+(kk==="tweet"?"@tuit ":"@video ")+l.url+"\n\n";
+ }).replace(/\n{3,}/g,"\n\n").trim();
+ return {text:out,placed:placed,missing:missing,used:used};
+}
+function placeNow(){
+ var m=$("#img-msg"),sb=S.subs.filter(function(x){return S.ed&&x.id===S.ed.submission_id})[0],txt=bodyNow();
+ if(!sb||!(subFigs(S.ed)||subLinks(sb).length)){m.textContent="Esta nota no viene de un envío con figuras, videos o enlaces.";return Promise.resolve()}
+ FIG_RE.lastIndex=0;EMB_RE.lastIndex=0;
+ var hasF=FIG_RE.test(txt);FIG_RE.lastIndex=0;var hasE=EMB_RE.test(txt);EMB_RE.lastIndex=0;
+ if(!hasF&&!hasE){m.textContent="No hay marcas {Figura N, pie}, {Video N, pie}, {Tweet N, pie} o {Enlace N, texto} en el texto.";return Promise.resolve()}
+ return placeFigures(txt,sb,function(t){m.textContent=t}).then(function(r){
+  var e=placeEmbeds(r.text,sb);setBody(e.text);updatePrev();
+  var miss=r.missing.map(function(n){return "Figura "+n}).concat(e.missing);
+  m.textContent="Colocadas: "+r.placed+" figura(s), "+e.placed+" video(s), tuit(s) o enlace(s)"+(miss.length?". Sin material en el envío para: "+miss.join(", ")+" (esas marcas quedaron como estaban).":".");
+ }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las marcas."});
+}
+/* Al publicar un envío como nota: importa el Word, pone la portada, convierte las figuras con marca y suma videos y enlaces */
+function autoNote(s2,ed){
+ var m=s2.material||{},log=[],p=Promise.resolve();
+ var blobOf=function(path){return JR.adminFileUrl(path).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("no se pudo bajar el archivo");return r.blob()})};
+ if(s2.archivo&&/\.docx$/i.test(s2.archivo)){
+  p=p.then(function(){return JR.adminFileUrl(s2.archivo)}).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("no se pudo bajar el archivo");return r.arrayBuffer()})
+   .then(function(buf){return importDocx(buf,function(){})}).then(function(r){
+    if(!r.cuerpo.trim()){log.push("el Word no trajo texto");return}
+    ed.cuerpo=r.cuerpo;var w=r.cuerpo.split(/\s+/).length;ed.min=Math.max(1,Math.ceil(w/200));
+    log.push("texto del Word ("+w+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+")");
+   }).catch(function(e){log.push("no se pudo importar el Word ("+((e&&e.message)||"error")+")")});
+ }
+ if(m.portada&&m.portada.path){
+  p=p.then(function(){return blobOf(m.portada.path)}).then(function(b){return compress(b)}).then(function(o){return JR.uploadImage(o.blob)}).then(function(url){ed.portada_img=url;log.push("portada")})
+   .catch(function(e){log.push("no se pudo subir la portada ("+((e&&e.message)||"error")+")")});
+ }
+ p=p.then(function(){
+  FIG_RE.lastIndex=0;if(!(subFigs({submission_id:s2.id})&&FIG_RE.test(ed.cuerpo||"")))return;FIG_RE.lastIndex=0;
+  return placeFigures(ed.cuerpo,s2,function(){}).then(function(r){ed.cuerpo=r.text;log.push(r.placed+" figura"+(r.placed===1?"":"s")+" colocada"+(r.placed===1?"":"s")+(r.missing.length?" (sin imagen para Figura "+r.missing.join(", ")+")":""))})
+   .catch(function(e){log.push("no se pudieron colocar las figuras ("+((e&&e.message)||"error")+")")});
+ });
+ p=p.then(function(){
+  var en=(m.enlaces||[]).map(function(l){return typeof l==="string"?{url:(l.match(/https?:\/\/\S+/)||[""])[0],etiqueta:""}:l}).filter(function(l){return /^https:\/\//.test(l.url||"")});
+  var pe=placeEmbeds(ed.cuerpo||"",s2);ed.cuerpo=pe.text;if(pe.placed)log.push(pe.placed+" video(s), tuit(s) o enlace(s) en su lugar");
+  var vids=[],tuits=[],otros=[],body=ed.cuerpo||"";
+  en.forEach(function(l){if(pe.used[l.url]||body.indexOf(l.url)>=0)return;if(linkKind(l.url)==="video")vids.push(l);else if(linkKind(l.url)==="tweet")tuits.push(l);else otros.push(l)});
+  var add=[];
+  vids.forEach(function(l){if(l.etiqueta)add.push(l.etiqueta.replace(/\n/g," "));add.push("@video "+l.url)});
+  tuits.forEach(function(l){add.push("@tuit "+l.url)});
+  if(otros.length){add.push("## Enlaces");otros.forEach(function(l){add.push("["+((l.etiqueta||l.url).replace(/[\[\]\n]/g," "))+"]("+l.url+")")})}
+  if(add.length){ed.cuerpo=((ed.cuerpo||"").trim()?ed.cuerpo.trim()+"\n\n":"")+add.join("\n\n");log.push((vids.length+tuits.length)+" video(s) o tuit(s) y "+otros.length+" enlace(s) al final")}
+ });
+ return p.then(function(){
+  if(S.ed!==ed)return;
+  S.msg="Nota armada con el material del envío"+(log.length?": "+log.join("; "):"")+". Revisá dónde va cada video o enlace, ajustá y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";
+  draw();
+ });
+}
+
+/* ---- Material del envío: pestaña junto a «Datos de la nota», con inserción de un toque ---- */
+function matSub(){return S.ed?S.subs.filter(function(x){return x.id===S.ed.submission_id})[0]:null}
+function matItems(sb){
+ var m=sb.material||{},out=[],nv=0,nt=0,ne=0;
+ if(m.portada&&m.portada.path)out.push({k:"p",key:"p",title:"Portada",sub:m.portada.etiqueta||m.portada.nombre||"",path:m.portada.path});
+ (m.imagenes||[]).forEach(function(i,k){var n=i.n||k+1;out.push({k:"f",key:"f"+n,title:"Figura "+n,sub:i.etiqueta||i.nombre||"",path:i.path,cap:i.etiqueta||""})});
+ subLinks(sb).forEach(function(l){
+  var t=linkKind(l.url);
+  if(t==="video")out.push({k:"v",key:"v"+(++nv),title:"Video "+nv,sub:l.etiqueta||l.url,url:l.url,cap:l.etiqueta||""});
+  else if(t==="tweet")out.push({k:"t",key:"t"+(++nt),title:"Tweet "+nt,sub:l.etiqueta||l.url,url:l.url,cap:l.etiqueta||""});
+  else out.push({k:"e",key:"e"+(++ne),title:"Enlace "+ne,sub:l.etiqueta||l.url,url:l.url,cap:l.etiqueta||""});
+ });
+ return out;
+}
+function matDone(it,body){
+ if(it.k==="p")return !!(($("#n-portada")||{}).value||"").trim();
+ if(it.k==="f"){var u=(S.matCache||{})[it.path];return !!u&&body.indexOf(u)>=0}
+ return body.indexOf(it.url)>=0;
+}
+var MATG={p:"Portada",f:"Figuras",v:"Videos",t:"Tweets",e:"Enlaces"};
+function matRefresh(){
+ var host=$(".mat-panel"),sb=matSub();if(!host||!sb)return;
+ var items=matItems(sb),body=bodyNow()||"",pend=0,h="",last="";
+ items.forEach(function(it){
+  var done=matDone(it,body);if(!done)pend++;
+  if(it.k!==last){h+='<div class="mat-g">'+MATG[it.k]+'</div>';last=it.k}
+  h+='<div class="mat-r"><span class="mat-th'+(it.k==="v"?" v":it.k==="t"?" t":"")+'"'+(it.path?' data-path="'+esc(it.path)+'"':'')+'></span><span class="mat-t">'+esc(it.title)+'<small>'+esc(it.sub)+'</small></span>'+
+   (done?'<span class="mat-s">'+(it.k==="p"?"puesta":"en el texto")+'</span>':'<button type="button" class="mat-i" data-mat="'+it.key+'">'+(it.k==="p"?"Usar":"Insertar")+'</button>')+'</div>';
+ });
+ host.innerHTML=h+'<p class="mat-f">«Insertar» pone el material donde está el cursor. Con texto seleccionado, un enlace lo usa como texto.</p>';
+ var bd=$(".st-badge");if(bd){bd.textContent=pend;bd.hidden=!pend}
+ [].forEach.call(host.querySelectorAll(".mat-th[data-path]"),function(el){
+  JR.adminFileUrl(el.dataset.path).then(function(u){el.style.backgroundImage='url("'+u+'")'}).catch(function(){});
+ });
+}
+function setupSide(){
+ var aside=$(".ed-side"),sb=matSub();if(!aside||!sb||aside.dataset.tabs)return;
+ var items=matItems(sb);if(!items.length)return;
+ aside.dataset.tabs="1";
+ var datos=document.createElement("div");datos.className="st-datos";while(aside.firstChild)datos.appendChild(aside.firstChild);
+ var tabs=document.createElement("div");tabs.className="stabs";tabs.setAttribute("role","tablist");
+ tabs.innerHTML='<button type="button" role="tab" data-st="mat">Material del envío <i class="st-badge"></i></button><button type="button" role="tab" data-st="datos">Datos de la nota</button>';
+ var panel=document.createElement("div");panel.className="mat-panel";
+ aside.appendChild(tabs);aside.appendChild(panel);aside.appendChild(datos);
+ matRefresh();
+ if(S.sideFor!==S.ed){S.sideFor=S.ed;S.sideTab=undefined}
+ if(!S.sideTab)S.sideTab=items.some(function(it){return !matDone(it,bodyNow()||"")})?"mat":"datos";
+ sideShow(S.sideTab);
+ var w=$("#wys");if(w){var tm=null;w.addEventListener("input",function(){clearTimeout(tm);tm=setTimeout(matRefresh,500)})}
+ var ta=$("#n-cuerpo");if(ta)ta.addEventListener("input",function(){matRefresh()});
+}
+function sideShow(t){
+ S.sideTab=t;
+ [].forEach.call(document.querySelectorAll(".stabs button"),function(b){b.classList.toggle("on",b.dataset.st===t);b.setAttribute("aria-selected",String(b.dataset.st===t))});
+ var m=$(".mat-panel"),d=$(".st-datos");if(m)m.hidden=t!=="mat";if(d)d.hidden=t!=="datos";
+}
+function matInsert(key){
+ var sb=matSub();if(!sb)return;
+ var it=matItems(sb).filter(function(x){return x.key===key})[0];if(!it)return;
+ var msg=$("#img-msg");
+ var done=function(t){if(msg)msg.textContent=t||"";matRefresh()};
+ if(it.k==="v"){putBody((it.cap?it.cap+"\n\n":"")+"@video "+it.url);return done()}
+ if(it.k==="t"){putBody("@tuit "+it.url);return done()}
+ if(it.k==="e"){
+  var tx=it.cap||it.url;
+  if(S.textMode){var ta=$("#n-cuerpo"),sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);insertAtCursor(ta,"["+(sel||tx).replace(/[\[\]]/g," ")+"]("+it.url+")");updatePrev();return done()}
+  var sl=getSelection(),collapsed=!sl.rangeCount||sl.getRangeAt(0).collapsed;
+  if(collapsed)JRWys.insertInline('<a href="'+esc(it.url)+'">'+esc(tx)+'</a>');else JRWys.exec("createLink",it.url);
+  return done();
+ }
+ var cache=S.matCache=S.matCache||{};
+ var up=cache[it.path]?Promise.resolve(cache[it.path]):(msg&&(msg.textContent="Subiendo "+it.title.toLowerCase()+"…"),JR.adminFileUrl(it.path).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("no se pudo bajar la imagen");return r.blob()}).then(function(b){return compress(b)}).then(function(o){return JR.uploadImage(o.blob)}).then(function(url){cache[it.path]=url;return url}));
+ up.then(function(url){
+  if(it.k==="p"){var np=$("#n-portada");if(np){np.value=url;coverPrev()}return done("Portada puesta.")}
+  putBody("!["+(it.cap||"").replace(/[\[\]\n]/g," ")+"]("+url+")");done();
+ }).catch(function(e){done((e&&e.message)||"No se pudo insertar.")});
+}
 function pubOrder(){
  return S.notes.filter(function(n){return n.publicada}).sort(function(a,b){
   var ao=a.orden==null?1e9:a.orden,bo=b.orden==null?1e9:b.orden;
@@ -171,7 +345,7 @@ function editorHTML(n){
   tbGroup("Texto",tb("b","<b>N</b>","Negrita")+tb("i","<i>C</i>","Cursiva")+tb("u","<u>S</u>","Subrayado")+tb("s","<s>T</s>","Tachado")+tb("a","Enlace"))+
   tbGroup("Párrafo",tb("h","Título 1")+tb("h3","Título 2")+tb("h4","Título 3")+tb("h5","Título 4")+tb("q","Cita")+tb("l","Lista")+tb("o","Lista numerada"))+
   tbGroup("Insertar",'<button class="btn btn-line sm" type="button" data-cmd="ins" aria-expanded="false" aria-controls="ins-panel" data-help="'+esc(HELP.ins)+'" title="'+esc(HELP.ins)+'">Insertar ▾</button>')+
-  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':''))+
+  tbGroup("Word",tb("word","Importar un Word")+(subDocx(n)?'<button class="btn btn-line sm" type="button" data-act="import-sub" data-help="Trae el texto del archivo que mandó la persona en su envío." title="Trae el texto del archivo que mandó la persona en su envío.">Importar el Word del envío</button>':'')+(subFigs(n)||subLinks(S.subs.filter(function(x){return n&&x.id===n.submission_id})[0]).length?'<button class="btn btn-line sm" type="button" data-act="place-figs" data-help="Reemplaza las marcas {Figura N, pie}, {Video N, pie}, {Tweet N, pie} y {Enlace N, texto} por el material que mandó la persona en su envío." title="Reemplaza las marcas {Figura N}, {Video N} y {Tweet N} por el material del envío.">Colocar figuras, videos y tuits del envío</button>':''))+
   tbGroup("Vista",tb("modo","Ver como texto"))+
   '</div>'+
   '<p class="wys-hint" id="wys-hint" role="status" aria-live="polite">Acá abajo escribís la nota tal como la va a ver el lector. Pasá el mouse por un botón para ver qué hace.</p>'+
@@ -361,6 +535,7 @@ function putBody(text){
 function grow(el){el.style.height="auto";el.style.height=el.scrollHeight+"px"}
 function setupEditor(){
  var w=$("#wys");if(!w)return;
+ setupSide();
  S.textMode=false;
  JRWys.mount(w,$("#n-cuerpo"),function(){updatePrev()});
  $$(".grow").forEach(grow);
@@ -779,6 +954,8 @@ document.addEventListener("change",function(e){
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
  var t=e.target.closest("button,a");if(!t)return;
+ if(t.dataset.st){sideShow(t.dataset.st);return}
+ if(t.dataset.mat){matInsert(t.dataset.mat);return}
  if(t.dataset.bk){
   var kk=t.dataset.bk,all=S.notes;
   if(kk==="all"||kk==="pubs"||kk==="drafts"||kk==="none"){S.pick={};all.forEach(function(n){if(kk==="all"||(kk==="pubs"&&n.publicada)||(kk==="drafts"&&!n.publicada))S.pick[n.id]=true});draw();return}
@@ -867,6 +1044,7 @@ document.addEventListener("click",function(e){
   }).catch(function(e){t.disabled=false;am.textContent=(e&&e.code==="42P01")?"El envío de mails todavía no está instalado (Parte F de la guía).":((e&&e.message)||"No se pudo enviar. Probá de nuevo.")});
   return}
  if(act==="docx"){$("#docx-file").value="";$("#docx-file").click();return}
+ if(act==="place-figs"){placeNow();return}
  if(act==="import-sub"){
   var sbm=subDocx(S.ed);if(!sbm)return;
   var im=$("#img-msg");im.textContent="Bajando el archivo del envío…";
@@ -905,7 +1083,8 @@ document.addEventListener("click",function(e){
   var s2=S.sel,a=author(s2);
   S.tab="notas";S.sel=null;
   S.ed={_exists:false,id:uniqueId(slug(s2.titulo)),titulo:s2.titulo,linea:s2.linea||"Periodismo",nivel:s2.nivel,autor:s2.modo==="nombre"?(a.nombre||""):"",tags:[],min:"",resumen:s2.resumen,cuerpo:"",vol:null,numero:null,publicada:false,submission_id:s2.id};
-  S.msg="Revisá los campos, pegá el texto final y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";draw();return}
+  S.msg="Armando la nota con el material del envío…";draw();
+  autoNote(s2,S.ed);return}
 });
 document.addEventListener("submit",function(e){
  if(e.target.id==="note-form"){
@@ -949,7 +1128,7 @@ document.addEventListener("input",function(e){
  updatePrev();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="n-titulo")e.preventDefault()});
-document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("#wys-tb button,#wys-bubble button,#ins-panel button,#wys-ctx button,.deco-pick"))e.preventDefault()});
+document.addEventListener("mousedown",function(e){if(e.target.closest&&e.target.closest("#wys-tb button,#wys-bubble button,#ins-panel button,#wys-ctx button,.deco-pick,.mat-panel button"))e.preventDefault()});
 /* barra flotante sobre lo seleccionado (como en Google Docs, Notas o WhatsApp) */
 var BUB=[["b","<b>N</b>","Negrita"],["i","<i>C</i>","Cursiva"],["u","<u>S</u>","Subrayado"],["s","<s>T</s>","Tachado"],["a","Enlace","Enlace"],["h","Título","Título 1"],["h3","Sub","Título 2"],["q","Cita","Cita"],["l","Lista","Lista con viñetas"]];
 var bubT=0;
@@ -1009,6 +1188,8 @@ function runImport(buf){
   var words=r.cuerpo.split(/\s+/).length;if(!$("#n-min").value.trim())$("#n-min").value=Math.max(1,Math.ceil(words/200));
   m.textContent="Importado: "+words+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+(r.eqs?", "+r.eqs+(r.eqs>1?" ecuaciones":" ecuación"):"")+"."+(r.skipped?" "+r.skipped+" imagen"+(r.skipped>1?"es no se pudieron":" no se pudo")+" importar (formato no compatible).":"")+(r.titulo?" El título salió del documento.":"")+" Revisá cómo quedó: lo que ves es lo que van a ver los lectores.";
   updatePrev();
+  if(subFigs(S.ed)&&(FIG_RE.lastIndex=0,FIG_RE.test(r.cuerpo))){FIG_RE.lastIndex=0;return placeNow()}
+  FIG_RE.lastIndex=0;
  });
 }
 document.addEventListener("change",function(e){
