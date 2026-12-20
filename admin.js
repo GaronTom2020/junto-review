@@ -145,6 +145,44 @@ function placeNow(){
   m.textContent="Figuras colocadas: "+r.placed+(r.missing.length?". Sin imagen en el envío para: Figura "+r.missing.join(", Figura ")+" (las marcas quedaron como estaban).":".");
  }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las figuras."});
 }
+/* Al publicar un envío como nota: importa el Word, pone la portada, convierte las figuras con marca y suma videos y enlaces */
+function autoNote(s2,ed){
+ var m=s2.material||{},log=[],p=Promise.resolve();
+ var blobOf=function(path){return JR.adminFileUrl(path).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("no se pudo bajar el archivo");return r.blob()})};
+ if(s2.archivo&&/\.docx$/i.test(s2.archivo)){
+  p=p.then(function(){return JR.adminFileUrl(s2.archivo)}).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("no se pudo bajar el archivo");return r.arrayBuffer()})
+   .then(function(buf){return importDocx(buf,function(){})}).then(function(r){
+    if(!r.cuerpo.trim()){log.push("el Word no trajo texto");return}
+    ed.cuerpo=r.cuerpo;var w=r.cuerpo.split(/\s+/).length;ed.min=Math.max(1,Math.ceil(w/200));
+    log.push("texto del Word ("+w+" palabras"+(r.imgs?", "+r.imgs+" imagen"+(r.imgs>1?"es":""):"")+")");
+   }).catch(function(e){log.push("no se pudo importar el Word ("+((e&&e.message)||"error")+")")});
+ }
+ if(m.portada&&m.portada.path){
+  p=p.then(function(){return blobOf(m.portada.path)}).then(function(b){return compress(b)}).then(function(o){return JR.uploadImage(o.blob)}).then(function(url){ed.portada_img=url;log.push("portada")})
+   .catch(function(e){log.push("no se pudo subir la portada ("+((e&&e.message)||"error")+")")});
+ }
+ p=p.then(function(){
+  FIG_RE.lastIndex=0;if(!(subFigs({submission_id:s2.id})&&FIG_RE.test(ed.cuerpo||"")))return;FIG_RE.lastIndex=0;
+  return placeFigures(ed.cuerpo,s2,function(){}).then(function(r){ed.cuerpo=r.text;log.push(r.placed+" figura"+(r.placed===1?"":"s")+" colocada"+(r.placed===1?"":"s")+(r.missing.length?" (sin imagen para Figura "+r.missing.join(", ")+")":""))})
+   .catch(function(e){log.push("no se pudieron colocar las figuras ("+((e&&e.message)||"error")+")")});
+ });
+ p=p.then(function(){
+  var en=(m.enlaces||[]).map(function(l){return typeof l==="string"?{url:(l.match(/https?:\/\/\S+/)||[""])[0],etiqueta:""}:l}).filter(function(l){return /^https:\/\//.test(l.url||"")});
+  if(!en.length)return;
+  var vids=[],tuits=[],otros=[],body=ed.cuerpo||"";
+  en.forEach(function(l){if(body.indexOf(l.url)>=0)return;if(/(youtube\.com|youtu\.be|vimeo\.com)/i.test(l.url))vids.push(l);else if(/(x|twitter)\.com\/[^\s]+\/status\//i.test(l.url))tuits.push(l);else otros.push(l)});
+  var add=[];
+  vids.forEach(function(l){if(l.etiqueta)add.push(l.etiqueta.replace(/\n/g," "));add.push("@video "+l.url)});
+  tuits.forEach(function(l){add.push("@tuit "+l.url)});
+  if(otros.length){add.push("## Enlaces");otros.forEach(function(l){add.push("["+((l.etiqueta||l.url).replace(/[\[\]\n]/g," "))+"]("+l.url+")")})}
+  if(add.length){ed.cuerpo=((ed.cuerpo||"").trim()?ed.cuerpo.trim()+"\n\n":"")+add.join("\n\n");log.push((vids.length+tuits.length)+" video(s) o tuit(s) y "+otros.length+" enlace(s) al final")}
+ });
+ return p.then(function(){
+  if(S.ed!==ed)return;
+  S.msg="Nota armada con el material del envío"+(log.length?": "+log.join("; "):"")+". Revisá dónde va cada video o enlace, ajustá y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";
+  draw();
+ });
+}
 function pubOrder(){
  return S.notes.filter(function(n){return n.publicada}).sort(function(a,b){
   var ao=a.orden==null?1e9:a.orden,bo=b.orden==null?1e9:b.orden;
@@ -946,7 +984,8 @@ document.addEventListener("click",function(e){
   var s2=S.sel,a=author(s2);
   S.tab="notas";S.sel=null;
   S.ed={_exists:false,id:uniqueId(slug(s2.titulo)),titulo:s2.titulo,linea:s2.linea||"Periodismo",nivel:s2.nivel,autor:s2.modo==="nombre"?(a.nombre||""):"",tags:[],min:"",resumen:s2.resumen,cuerpo:"",vol:null,numero:null,publicada:false,submission_id:s2.id};
-  S.msg="Revisá los campos, pegá el texto final y guardá. Al guardar, el envío pasa a «Publicada» si marcás la nota como publicada.";draw();return}
+  S.msg="Armando la nota con el material del envío…";draw();
+  autoNote(s2,S.ed);return}
 });
 document.addEventListener("submit",function(e){
  if(e.target.id==="note-form"){
