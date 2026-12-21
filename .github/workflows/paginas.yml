@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Generar
+        env:
+          SITE_URL: https://juntoucema.com.ar/
         run: node scripts/generar.mjs
       - name: Subir los cambios (si hay)
         run: |

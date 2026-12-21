@@ -32,8 +32,8 @@ Hasta acá el sitio sigue igual que hoy: sin Supabase configurado funciona como 
    ```
    (La clave anon es pública por diseño. Lo que protege los datos son las reglas del paso 4.)
 7. Menú → *Authentication* → *URL Configuration*:
-   - **Site URL:** `https://garontom2020.github.io/junto-review/`
-   - **Redirect URLs:** agregá `https://garontom2020.github.io/junto-review/**` y, si probás en tu compu, `http://localhost:8000/**`.
+   - **Site URL:** `https://juntoucema.com.ar/`
+   - **Redirect URLs:** agregá `https://juntoucema.com.ar/**` y, si probás en tu compu, `http://localhost:8000/**`.
 8. Dar permisos al equipo: *SQL Editor* → *New query* y corré, con el mail de cada persona del equipo (el mismo con el que va a ingresar):
    ```sql
    insert into public.admins (email) values ('mail-uno@gmail.com'), ('mail-dos@gmail.com');
@@ -110,7 +110,7 @@ insert into public.settings (key, value) values
   ('mail_url',    'PEGAR-ACÁ-LA-URL-/exec'),
   ('mail_secret', 'PEGAR-ACÁ-LA-CLAVE'),
   ('aviso_a',     'mail-uno@gmail.com,mail-dos@gmail.com'),
-  ('sitio',       'https://garontom2020.github.io/junto-review/')
+  ('sitio',       'https://juntoucema.com.ar/')
 on conflict (key) do update set value = excluded.value;
 ```
 `aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
@@ -156,7 +156,7 @@ No hace falta SQL nuevo si ya corriste `v9-muestra.sql` (las biografías usan la
 **Enlaces con vista previa (WhatsApp, X, buscadores) y RSS.** Un robot de GitHub (`.github/workflows/paginas.yml`) lee las notas publicadas y genera, cada 30 minutos, una página liviana por nota en `n/<id>/`, más `sitemap.xml`, `feed.xml` y `robots.txt`. Esas páginas tienen el título, el resumen y la imagen para la vista previa; quien las abre en un navegador pasa enseguida a la lectura normal, así que la interfaz no cambia. El botón **Compartir** de cada nota copia ese enlace (o abre el menú de compartir del celular). Si una nota es tan nueva que su página todavía no existe, `404.html` igual lleva a la lectura.
 1. Después de subir el v10, abrí en GitHub la pestaña **Actions → Páginas para compartir → Run workflow** para generarlas ya, sin esperar.
 2. Si falla con un error de permisos: **Settings → Actions → General → Workflow permissions → Read and write permissions**.
-3. La imagen de vista previa por defecto es `assets/img/og.png`. La URL absoluta de la portada (en `index.html`, `og:image`) apunta a `https://garontom2020.github.io/junto-review/`: si el sitio cambia de dirección, hay que actualizarla.
+3. La imagen de vista previa por defecto es `assets/img/og.png`. La URL absoluta de la portada (en `index.html`, `og:image`) apunta a `https://juntoucema.com.ar/`: si el sitio cambia de dirección, hay que actualizarla.
 
 **RSS** es un formato para que otras personas y programas sigan la revista (con una app lectora) sin tener que entrar al sitio: la dirección es `…/feed.xml`.
 
