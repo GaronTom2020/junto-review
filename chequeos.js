@@ -72,51 +72,68 @@ C.frasesParaBuscar=function(texto,n){
  return out;
 };
 
-/* ---------- 2. Señales de IA (índice heurístico) ---------- */
+/* ---------- 2. Señales de IA (índice heurístico) ----------
+   Todos los números que se pueden ajustar están juntos acá. Cada señal suma puntos hasta un tope; el índice es la suma (máx. 100).
+   Se calibró con textos de muestra humanos y generados; conviene reajustarlo con casos reales del club. */
+var UMBRALES={
+ minPalabras:150,
+ marcas:{porMil:3,tope:40,minDistintas:2},                // puntos = min(tope, apariciones cada 1.000 palabras × porMil); con una sola frase distinta, hasta 4
+ oraciones:{min:10,tramos:[[0.30,15],[0.40,10],[0.50,4]]}, // variación del largo de las oraciones por debajo de x → puntos
+ parrafos:{min:5,tramos:[[0.25,10],[0.40,5]]},            // ídem, para el largo de los párrafos
+ conectores:{min:10,tramos:[[0.25,10],[0.15,5]]},         // proporción de oraciones que arrancan con conector, por encima de x
+ rayas:{porMil:8,puntos:5},
+ concrecion:{min:200,porCien:1.5,puntos:10},              // nombres propios, cifras y comillas cada 100 palabras, por debajo de x
+ restos:{puntos:25,tope:40},                               // por cada resto de chatbot o plantilla
+ bandas:[25,50,75]                                         // algunas · varias · muchas
+};
 var MARCAS=[
- /\bcabe destacar\b/g,/\bes importante (?:destacar|señalar|mencionar|resaltar|tener en cuenta)\b/g,/\bes fundamental\b/g,/\bresulta (?:crucial|fundamental|esencial)\b/g,
- /\bjuega(?:n)? un papel (?:crucial|fundamental|clave|vital|central)\b/g,/\bdesempeña(?:n)? un papel\b/g,/\ben el (?:panorama|contexto|mundo|escenario) actual\b/g,
- /\ben un mundo cada vez más\b/g,/\ben (?:el )?[aá]mbito de\b/g,/\bun enfoque (?:integral|holístico|multifacético)\b/g,/\bmultifac[eé]tic[oa]s?\b/g,/\bhol[ií]stic[oa]s?\b/g,
+ /\bcabe (?:destacar|señalar|mencionar)\b/g,/\bes (?:importante|crucial|esencial|fundamental) (?:destacar|señalar|mencionar|resaltar|tener en cuenta|reconocer)\b/g,/\bresulta (?:crucial|fundamental|esencial|imprescindible)\b/g,
+ /\bjuega(?:n)? un papel (?:crucial|fundamental|clave|vital|central|significativo)\b/g,/\bdesempeña(?:n)? un papel\b/g,/\ben el (?:panorama|contexto|mundo|escenario) (?:actual|contempor[aá]neo)\b/g,
+ /\ben un mundo cada vez más\b/g,/\ben (?:el )?[aá]mbito de\b/g,/\bun enfoque (?:integral|holístico|multifacético|multidisciplinario)\b/g,/\bmultifac[eé]tic[oa]s?\b/g,/\bhol[ií]stic[oa]s?\b/g,
  /\bsubraya (?:la|el) (?:importancia|necesidad)\b/g,/\bpone(?:n)? de manifiesto\b/g,/\barroja(?:r)? luz\b/g,/\bdesentra[ñn]a(?:r)?\b/g,/\bsumergi(?:rse|rnos)\b/g,
- /\bintrincad[oa]s?\b/g,/\btapiz\b/g,/\bnavega(?:r|ndo)? (?:por )?(?:el|la|los|las) (?:complej|desaf)/g,/\ben (?:última instancia|conclusión|resumen)\b/g,
- /\bno solo\b[^.]{3,80}\bsino (?:que )?también\b/g,/\ba lo largo de la historia\b/g,/\bdesaf[ií]os y oportunidades\b/g,/\bsin lugar a dudas\b/g
+ /\bintrincad[oa]s?\b/g,/\btapiz\b/g,/\bnavega(?:r|ndo)? (?:por )?(?:el|la|los|las) (?:complej|desaf)/g,/\ben (?:última instancia|conclusión|resumen|definitiva)\b/g,
+ /\bno solo\b[^.]{3,80}\bsino (?:que )?también\b/g,/\ba lo largo de la historia\b/g,/\bdesaf[ií]os y oportunidades\b/g,/\bsin lugar a dudas\b/g,
+ /\bconstituye(?:n)? (?:un|una|el|la) (?:pilar|requisito|eje|campo|aspecto|elemento)\b/g,
+ /\bde manera (?:significativa|considerable|integral)\b/g,/\bcontribuye(?:n)? al (?:desarrollo|fortalecimiento|crecimiento)\b/g,
+ /\batraviesa(?:n)? un momento de\b/g,/\buna reflexión profunda\b/g,/\badquiere(?:n)? (?:una )?(?:creciente )?importancia\b/g,
+ /\boportunidades (?:relevantes|significativas)\b/g,/\bmúltiples dimensiones\b/g,/\bdiversos y complejos\b/g,/\bfomentar una cultura\b/g,/\bun pilar (?:esencial|fundamental)\b/g
 ];
 var CHATBOT=[
  [/\bcomo (?:un )?(?:modelo de lenguaje|asistente de ia|ia\b)/i,"«como modelo de lenguaje»"],[/\bespero que (?:esto|esta respuesta) (?:te|le) (?:ayude|sirva)/i,"«espero que esto te ayude»"],
  [/\b(?:aqu[ií]|a continuaci[oó]n) (?:tienes|te presento|te dejo|encontrar[aá]s)\b/i,"«aquí tienes»"],[/^\s*(?:¡claro!|claro,|por supuesto[,!])/im,"arranque de respuesta de chat («¡Claro!»)"],
- /*  marcas de plantilla sin completar */
  [/\[(?:insert|insertar|tu nombre|nombre del autor|your name)[^\]]*\]/i,"marca sin completar («[insertar…]»)"],[/lorem ipsum/i,"«Lorem ipsum»"],
  [/\bas an ai\b|\bi (?:cannot|can't) (?:browse|access)\b/i,"frase de chatbot en inglés"],[/\*\*[^*\n]{2,60}\*\*|^#{2,4}\s/m,"marcas de Markdown sin convertir (** o ##)"],[/\bcitation needed\b|\[(?:cita|fuente) (?:necesaria|requerida)\]/i,"«cita necesaria»"]
 ];
-var CONECT=/^(además|asimismo|por otro lado|sin embargo|por lo tanto|en este sentido|en conclusión|en resumen|de esta manera|por ejemplo|cabe destacar|en definitiva|ahora bien)\b/i;
+var CONECT=/^(además|asimismo|por otro lado|sin embargo|por lo tanto|en este sentido|en conclusión|en resumen|de esta manera|por ejemplo|cabe destacar|en definitiva|ahora bien|en primer lugar|en segundo lugar|en tercer lugar)\b/i;
+function tramo(v,tramos,menor){for(var i=0;i<tramos.length;i++){if(menor?v<tramos[i][0]:v>tramos[i][0])return tramos[i][1]}return 0}
+C.UMBRALES=UMBRALES;
 C.senalesIA=function(texto){
- var t=String(texto||""),w=nwords(t),sen=[],pts=0,res=[];
- if(w<150)return {indice:null,nivel:"sin datos",senales:[],residuos:[],motivo:"El texto es muy corto para estimar señales."};
+ var U=UMBRALES,t=String(texto||""),w=nwords(t),sen=[],pts=0,res=[];
+ if(w<U.minPalabras)return {indice:null,nivel:"sin datos",senales:[],residuos:[],motivo:"El texto es muy corto para estimar señales."};
+ function suma(n,txt,p){if(p>0){pts+=p;sen.push({n:n,txt:txt,pts:p})}}
  var low=t.toLowerCase(),m=0,vistas=[];
  MARCAS.forEach(function(re){re.lastIndex=0;var x=low.match(re);if(x){m+=x.length;vistas.push(x[0].length>50?x[0].slice(0,47)+"…":x[0])}});
- var dens=m/w*1000,p1=Math.min(30,Math.round(dens*5));
- if(p1>0){pts+=p1;sen.push({n:"Frases típicas de texto generado",txt:m+" aparición"+(m===1?"":"es")+" (~"+dens.toFixed(1).replace(".",",")+" cada 1.000 palabras): "+vistas.slice(0,4).map(function(v){return "«"+v+"»"}).join(", "),pts:p1})}
- var sents=t.replace(/\s+/g," ").split(/(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(\d])/).map(function(s){return nwords(s)}).filter(function(n){return n>=3});
- if(sents.length>=15){
-  var c1=cv(sents),p2=c1<0.30?15:c1<0.40?10:c1<0.50?4:0;
-  if(p2){pts+=p2;sen.push({n:"Oraciones de largo muy parejo",txt:"Variación de "+c1.toFixed(2).replace(".",",")+" (en textos humanos suele superar 0,50).",pts:p2})}
- }
+ var dens=m/w*1000;
+ var pm=Math.round(dens*U.marcas.porMil);if(vistas.length<U.marcas.minDistintas)pm=Math.min(4,pm);
+ suma("Frases típicas de texto generado",m+" aparición"+(m===1?"":"es")+" (~"+dens.toFixed(1).replace(".",",")+" cada 1.000 palabras): "+vistas.slice(0,5).map(function(v){return "«"+v+"»"}).join(", "),Math.min(U.marcas.tope,pm));
+ var ss=t.replace(/\s+/g," ").split(/(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(\d])/).filter(function(x){return nwords(x)>=3});
+ var sents=ss.map(nwords);
+ if(sents.length>=U.oraciones.min){var c1=cv(sents);suma("Oraciones de largo muy parejo","Variación de "+c1.toFixed(2).replace(".",",")+" (en textos humanos suele superar 0,50).",tramo(c1,U.oraciones.tramos,true))}
  var paras=t.split(/\n+/).map(nwords).filter(function(n){return n>=20});
- if(paras.length>=5){
-  var c2=cv(paras),p3=c2<0.25?10:c2<0.40?5:0;
-  if(p3){pts+=p3;sen.push({n:"Párrafos de largo muy parejo",txt:"Variación de "+c2.toFixed(2).replace(".",",")+" entre "+paras.length+" párrafos.",pts:p3})}
- }
- var ss=t.replace(/\s+/g," ").split(/(?<=[.!?…])\s+/).filter(function(s){return nwords(s)>=3});
- if(ss.length>=15){
-  var sh=ss.filter(function(s){return CONECT.test(s.trim())}).length/ss.length,p4=sh>0.25?10:sh>0.15?5:0;
-  if(p4){pts+=p4;sen.push({n:"Muchas oraciones arrancan con conectores",txt:Math.round(sh*100)+" % de las oraciones («Además,», «Asimismo,», «Por otro lado,»…).",pts:p4})}
- }
+ if(paras.length>=U.parrafos.min){var c2=cv(paras);suma("Párrafos de largo muy parejo","Variación de "+c2.toFixed(2).replace(".",",")+" entre "+paras.length+" párrafos.",tramo(c2,U.parrafos.tramos,true))}
+ if(ss.length>=U.conectores.min){var sh=ss.filter(function(x){return CONECT.test(x.trim())}).length/ss.length;suma("Muchas oraciones arrancan con conectores",Math.round(sh*100)+" % de las oraciones («Además,», «Asimismo,», «En primer lugar,»…).",tramo(sh,U.conectores.tramos,false))}
  var rayas=(t.match(/[—–]/g)||[]).length/w*1000;
- if(rayas>8){pts+=5;sen.push({n:"Muchas rayas largas",txt:rayas.toFixed(1).replace(".",",")+" cada 1.000 palabras.",pts:5})}
+ if(rayas>U.rayas.porMil)suma("Muchas rayas largas",rayas.toFixed(1).replace(".",",")+" cada 1.000 palabras.",U.rayas.puntos);
+ if(w>=U.concrecion.min){
+  var conc=0;ss.forEach(function(x){var tk=x.trim().split(/\s+/);tk.slice(1).forEach(function(q){if(/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(q)||/\d/.test(q))conc++})});
+  conc+=Math.floor((t.match(/["«“]/g)||[]).length/2);
+  var pc=conc/w*100;
+  if(pc<U.concrecion.porCien)suma("Pocos datos concretos","Solo "+pc.toFixed(1).replace(".",",")+" nombres propios, cifras o citas cada 100 palabras (en textos con fuentes suele haber varios más).",U.concrecion.puntos);
+ }
  CHATBOT.forEach(function(r){if(r[0].test(t))res.push(r[1])});
- if(res.length){var p5=Math.min(40,res.length*25);pts+=p5;sen.push({n:"Restos de copia de un chatbot o de plantilla",txt:res.join("; "),pts:p5})}
- var idx=Math.min(100,pts);
- return {indice:idx,nivel:idx>=76?"muchas":idx>=51?"varias":idx>=26?"algunas":"pocas",senales:sen,residuos:res};
+ if(res.length)suma("Restos de copia de un chatbot o de plantilla",res.join("; "),Math.min(U.restos.tope,res.length*U.restos.puntos));
+ var idx=Math.min(100,pts),B=U.bandas;
+ return {indice:idx,nivel:idx>=B[2]?"muchas":idx>=B[1]?"varias":idx>=B[0]?"algunas":"pocas",senales:sen,residuos:res};
 };
 
 /* ---------- 3. Referencias y citas ---------- */
@@ -200,9 +217,8 @@ C.verificar=function(items,onStep){
 var RANGO={"Periodismo":[600,1500],"Académico":[2500,6000]};
 C.identidad=function(texto,nombre,email){
  var h=[],t=String(texto||""),nt=norm(t);
- (String(nombre||"").split(/\s+/).map(ntok).filter(function(p){return p.length>=3})).forEach(function(p){
-  if((" "+nt+" ").indexOf(" "+p+" ")>=0&&h.indexOf("el nombre «"+p+"»")<0)h.push("aparece «"+p+"» (parte del nombre del autor)");
- });
+ var hall=String(nombre||"").split(/\s+/).map(ntok).filter(function(p){return p.length>=3&&(" "+nt+" ").indexOf(" "+p+" ")>=0});
+ if(hall.length)h.push("aparece el nombre del autor ("+hall.map(function(p){return "«"+p+"»"}).join(", ")+")");
  if(email&&t.toLowerCase().indexOf(String(email).toLowerCase())>=0)h.push("aparece el mail del autor");
  var otros=t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g);if(otros&&!h.some(function(x){return /mail/.test(x)}))h.push("aparece una dirección de mail ("+otros[0]+")");
  var af=t.match(/\b(?:universidad|facultad|ucema|departamento de)\b[^.\n]{0,60}/i);if(af)h.push("posible afiliación: «"+clip(af[0],60)+"»");
@@ -236,7 +252,7 @@ function armarFilas(r){
   txt:p.coincidencias.length?"Hasta "+String(p.pct).replace(".",",")+" % del texto coincide con «"+clip(p.coincidencias[0].titulo,60)+"». Compara solo con "+p.comparadas+" nota"+(p.comparadas===1?"":"s")+" cargada"+(p.comparadas===1?"":"s")+"; la web se busca a mano.":"Nada coincidente en "+p.comparadas+" nota"+(p.comparadas===1?"":"s")+" cargada"+(p.comparadas===1?"":"s")+". La web se busca a mano (atajos abajo)."});
  if(r.reenvios.length)f.push({k:"Reenvíos",n:"rev",tag:"Revisar",txt:"Hay "+r.reenvios.length+" envío"+(r.reenvios.length>1?"s":"")+" con el mismo título o del mismo contacto ("+r.reenvios.map(function(o){return o.track}).join(", ")+")."});
  if(ia.indice===null)f.push({k:"Señales de IA",n:"rev",tag:"Sin datos",txt:ia.motivo});
- else f.push({k:"Señales de IA",n:ia.indice>=76||ia.residuos.length?"atn":ia.indice>=26?"rev":"ok",tag:ia.indice+" %",
+ else f.push({k:"Señales de IA",n:ia.indice>=UMBRALES.bandas[2]||ia.residuos.length?"atn":ia.indice>=UMBRALES.bandas[0]?"rev":"ok",tag:ia.indice+" %",
   txt:{pocas:"Pocas señales.",algunas:"Algunas señales.",varias:"Varias señales.",muchas:"Muchas señales."}[ia.nivel]+" Es un índice de estilo, no un detector: no dice qué parte escribió una IA."+(ia.residuos.length?" Hay restos de copia de chatbot o plantilla.":"")});
  if(r.linea==="Académico"||r.refs.presente){
   if(!r.refs.presente)f.push({k:"Referencias",n:r.linea==="Académico"?"atn":"rev",tag:r.linea==="Académico"?"Faltan":"No hay",txt:"No se encontró un apartado «Referencias» o «Bibliografía»."});
@@ -254,7 +270,7 @@ function sugerir(r){
  if(r.linea==="Académico"&&!r.refs.presente)atn.push("no hay referencias");
  if(r.plagio.nivel==="media")rev.push("coincidencia media con una nota de Junto");
  if(r.reenvios.length)rev.push("reenvío o título repetido");
- if(r.ia.indice!==null&&r.ia.indice>=51)rev.push("varias señales de estilo de IA");
+ if(r.ia.indice!==null&&r.ia.indice>=UMBRALES.bandas[1])rev.push("varias señales de estilo de IA");
  if(r.rango&&!r.rango.ok)rev.push("extensión fuera de rango");
  if(r.identidad.length)rev.push("datos que identifican al autor");
  if(r.citas.sinRefN>=3)rev.push("citas sin referencia");
@@ -271,7 +287,7 @@ C.html=function(r,v){
  h+='</dl>';
  if(v){
   var c={ok:0,no:0,doi:0,err:0};v.res.forEach(function(x){if(x.e==="ok")c.ok++;else if(x.e==="error")c.err++;else c.no++});
-  h+='<p class="chk-v">'+tag(c.no&&c.no/v.res.length>=0.4?"rev":"ok","Crossref")+' De '+v.res.length+' referencias consultadas, '+c.ok+' se verificaron y '+c.no+' no'+(c.err?' ('+c.err+' no se pudieron consultar)':'')+'.'+(v.truncado?' Solo se consultaron las primeras 40.':'')+' Que una referencia no aparezca no prueba que sea inventada: los libros, informes, normas y notas de prensa suelen no estar en Crossref.</p>';
+  h+='<p class="chk-v">'+tag(c.no&&c.no/v.res.length>=0.4?"rev":"ok","Crossref")+' De '+v.res.length+' referencias consultadas, '+c.ok+(c.ok===1?' se verificó':' se verificaron')+' y '+c.no+' no'+(c.err?' ('+c.err+' no se pudieron consultar)':'')+'.'+(v.truncado?' Solo se consultaron las primeras 40.':'')+' Que una referencia no aparezca no prueba que sea inventada: los libros, informes, normas y notas de prensa suelen no estar en Crossref.</p>';
  }
  h+='<details class="chk-d"><summary>Ver el detalle</summary><div class="chk-body">';
  if(r.plagio.coincidencias.length){h+='<h4>Coincidencias con notas de Junto</h4><ul>';r.plagio.coincidencias.forEach(function(c){h+='<li><b>'+String(c.pct).replace(".",",")+' %</b> con «'+esc(c.titulo)+'»'+(c.publicada?'':' (borrador)')+(c.frase?'. Tramo más largo en común: «'+esc(clip(c.frase,200))+'»':'')+'</li>'});h+='</ul>'}
