@@ -184,7 +184,12 @@ function chkText(s){
  var d=$(".chk-paste");if(d)d.open=true;
  return Promise.reject(new Error("Este envío no trae un Word (.docx). Pegá el texto en el recuadro y volvé a tocar «Analizar texto»."));
 }
-function chkDraw(){var o=$("#chk-out");if(o&&S.chk&&S.sel&&S.chk.id===S.sel.id&&window.JRChk)o.innerHTML=window.JRChk.html(S.chk.rep,S.chk.v)}
+function chkDraw(){
+ var o=$("#chk-out");if(!(o&&S.chk&&S.sel&&S.chk.id===S.sel.id&&window.JRChk))return;
+ var abiertos=[].map.call(o.querySelectorAll("details"),function(d){return d.open});   /* se conserva lo que estaba desplegado */
+ o.innerHTML=window.JRChk.html(S.chk.rep,S.chk.v);
+ [].forEach.call(o.querySelectorAll("details"),function(d,i){if(abiertos[i])d.open=true});
+}
 function chkRun(s){
  chkMsg("Analizando…");var a=author(s);
  Promise.all([loadChk(),chkText(s)]).then(function(r){
@@ -992,8 +997,11 @@ document.addEventListener("change",function(e){
  var c=e.target.closest&&e.target.closest("[data-pick]");if(!c)return;
  S.pick[c.dataset.pick]=c.checked;draw();
 });
+document.addEventListener("keydown",function(e){var m=e.target.closest&&e.target.closest(".chk-m[data-r]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.click()}});
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
+ var cm=e.target.closest(".chk-m[data-r]");   /* pasaje marcado en los chequeos: muestra el motivo */
+ if(cm){var cw=$("#chk-why");if(cw)cw.textContent=cm.dataset.r||"";return}
  var t=e.target.closest("button,a");if(!t)return;
  if(t.dataset.st){sideShow(t.dataset.st);return}
  if(t.dataset.mat){matInsert(t.dataset.mat);return}

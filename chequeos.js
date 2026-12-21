@@ -1,10 +1,10 @@
 /* Junto · chequeos del texto de un envío (solo panel del equipo; se carga cuando se usa).
    Todo corre en el navegador y es gratuito. Nada del texto sale del aparato, salvo que el equipo toque «Verificar referencias»:
    ahí se consultan Crossref (api.crossref.org) con las REFERENCIAS del texto (datos bibliográficos públicos), nunca el cuerpo.
-   Es un apoyo para quien coordina, no un veredicto:
-   · Coincidencias: compara contra las notas de Junto. La búsqueda en la web es manual (atajos con frases del texto).
-   · Señales de IA: índice heurístico (estilo y marcas de copia de chatbot). NO es un detector y no mide qué parte fue escrita por IA.
-   · Referencias: formato, cruce citas↔referencias y, a pedido, existencia en Crossref. */
+   Es un apoyo para quien coordina, no un veredicto. Dos números, como en los detectores comerciales, con los pasajes a la vista:
+   · Plagio: % del texto que coincide, en tramos de 6 o más palabras seguidas, con las notas de Junto. La web no se compara.
+   · IA: % del texto que está en oraciones con rasgos de texto generado (frases típicas, conectores, restos de chatbot…).
+     NO es un detector: es una heurística de estilo, y puede equivocarse en los dos sentidos. */
 (function(root){
 "use strict";
 var C={};
@@ -25,66 +25,13 @@ function stripNote(b){
   .replace(/^#{1,5}\s+/gm,"").replace(/^>\s?/gm,"").replace(/\[\^\d+\]:?/g," ").replace(/[*_`]/g,"");
 }
 
-/* ---------- 1. Coincidencias internas (contra las notas de Junto) ---------- */
-var K=6;
-function tokens(text){
- var ow=[],nw=[];String(text||"").split(/\s+/).forEach(function(w){var n=ntok(w);if(n){ow.push(w);nw.push(n)}});
- return {ow:ow,nw:nw};
-}
-function shingleSet(nw){var s=Object.create(null);for(var i=0;i+K<=nw.length;i++)s[nw.slice(i,i+K).join(" ")]=1;return s}
-function similarity(sub,note){
- var set=shingleSet(note.nw),n=0,hit=0,run=0,best=0,bestAt=-1;
- for(var i=0;i+K<=sub.nw.length;i++){
-  n++;
-  if(set[sub.nw.slice(i,i+K).join(" ")]){hit++;run++;if(run>best){best=run;bestAt=i-run+1}}else run=0;
- }
- return {pct:n?hit/n*100:0,hits:hit,total:n,frase:best>=2?sub.ow.slice(bestAt,bestAt+best+K-1).join(" "):""};
-}
-function nivelPlagio(p){return p>=30?"alta":p>=15?"media":p>=5?"baja":"sin"}
-C.coincidencias=function(texto,notas,excluirSub){
- var sub=tokens(texto),out=[];
- if(sub.nw.length<K+5)return out;
- (notas||[]).forEach(function(n){
-  if(excluirSub&&n.submission_id&&n.submission_id===excluirSub)return;
-  var body=stripNote(n.cuerpo);if(nwords(body)<K+5)return;
-  var s=similarity(sub,tokens(body));
-  if(s.pct>=3)out.push({id:n.id,titulo:n.titulo,pct:Math.round(s.pct*10)/10,frase:s.frase,publicada:!!n.publicada});
- });
- return out.sort(function(a,b){return b.pct-a.pct}).slice(0,4);
-};
-/* Texto repetido dentro del mismo documento (oraciones largas que aparecen dos veces) */
-C.repetidas=function(texto){
- var seen=Object.create(null),rep=[];
- String(texto||"").replace(/\s+/g," ").split(/(?<=[.!?…])\s+/).forEach(function(s){
-  var k=norm(s);if(k.split(" ").length<10)return;
-  if(seen[k]){if(rep.length<3)rep.push(clip(s,110))}else seen[k]=1;
- });
- return rep;
-};
-
-/* Frases para buscar en la web a mano: oraciones largas y repartidas por el texto */
-C.frasesParaBuscar=function(texto,n){
- var sents=String(texto||"").replace(/\s+/g," ").split(/(?<=[.!?…])\s+/).map(function(s){return s.trim()})
-  .filter(function(s){var w=nwords(s);return w>=12&&w<=28&&!/https?:|@/.test(s)&&!/\([^)]*\b(?:19|20)\d{2}[a-z]?\)|\bet al\b/.test(s)});
- if(!sents.length)return [];
- n=n||3;var out=[],step=sents.length/n;
- for(var i=0;i<n;i++){var s=sents[Math.min(sents.length-1,Math.floor(step*i+step/2))];if(out.indexOf(s)<0)out.push(s)}
- return out;
-};
-
-/* ---------- 2. Señales de IA (índice heurístico) ----------
-   Todos los números que se pueden ajustar están juntos acá. Cada señal suma puntos hasta un tope; el índice es la suma (máx. 100).
-   Se calibró con textos de muestra humanos y generados; conviene reajustarlo con casos reales del club. */
+/* ---------- Umbrales (todo lo ajustable está acá) ---------- */
 var UMBRALES={
- minPalabras:150,
- marcas:{porMil:3,tope:40,minDistintas:2},                // puntos = min(tope, apariciones cada 1.000 palabras × porMil); con una sola frase distinta, hasta 4
- oraciones:{min:10,tramos:[[0.30,15],[0.40,10],[0.50,4]]}, // variación del largo de las oraciones por debajo de x → puntos
- parrafos:{min:5,tramos:[[0.25,10],[0.40,5]]},            // ídem, para el largo de los párrafos
- conectores:{min:10,tramos:[[0.25,10],[0.15,5]]},         // proporción de oraciones que arrancan con conector, por encima de x
- rayas:{porMil:8,puntos:5},
- concrecion:{min:200,porCien:1.5,puntos:10},              // nombres propios, cifras y comillas cada 100 palabras, por debajo de x
- restos:{puntos:25,tope:40},                               // por cada resto de chatbot o plantilla
- bandas:[25,50,75]                                         // algunas · varias · muchas
+ K:6,                       // palabras seguidas iguales para contar como coincidencia
+ minPalabras:150,           // por debajo, no se estima IA
+ oracion:{minPalabras:6,marca1:35,marcas2:60,conector:15,sinDatos:10,parejo:10,restos:100,marcar:35}, // puntos por oración; se marca desde «marcar»
+ parejo:{minOraciones:10,cv:0.40,banda:0.25},               // oraciones de largo parejo: variación bajo cv y largo dentro de ±banda de la mediana
+ avisar:{plagio:15,ia:50}   // desde este % el número se destaca
 };
 var MARCAS=[
  /\bcabe (?:destacar|señalar|mencionar)\b/g,/\bes (?:importante|crucial|esencial|fundamental) (?:destacar|señalar|mencionar|resaltar|tener en cuenta|reconocer)\b/g,/\bresulta (?:crucial|fundamental|esencial|imprescindible)\b/g,
@@ -100,40 +47,96 @@ var MARCAS=[
 ];
 var CHATBOT=[
  [/\bcomo (?:un )?(?:modelo de lenguaje|asistente de ia|ia\b)/i,"«como modelo de lenguaje»"],[/\bespero que (?:esto|esta respuesta) (?:te|le) (?:ayude|sirva)/i,"«espero que esto te ayude»"],
- [/\b(?:aqu[ií]|a continuaci[oó]n) (?:tienes|te presento|te dejo|encontrar[aá]s)\b/i,"«aquí tienes»"],[/^\s*(?:¡claro!|claro,|por supuesto[,!])/im,"arranque de respuesta de chat («¡Claro!»)"],
+ [/\b(?:aqu[ií]|a continuaci[oó]n) (?:tienes|te presento|te dejo|encontrar[aá]s)\b/i,"«aquí tienes»"],[/^\s*(?:¡claro!|claro,|por supuesto[,!])/i,"arranque de respuesta de chat («¡Claro!»)"],
  [/\[(?:insert|insertar|tu nombre|nombre del autor|your name)[^\]]*\]/i,"marca sin completar («[insertar…]»)"],[/lorem ipsum/i,"«Lorem ipsum»"],
- [/\bas an ai\b|\bi (?:cannot|can't) (?:browse|access)\b/i,"frase de chatbot en inglés"],[/\*\*[^*\n]{2,60}\*\*|^#{2,4}\s/m,"marcas de Markdown sin convertir (** o ##)"],[/\bcitation needed\b|\[(?:cita|fuente) (?:necesaria|requerida)\]/i,"«cita necesaria»"]
+ [/\bas an ai\b|\bi (?:cannot|can't) (?:browse|access)\b/i,"frase de chatbot en inglés"],[/\*\*[^*\n]{2,60}\*\*|^#{2,4}\s/,"marcas de Markdown sin convertir (** o ##)"],[/\bcitation needed\b|\[(?:cita|fuente) (?:necesaria|requerida)\]/i,"«cita necesaria»"]
 ];
 var CONECT=/^(además|asimismo|por otro lado|sin embargo|por lo tanto|en este sentido|en conclusión|en resumen|de esta manera|por ejemplo|cabe destacar|en definitiva|ahora bien|en primer lugar|en segundo lugar|en tercer lugar)\b/i;
-function tramo(v,tramos,menor){for(var i=0;i<tramos.length;i++){if(menor?v<tramos[i][0]:v>tramos[i][0])return tramos[i][1]}return 0}
 C.UMBRALES=UMBRALES;
-C.senalesIA=function(texto){
- var U=UMBRALES,t=String(texto||""),w=nwords(t),sen=[],pts=0,res=[];
- if(w<U.minPalabras)return {indice:null,nivel:"sin datos",senales:[],residuos:[],motivo:"El texto es muy corto para estimar señales."};
- function suma(n,txt,p){if(p>0){pts+=p;sen.push({n:n,txt:txt,pts:p})}}
- var low=t.toLowerCase(),m=0,vistas=[];
- MARCAS.forEach(function(re){re.lastIndex=0;var x=low.match(re);if(x){m+=x.length;vistas.push(x[0].length>50?x[0].slice(0,47)+"…":x[0])}});
- var dens=m/w*1000;
- var pm=Math.round(dens*U.marcas.porMil);if(vistas.length<U.marcas.minDistintas)pm=Math.min(4,pm);
- suma("Frases típicas de texto generado",m+" aparición"+(m===1?"":"es")+" (~"+dens.toFixed(1).replace(".",",")+" cada 1.000 palabras): "+vistas.slice(0,5).map(function(v){return "«"+v+"»"}).join(", "),Math.min(U.marcas.tope,pm));
- var ss=t.replace(/\s+/g," ").split(/(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(\d])/).filter(function(x){return nwords(x)>=3});
- var sents=ss.map(nwords);
- if(sents.length>=U.oraciones.min){var c1=cv(sents);suma("Oraciones de largo muy parejo","Variación de "+c1.toFixed(2).replace(".",",")+" (en textos humanos suele superar 0,50).",tramo(c1,U.oraciones.tramos,true))}
- var paras=t.split(/\n+/).map(nwords).filter(function(n){return n>=20});
- if(paras.length>=U.parrafos.min){var c2=cv(paras);suma("Párrafos de largo muy parejo","Variación de "+c2.toFixed(2).replace(".",",")+" entre "+paras.length+" párrafos.",tramo(c2,U.parrafos.tramos,true))}
- if(ss.length>=U.conectores.min){var sh=ss.filter(function(x){return CONECT.test(x.trim())}).length/ss.length;suma("Muchas oraciones arrancan con conectores",Math.round(sh*100)+" % de las oraciones («Además,», «Asimismo,», «En primer lugar,»…).",tramo(sh,U.conectores.tramos,false))}
- var rayas=(t.match(/[—–]/g)||[]).length/w*1000;
- if(rayas>U.rayas.porMil)suma("Muchas rayas largas",rayas.toFixed(1).replace(".",",")+" cada 1.000 palabras.",U.rayas.puntos);
- if(w>=U.concrecion.min){
-  var conc=0;ss.forEach(function(x){var tk=x.trim().split(/\s+/);tk.slice(1).forEach(function(q){if(/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(q)||/\d/.test(q))conc++})});
-  conc+=Math.floor((t.match(/["«“]/g)||[]).length/2);
-  var pc=conc/w*100;
-  if(pc<U.concrecion.porCien)suma("Pocos datos concretos","Solo "+pc.toFixed(1).replace(".",",")+" nombres propios, cifras o citas cada 100 palabras (en textos con fuentes suele haber varios más).",U.concrecion.puntos);
- }
- CHATBOT.forEach(function(r){if(r[0].test(t))res.push(r[1])});
- if(res.length)suma("Restos de copia de un chatbot o de plantilla",res.join("; "),Math.min(U.restos.tope,res.length*U.restos.puntos));
- var idx=Math.min(100,pts),B=U.bandas;
- return {indice:idx,nivel:idx>=B[2]?"muchas":idx>=B[1]?"varias":idx>=B[0]?"algunas":"pocas",senales:sen,residuos:res};
+
+/* ---------- 1 y 2. Pasajes: plagio (contra notas de Junto) e IA (oración por oración) ---------- */
+var SENT_RE=/(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡"«(\d])/;
+function armar(body){
+ var G=[],paras=[];
+ String(body||"").split(/\n+/).forEach(function(par){
+  par=par.trim();if(!par)return;
+  var ps=[];par.replace(/\s+/g," ").split(SENT_RE).forEach(function(sx){
+   var toks=sx.split(/\s+/).filter(Boolean).map(function(w){var o={w:w,n:ntok(w)};G.push(o);return o});
+   if(toks.length)ps.push({txt:sx,toks:toks});
+  });
+  if(ps.length)paras.push(ps);
+ });
+ return {G:G,paras:paras};
+}
+function concreto(txt){
+ var tk=txt.trim().split(/\s+/);
+ if(/["«“]/.test(txt))return true;
+ return tk.slice(1).some(function(q){return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}/.test(q)||/\d/.test(q)});
+}
+function puntuar(txt,w,ctx){
+ var U=UMBRALES.oracion,low=txt.toLowerCase(),p=0,r=[],vistas=[];
+ CHATBOT.forEach(function(c){if(c[0].test(txt)){p+=U.restos;r.push("resto de chatbot o plantilla: "+c[1])}});
+ MARCAS.forEach(function(re){re.lastIndex=0;var x=low.match(re);if(x)vistas.push(x[0].length>40?x[0].slice(0,37)+"…":x[0])});
+ if(vistas.length>=2){p+=U.marcas2;r.push("frases típicas de texto generado: "+vistas.slice(0,3).map(function(v){return "«"+v+"»"}).join(", "))}
+ else if(vistas.length===1){p+=U.marca1;r.push("frase típica de texto generado: «"+vistas[0]+"»")}
+ if(CONECT.test(txt.trim())){p+=U.conector;r.push("arranca con un conector")}
+ if(w>=10&&!concreto(txt)){p+=U.sinDatos;r.push("sin nombres, cifras ni citas")}
+ if(ctx.parejo&&w>=8&&Math.abs(w-ctx.mediana)<=ctx.mediana*UMBRALES.parejo.banda){p+=U.parejo;r.push("largo parecido al de casi todas las demás")}
+ return {p:p,r:r};
+}
+C.pasajes=function(body,notas,excluirSub){
+ var U=UMBRALES,K=U.K,A=armar(body),G=A.G,idxs=[],nw=[];
+ G.forEach(function(g,i){if(g.n){idxs.push(i);nw.push(g.n)}});
+ var total=nw.length,fuentes=Object.create(null),comparadas=0;
+ /* plagio: tramos de K palabras seguidas que están igual en alguna nota */
+ (notas||[]).forEach(function(n){
+  if(excluirSub&&n.submission_id&&n.submission_id===excluirSub)return;
+  var nb=stripNote(n.cuerpo).split(/\s+/).map(ntok).filter(Boolean);if(nb.length<K+4)return;
+  comparadas++;
+  var set=Object.create(null);for(var i=0;i+K<=nb.length;i++)set[nb.slice(i,i+K).join(" ")]=1;
+  for(var j=0;j+K<=nw.length;j++){
+   if(set[nw.slice(j,j+K).join(" ")]){for(var g=idxs[j];g<=idxs[j+K-1];g++){if(!G[g].cov){G[g].cov=n.titulo||n.id;if(G[g].n)fuentes[G[g].cov]=(fuentes[G[g].cov]||0)+1}}}
+  }
+ });
+ var cubiertas=0;Object.keys(fuentes).forEach(function(k){cubiertas+=fuentes[k]});
+ var plagio={pct:total?Math.round(cubiertas/total*1000)/10:0,comparadas:comparadas,
+  fuentes:Object.keys(fuentes).map(function(k){return {titulo:k,pct:Math.round(fuentes[k]/total*1000)/10}}).sort(function(a,b){return b.pct-a.pct}).slice(0,3)};
+ /* IA: puntaje por oración */
+ var sl=[];A.paras.forEach(function(ps){ps.forEach(function(sn){var w=sn.toks.filter(function(t){return t.n}).length;if(w>=3)sl.push(w)})});
+ var ctx={parejo:false,mediana:0};
+ if(sl.length>=U.parejo.minOraciones){var o=sl.slice().sort(function(a,b){return a-b});ctx.mediana=o[Math.floor(o.length/2)];ctx.parejo=cv(sl)<U.parejo.cv}
+ var iaPal=0,iaN=0,residuos=[];
+ A.paras.forEach(function(ps,pi){ps.forEach(function(sn,si){
+  var w=sn.toks.filter(function(t){return t.n}).length;sn.flag=false;
+  if(w<U.oracion.minPalabras)return;
+  var sc=puntuar(sn.txt,w,ctx);
+  if(sc.p>=U.oracion.marcar){sn.flag=true;sn.why=sc.r;iaPal+=w;iaN++;sc.r.forEach(function(x){if(/^resto/.test(x)&&residuos.indexOf(x)<0)residuos.push(x)})}
+ })});
+ var ia=total>=U.minPalabras?{pct:Math.round(iaPal/total*1000)/10,oraciones:iaN,residuos:residuos}:{pct:null,oraciones:0,residuos:[],motivo:"El texto es muy corto para estimar IA."};
+ /* segmentos para dibujar: se agrupan palabras seguidas con el mismo motivo */
+ var out=[];
+ A.paras.forEach(function(ps,pi){
+  var segs=[],cur=null;
+  ps.forEach(function(sn,si){sn.toks.forEach(function(t){
+   var key="",k="",r="";
+   if(t.cov){k="p";key="p:"+t.cov;r="Coincide con la nota «"+t.cov+"»"}
+   else if(sn.flag){k="i";key="i:"+pi+"."+si;r="Parece texto generado: "+sn.why.join("; ")}
+   if(!cur||cur.key!==key){cur={key:key,k:k,r:r,t:[]};segs.push(cur)}
+   cur.t.push(t.w);
+  })});
+  out.push(segs.map(function(s){return {k:s.k,r:s.r,t:s.t.join(" ")}}));
+ });
+ return {plagio:plagio,ia:ia,parrafos:out,palabras:total};
+};
+
+/* Frases para buscar en la web a mano: oraciones largas y repartidas por el texto */
+C.frasesParaBuscar=function(texto,n){
+ var sents=String(texto||"").replace(/\s+/g," ").split(/(?<=[.!?…])\s+/).map(function(s){return s.trim()})
+  .filter(function(s){var w=nwords(s);return w>=12&&w<=28&&!/https?:|@/.test(s)&&!/\([^)]*\b(?:19|20)\d{2}[a-z]?\)|\bet al\b/.test(s)});
+ if(!sents.length)return [];
+ n=n||3;var out=[],step=sents.length/n;
+ for(var i=0;i<n;i++){var s=sents[Math.min(sents.length-1,Math.floor(step*i+step/2))];if(out.indexOf(s)<0)out.push(s)}
+ return out;
 };
 
 /* ---------- 3. Referencias y citas ---------- */
@@ -227,99 +230,68 @@ C.identidad=function(texto,nombre,email){
 
 /* ---------- Informe ---------- */
 C.analizar=function(inp){
- var texto=String(inp.texto||""),pz=C.partir(texto),palabras=nwords(texto),lin=inp.linea||"",r=RANGO[lin];
- var rep={palabras:palabras,linea:lin};
- rep.rango=r?{min:r[0],max:r[1],ok:palabras>=r[0]&&palabras<=r[1],txt:r[0].toLocaleString("es-AR")+" a "+r[1].toLocaleString("es-AR")}:null;
- var co=C.coincidencias(texto,inp.notas||[],inp.submissionId),mx=co.length?co[0].pct:0;
- rep.plagio={pct:mx,nivel:nivelPlagio(mx),coincidencias:co,repetidas:C.repetidas(texto),comparadas:(inp.notas||[]).length};
- /* otros envíos del mismo contacto y títulos repetidos (solo con datos ya cargados en el panel) */
+ var texto=String(inp.texto||""),pz=C.partir(texto),palabras=nwords(texto),lin=inp.linea||"",r0=RANGO[lin];
+ var ps=C.pasajes(pz.cuerpo,inp.notas||[],inp.submissionId);
+ var rep={palabras:palabras,linea:lin,plagio:ps.plagio,ia:ps.ia,parrafos:ps.parrafos};
+ rep.rango=r0?{min:r0[0],max:r0[1],ok:palabras>=r0[0]&&palabras<=r0[1],txt:r0[0].toLocaleString("es-AR")+" a "+r0[1].toLocaleString("es-AR")}:null;
  rep.reenvios=(inp.otros||[]).filter(function(o){return o.id!==inp.submissionId&&(norm(o.titulo)===norm(inp.titulo)||(inp.email&&o.email&&o.email.toLowerCase()===String(inp.email).toLowerCase()))}).map(function(o){return {track:o.track,titulo:o.titulo,igualTitulo:norm(o.titulo)===norm(inp.titulo)}}).slice(0,4);
- rep.ia=C.senalesIA(texto);
  var items=C.refItems(pz.refs);
- rep.refs={presente:pz.hay,n:items.length,items:items,
-  apa:items.filter(function(i){return i.apa}).length,doi:items.filter(function(i){return i.doi||i.url}).length};
+ rep.refs={presente:pz.hay,n:items.length,items:items,apa:items.filter(function(i){return i.apa}).length};
  var citas=C.citas(pz.cuerpo),cr=C.cruzar(citas,items);
- rep.citas={n:citas.length,sinRef:cr.sinRef.slice(0,8),sinRefN:cr.sinRef.length,sinCitar:cr.sinCitar.slice(0,6).map(function(r){return clip(r.texto,70)}),sinCitarN:cr.sinCitar.length};
+ rep.citas={sinRefN:cr.sinRef.length,sinRef:cr.sinRef.slice(0,6),sinCitarN:cr.sinCitar.length};
  rep.identidad=C.identidad(texto,inp.nombre,inp.email);
  rep.frases=C.frasesParaBuscar(pz.cuerpo,3);
- rep.fila=armarFilas(rep);
- rep.sugerencia=sugerir(rep);
+ rep.avisos=avisos(rep);
  return rep;
 };
-function armarFilas(r){
- var f=[],p=r.plagio,ia=r.ia;
- f.push({k:"Coincidencias con Junto",n:p.nivel==="alta"?"atn":p.nivel==="media"?"rev":"ok",tag:{sin:"Sin coincidencias",baja:"Baja",media:"Media",alta:"Alta"}[p.nivel],
-  txt:p.coincidencias.length?"Hasta "+String(p.pct).replace(".",",")+" % del texto coincide con «"+clip(p.coincidencias[0].titulo,60)+"». Compara solo con "+p.comparadas+" nota"+(p.comparadas===1?"":"s")+" cargada"+(p.comparadas===1?"":"s")+"; la web se busca a mano.":"Nada coincidente en "+p.comparadas+" nota"+(p.comparadas===1?"":"s")+" cargada"+(p.comparadas===1?"":"s")+". La web se busca a mano (atajos abajo)."});
- if(r.reenvios.length)f.push({k:"Reenvíos",n:"rev",tag:"Revisar",txt:"Hay "+r.reenvios.length+" envío"+(r.reenvios.length>1?"s":"")+" con el mismo título o del mismo contacto ("+r.reenvios.map(function(o){return o.track}).join(", ")+")."});
- if(ia.indice===null)f.push({k:"Señales de IA",n:"rev",tag:"Sin datos",txt:ia.motivo});
- else f.push({k:"Señales de IA",n:ia.indice>=UMBRALES.bandas[2]||ia.residuos.length?"atn":ia.indice>=UMBRALES.bandas[0]?"rev":"ok",tag:ia.indice+" %",
-  txt:{pocas:"Pocas señales.",algunas:"Algunas señales.",varias:"Varias señales.",muchas:"Muchas señales."}[ia.nivel]+" Es un índice de estilo, no un detector: no dice qué parte escribió una IA."+(ia.residuos.length?" Hay restos de copia de chatbot o plantilla.":"")});
- if(r.linea==="Académico"||r.refs.presente){
-  if(!r.refs.presente)f.push({k:"Referencias",n:r.linea==="Académico"?"atn":"rev",tag:r.linea==="Académico"?"Faltan":"No hay",txt:"No se encontró un apartado «Referencias» o «Bibliografía»."});
-  else f.push({k:"Referencias",n:(r.refs.n&&r.refs.apa/r.refs.n<0.6)||r.citas.sinRefN>=3?"rev":"ok",tag:r.refs.n+" referencias",
-   txt:r.refs.apa+" de "+r.refs.n+" con año entre paréntesis (formato APA); "+r.refs.doi+" con DOI o enlace. Citas sin referencia: "+r.citas.sinRefN+". Referencias sin citar: "+r.citas.sinCitarN+"."});
- }
- f.push({k:"Extensión",n:r.rango?(r.rango.ok?"ok":"rev"):"ok",tag:r.palabras.toLocaleString("es-AR")+" palabras",txt:r.rango?(r.rango.ok?"Dentro del rango de "+r.linea+" ("+r.rango.txt+"). El máximo de 24 páginas no se puede medir desde el texto.":"Fuera del rango de "+r.linea+" ("+r.rango.txt+"). Las referencias cuentan en el total."):"La línea del envío no tiene rango definido."});
- f.push({k:"Identidad",n:r.identidad.length?"rev":"ok",tag:r.identidad.length?"Revisar":"Sin rastros",txt:r.identidad.length?"Antes de pasarlo a quien revisa: "+r.identidad.join("; ")+".":"No aparece el nombre, el mail ni una afiliación en el texto. Los metadatos del archivo Word hay que limpiarlos aparte."});
- return f;
+/* Solo lo que merece mirarse; si no hay nada, la lista queda vacía */
+function avisos(r){
+ var a=[];
+ if(r.rango&&!r.rango.ok)a.push("Extensión fuera del rango de "+r.linea+" ("+r.palabras.toLocaleString("es-AR")+" palabras; va de "+r.rango.txt+").");
+ if(r.linea==="Académico"&&!r.refs.presente)a.push("No se encontró un apartado «Referencias» o «Bibliografía».");
+ if(r.refs.presente&&r.refs.n&&r.refs.apa/r.refs.n<0.6)a.push("Solo "+r.refs.apa+" de "+r.refs.n+" referencias tienen el año entre paréntesis (formato APA).");
+ if(r.citas.sinRefN>=2)a.push(r.citas.sinRefN+" citas del texto no tienen referencia: "+r.citas.sinRef.map(function(c){return c.autor+" "+c.anio}).join(", ")+(r.citas.sinRefN>r.citas.sinRef.length?"…":"")+".");
+ if(r.citas.sinCitarN>=2)a.push(r.citas.sinCitarN+" referencias no se citan en el texto.");
+ if(r.reenvios.length)a.push("Hay "+r.reenvios.length+" envío"+(r.reenvios.length>1?"s":"")+" con el mismo título o del mismo contacto ("+r.reenvios.map(function(o){return o.track}).join(", ")+").");
+ if(r.identidad.length)a.push("Antes de pasarlo a quien revisa: "+r.identidad.join("; ")+".");
+ return a;
 }
-function sugerir(r){
- var atn=[],rev=[];
- if(r.plagio.nivel==="alta")atn.push("coincidencia alta con una nota de Junto");
- if(r.ia.residuos&&r.ia.residuos.length)atn.push("restos de copia de chatbot o plantilla");
- if(r.linea==="Académico"&&!r.refs.presente)atn.push("no hay referencias");
- if(r.plagio.nivel==="media")rev.push("coincidencia media con una nota de Junto");
- if(r.reenvios.length)rev.push("reenvío o título repetido");
- if(r.ia.indice!==null&&r.ia.indice>=UMBRALES.bandas[1])rev.push("varias señales de estilo de IA");
- if(r.rango&&!r.rango.ok)rev.push("extensión fuera de rango");
- if(r.identidad.length)rev.push("datos que identifican al autor");
- if(r.citas.sinRefN>=3)rev.push("citas sin referencia");
- if(atn.length)return {n:"atn",txt:"Revisar antes de pasar a lectura: "+atn.concat(rev).join("; ")+". Si se confirma, corresponde la regla de «qué no se publica»: se le explica al autor por escrito y puede reenviar."};
- if(rev.length)return {n:"rev",txt:"Se puede pasar a lectura tras resolver: "+rev.join("; ")+"."};
- return {n:"ok",txt:"Sin alertas para pasar a lectura. Falta la búsqueda manual en la web y, si es Académico, verificar las referencias."};
+function pctTxt(n){return String(n).replace(".",",")+" %"}
+function parrafosHTML(r){
+ return r.parrafos.map(function(segs){
+  return '<p>'+segs.map(function(s){
+   return s.k?'<span class="chk-m chk-m-'+s.k+'" role="button" tabindex="0" data-r="'+esc(s.r)+'">'+esc(s.t)+'</span>':esc(s.t);
+  }).join(" ")+'</p>';
+ }).join("");
 }
-
-/* ---------- Dibujo del informe ---------- */
-function tag(n,t){return '<span class="chk-tag chk-'+n+'">'+esc(t)+'</span>'}
 C.html=function(r,v){
- var h='<div class="chk"><p class="chk-sug">'+tag(r.sugerencia.n,{ok:"Sin alertas",rev:"Revisar",atn:"Atención"}[r.sugerencia.n])+' '+esc(r.sugerencia.txt)+'</p><dl class="facts chk-f">';
- r.fila.forEach(function(f){h+='<div><dt>'+esc(f.k)+'</dt><dd>'+tag(f.n,f.tag)+' '+esc(f.txt)+'</dd></div>'});
- h+='</dl>';
- if(v){
-  var c={ok:0,no:0,doi:0,err:0};v.res.forEach(function(x){if(x.e==="ok")c.ok++;else if(x.e==="error")c.err++;else c.no++});
-  h+='<p class="chk-v">'+tag(c.no&&c.no/v.res.length>=0.4?"rev":"ok","Crossref")+' De '+v.res.length+' referencias consultadas, '+c.ok+(c.ok===1?' se verificó':' se verificaron')+' y '+c.no+' no'+(c.err?' ('+c.err+' no se pudieron consultar)':'')+'.'+(v.truncado?' Solo se consultaron las primeras 40.':'')+' Que una referencia no aparezca no prueba que sea inventada: los libros, informes, normas y notas de prensa suelen no estar en Crossref.</p>';
- }
- h+='<details class="chk-d"><summary>Ver el detalle</summary><div class="chk-body">';
- if(r.plagio.coincidencias.length){h+='<h4>Coincidencias con notas de Junto</h4><ul>';r.plagio.coincidencias.forEach(function(c){h+='<li><b>'+String(c.pct).replace(".",",")+' %</b> con «'+esc(c.titulo)+'»'+(c.publicada?'':' (borrador)')+(c.frase?'. Tramo más largo en común: «'+esc(clip(c.frase,200))+'»':'')+'</li>'});h+='</ul>'}
- if(r.plagio.repetidas.length){h+='<h4>Oraciones repetidas dentro del texto</h4><ul>'+r.plagio.repetidas.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ul>'}
- if(r.reenvios.length){h+='<h4>Otros envíos relacionados</h4><ul>'+r.reenvios.map(function(o){return '<li>'+esc(o.track)+' · '+esc(o.titulo)+(o.igualTitulo?' (mismo título)':' (mismo contacto)')+'</li>'}).join("")+'</ul>'}
- if(r.ia.senales&&r.ia.senales.length){h+='<h4>Señales de IA (índice '+r.ia.indice+' de 100)</h4><ul>'+r.ia.senales.map(function(s){return '<li><b>'+esc(s.n)+'</b> (+'+s.pts+'): '+esc(s.txt)+'</li>'}).join("")+'</ul><p class="chk-n">Un índice alto puede salir en textos humanos muy formales o escritos en un segundo idioma, y uno bajo no prueba que no se haya usado IA. Nunca alcanza para decidir: la evidencia que sirve son las citas que no existen y la conversación con el autor.</p>'}
- if(r.refs.presente&&(r.citas.sinRefN||r.citas.sinCitarN)){
-  h+='<h4>Citas y referencias que no se cruzan</h4><ul>';
-  if(r.citas.sinRefN)h+='<li>Citadas en el texto y sin referencia ('+r.citas.sinRefN+'): '+r.citas.sinRef.map(function(c){return esc(c.autor+" "+c.anio)}).join(", ")+(r.citas.sinRefN>r.citas.sinRef.length?'…':'')+'</li>';
-  if(r.citas.sinCitarN)h+='<li>En la lista y sin citar en el texto ('+r.citas.sinCitarN+'): '+r.citas.sinCitar.map(esc).join(" · ")+'</li>';
-  h+='</ul><p class="chk-n">Los autores institucionales o con apellido compuesto pueden figurar como falta sin serlo.</p>';
- }
- if(v){
-  var malas=[];v.items.forEach(function(it,i){var x=v.res[i];if(x&&x.e!=="ok")malas.push('<li>'+esc(clip(it.texto,120))+' — '+esc(x.txt)+'</li>')});
-  if(malas.length)h+='<h4>Referencias sin verificar</h4><ul>'+malas.join("")+'</ul>';
- }
- if(r.frases.length){
-  h+='<h4>Buscar en la web a mano</h4><p class="chk-n">Cada enlace abre una búsqueda con una frase del texto entre comillas. Recién al tocarlo esa frase llega al buscador.</p><ul>'+r.frases.map(function(f){
+ var U=UMBRALES,P=r.plagio,I=r.ia;
+ var marcadosP=r.parrafos.reduce(function(a,ps){return a+ps.filter(function(s){return s.k==="p"}).length},0),marcadosI=I.oraciones||0;
+ var h='<div class="chk"><div class="chk-cards">'+
+  '<div class="chk-card'+(P.pct>=U.avisar.plagio?' chk-hi':'')+'"><span class="chk-k">Plagio</span><b class="chk-n">'+pctTxt(P.pct)+'</b><span class="chk-s">del texto coincide con notas de Junto</span></div>'+
+  '<div class="chk-card'+(I.pct!==null&&I.pct>=U.avisar.ia?' chk-hi':'')+'"><span class="chk-k">IA</span><b class="chk-n">'+(I.pct===null?'—':pctTxt(I.pct))+'</b><span class="chk-s">'+(I.pct===null?esc(I.motivo):'del texto está en oraciones con rasgos de texto generado')+'</span></div></div>'+
+  '<p class="chk-note">Son señales para mirar, no pruebas. La IA se estima por el estilo y se puede equivocar en los dos sentidos; el plagio solo compara con '+(P.comparadas===1?'la única nota cargada':'las '+P.comparadas+' notas cargadas')+', no con la web.</p>';
+ h+='<details class="chk-d"><summary>Ver pasajes marcados</summary><div class="chk-body">'+
+  '<p class="chk-leg"><span class="chk-m chk-m-p">Plagio</span> coincide con una nota de Junto · <span class="chk-m chk-m-i">IA</span> oración con rasgos de texto generado. Tocá un pasaje para ver el motivo.</p>'+
+  '<div class="chk-txt" tabindex="0" aria-label="Texto con los pasajes marcados">'+parrafosHTML(r)+'</div>'+
+  '<p class="chk-why" id="chk-why" role="status" aria-live="polite">'+(P.fuentes.length?'Fuentes con más coincidencia: '+P.fuentes.map(function(f){return '«'+esc(f.titulo)+'» ('+pctTxt(f.pct)+')'}).join(', ')+'.':'')+'</p></div></details>';
+ var av=r.avisos.slice();
+ if(v){var ok=v.res.filter(function(x){return x.e==="ok"}).length,mal=v.res.length-ok;av.push("Crossref: "+ok+" de "+v.res.length+" referencias verificadas"+(mal?"; "+mal+" sin coincidencia (puede ser un libro, informe, norma o nota de prensa; no prueba que sea inventada)":"")+(v.truncado?". Solo se consultaron las primeras 40":"")+".")}
+ h+='<details class="chk-d"><summary>Otros avisos'+(av.length?' ('+av.length+')':'')+'</summary><div class="chk-body">'+
+  (av.length?'<ul>'+av.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>':'<p class="chk-n2">Nada más para señalar: extensión, referencias e identidad en orden.</p>');
+ if(v){var malas=[];v.items.forEach(function(it,i){var x=v.res[i];if(x&&x.e!=="ok")malas.push('<li>'+esc(clip(it.texto,110))+' — '+esc(x.txt)+'</li>')});if(malas.length)h+='<p class="chk-n2">Sin verificar:</p><ul>'+malas.join("")+'</ul>'}
+ if(r.refs.presente&&r.refs.n&&!v)h+='<div class="ok-actions"><button class="btn btn-line sm" type="button" data-act="chk-refs">Verificar referencias en Crossref</button></div><p class="chk-n2">Solo se consultan las referencias, no el texto.</p>';
+ if(r.frases.length)h+='<p class="chk-n2">Buscar en la web a mano (recién al tocar, la frase llega al buscador):</p><ul>'+r.frases.map(function(f){
    var q=encodeURIComponent('"'+f.replace(/[“”«»]/g,"")+'"');
-   return '<li>'+esc(clip(f,140))+' <a href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener noreferrer">Google</a> · <a href="https://scholar.google.com/scholar?q='+q+'" target="_blank" rel="noopener noreferrer">Académico</a></li>'}).join("")+'</ul>';
- }
- h+='</div></details>';
- if(r.refs.presente&&r.refs.n&&!v)h+='<div class="ok-actions"><button class="btn btn-line sm" type="button" data-act="chk-refs">Verificar referencias en Crossref</button></div><p class="chk-n">Solo se consultan las referencias, no el texto. Puede tardar unos segundos.</p>';
- h+='<div class="ok-actions"><button class="btn btn-line sm" type="button" data-act="chk-copy">Copiar el resumen a las notas internas</button></div></div>';
+   return '<li>'+esc(clip(f,110))+' <a href="https://www.google.com/search?q='+q+'" target="_blank" rel="noopener noreferrer">Google</a> · <a href="https://scholar.google.com/scholar?q='+q+'" target="_blank" rel="noopener noreferrer">Académico</a></li>'}).join("")+'</ul>';
+ h+='</div></details><div class="ok-actions"><button class="btn btn-line sm" type="button" data-act="chk-copy">Copiar el resumen a las notas internas</button></div></div>';
  return h;
 };
 /* Versión en texto plano para las notas internas */
 C.texto=function(r,v,fecha){
- var L=["Chequeos del texto"+(fecha?" · "+fecha:"")+" (apoyo, no veredicto)"];
- r.fila.forEach(function(f){L.push("- "+f.k+": "+f.tag+". "+f.txt)});
+ var L=["Chequeos del texto"+(fecha?" · "+fecha:"")+" (señales, no pruebas)","- Plagio: "+pctTxt(r.plagio.pct)+" del texto coincide con notas de Junto"+(r.plagio.fuentes.length?" (sobre todo «"+r.plagio.fuentes[0].titulo+"»)":"")+".","- IA: "+(r.ia.pct===null?"sin datos":pctTxt(r.ia.pct)+" del texto en oraciones con rasgos de texto generado ("+r.ia.oraciones+" oración"+(r.ia.oraciones===1?"":"es")+").")];
+ r.avisos.forEach(function(a){L.push("- "+a)});
  if(v){var ok=v.res.filter(function(x){return x.e==="ok"}).length;L.push("- Crossref: "+ok+" de "+v.res.length+" referencias verificadas.")}
- L.push("Sugerencia: "+r.sugerencia.txt);
  return L.join("\n");
 };
 
