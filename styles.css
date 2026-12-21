@@ -147,6 +147,12 @@ html[data-device="desktop"] #hemi{right:-4%;top:-1rem;width:62%}
 .row-top{display:flex;align-items:center;gap:var(--s3);font:700 .75rem/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase}
 .line-p{color:var(--lacre)}.line-a{color:var(--mar)}
 .lvname{color:var(--muted);letter-spacing:.08em}
+/* Marca RDA: gris neutro (informa, no advierte); la explicación sale al pasar el cursor, enfocar o tocar */
+.rda{position:relative;display:inline-block;font:700 .6875rem/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--muted);padding:.2rem .4rem;background:transparent;cursor:default;white-space:nowrap}
+.rda[data-rda]{cursor:pointer}
+.rda[data-rda]:focus-visible{outline:2px solid var(--musgo);outline-offset:2px}
+.rda-tip{position:absolute;right:0;top:calc(100% + .4rem);z-index:20;width:max-content;max-width:min(16rem,70vw);padding:.5rem .65rem;background:var(--nogal);color:var(--papel);font:400 .8125rem/1.35 var(--f-ui);letter-spacing:0;text-transform:none;white-space:normal;opacity:0;visibility:hidden;transform:translateY(-2px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
+.rda[data-rda]:hover .rda-tip,.rda[data-rda]:focus-visible .rda-tip,.rda[data-rda].open .rda-tip{opacity:1;visibility:visible;transform:none}
 .row-title{font:700 1.375rem/1.2 var(--f-text);text-wrap:balance;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-color:transparent;transition:text-decoration-color .25s}
 .row:hover .row-title{text-decoration-color:var(--lacre)}
 .row-meta{font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
@@ -1333,3 +1339,29 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .mat-i:hover{background:var(--nogal);color:var(--papel)}
 .mat-s{flex:none;font:700 .62rem var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--musgo)}
 .mat-f{margin:0;padding:.6rem .75rem;border-top:1px solid var(--linea);font:400 .75rem/1.4 var(--f-ui);color:var(--muted)}
+
+/* Chequeos del texto (panel del equipo) */
+.chk-paste{margin:0 0 var(--s3)}
+.chk-paste summary{cursor:pointer;font:700 .8125rem/1.4 var(--f-ui);color:var(--muted)}
+.chk{margin:var(--s3) 0 var(--s5)}
+.chk-cards{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.chk-card{display:grid;gap:.35rem;align-content:start;padding:var(--s4);border:1px solid var(--linea);background:var(--papel2)}
+.chk-k{font:700 .75rem/1 var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chk-n{font:400 clamp(2.25rem,9vw,3.25rem)/1 var(--f-display);color:var(--nogal)}
+.chk-hi .chk-n{color:var(--lacre)}
+.chk-s{font:400 .8125rem/1.35 var(--f-ui);color:var(--muted)}
+.chk-note{margin:var(--s3) 0 var(--s2);font:400 .8125rem/1.45 var(--f-ui);color:var(--muted)}
+.chk-d{margin:var(--s2) 0;border-top:1px solid var(--linea);padding-top:var(--s2)}
+.chk-d summary{cursor:pointer;font:700 .8125rem/1.6 var(--f-ui)}
+.chk-body ul{margin:var(--s2) 0;padding-left:1.1rem;font:400 .9375rem/1.5 var(--f-text)}
+.chk-n2{margin:var(--s2) 0;font:400 .8125rem/1.45 var(--f-ui);color:var(--muted)}
+.chk-leg{margin:var(--s2) 0;font:400 .8125rem/1.6 var(--f-ui);color:var(--muted)}
+.chk-txt{max-height:26rem;overflow:auto;padding:var(--s3) var(--s4);border:1px solid var(--linea);background:var(--papel);font:400 .9375rem/1.65 var(--f-text)}
+.chk-txt p{margin:0 0 var(--s3)}
+.chk-m{padding:0 .1em;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.chk-m-p{background:rgba(138,61,43,.22);box-shadow:inset 0 -2px 0 var(--lacre)}
+.chk-m-i{background:rgba(63,90,58,.2);box-shadow:inset 0 -2px 0 var(--musgo)}
+.chk-leg .chk-m{cursor:default;padding:.05em .35em}
+span.chk-m:focus-visible{outline:2px solid var(--nogal);outline-offset:1px}
+.chk-why{min-height:1.5em;margin:var(--s2) 0 0;font:400 .875rem/1.45 var(--f-ui);color:var(--nogal)}
+@media print{.chk{display:none}}

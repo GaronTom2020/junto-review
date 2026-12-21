@@ -8,7 +8,7 @@
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var html=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)");
 var MAIL_CLUB="clubrotterdamucema@gmail.com";
-var LV=["","Abierto","Editado","Arbitrado"];
+var LV=["","Abierto","Editado","Simple ciego"];
 var C_LIGHT=["#8a3d2b","#8a6222","#3f6b5c"],C_DARK=["#d9876f","#d9ac5e","#8fbfa9"];
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
@@ -231,7 +231,13 @@ function curLay(){
  if(!byId(l.tapa))l.tapa=NOTES[0]?NOTES[0].id:"";
  return l;
 }
-function noteLine(n){return '<span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></span>'}
+/* Marca RDA (Recomendaciones declinadas por el autor). Interactiva en la nota y el libro: pasar el cursor, enfocar o tocar muestra el significado.
+   En listados va dentro de un enlace, así que ahí es solo una etiqueta con el significado en title. */
+var RDA_TXT="Recomendaciones declinadas por el autor";
+function rdaTag(n,plain){if(!n||!n.rda)return "";
+ if(plain)return '<span class="rda" title="'+RDA_TXT+'" aria-label="RDA: '+RDA_TXT+'">RDA</span>';
+ return '<span class="rda" tabindex="0" role="button" aria-expanded="false" aria-label="RDA: '+RDA_TXT+'" data-rda>RDA<span class="rda-tip" role="tooltip">'+RDA_TXT+'</span></span>'}
+function noteLine(n){return '<span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span>'+rdaTag(n,true)+'</span>'}
 function tileHTML(n,big,o){
  o=o||{};
  var img=o.img!==false&&n.img&&/^https:\/\//.test(n.img),deco=n.linea==="Periodismo"?"hebras-esquina-tinta":"arcos-marca";
@@ -750,7 +756,7 @@ function articleHTML(n,idx,prev){
  if(idx>0){var sh=n.tags.filter(function(t){return prev.tags.indexOf(t)>-1})[0];chain='<div class="chain">'+(READ[n.id]&&!READ[prev.id]?"Ya leíste todo lo nuevo · Lo que sigue lo leíste antes":"Siguiente nota · "+(sh?"Porque leíste sobre "+esc(sh):"Más de "+n.linea.toLowerCase()))+'</div>'}
  var it=issueTag(n),f=fake(n);
  return chain+'<article class="art" data-id="'+n.id+'" aria-labelledby="t-'+n.id+'">'+
- '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></p>'+
+ '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span>'+rdaTag(n)+'</p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
  '<p class="byline">'+authorHTML(n,true)+' · '+fechaNota(n)+' · '+n.min+' min de lectura'+statLine(n)+(isNew(n)?' · <b class="badge">Nueva</b>':'')+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
  '<div class="art-tools">'+(n.real?'<button class="share" type="button" data-share="'+n.id+'">'+SHARE_ICON+'<span>Compartir</span></button>':'')+saveBtn(n)+(JRX.enabled&&n.real?likeBtn(n):'')+'<span class="zoom" role="group" aria-label="Tamaño del texto"><button type="button" data-zoom="-1" aria-label="Achicar el texto">A<span aria-hidden="true">−</span></button><button type="button" data-zoom="1" aria-label="Agrandar el texto">A<span aria-hidden="true">+</span></button></span></div>'+
@@ -886,6 +892,10 @@ document.addEventListener("click",function(e){
 
 /* el enlace que se comparte es la página estática (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
 function shareUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"n/"+encodeURIComponent(id)+"/"}
+/* Marca RDA: al tocar (o con Enter/espacio) se abre o cierra la explicación; tocar afuera o Esc la cierra */
+function rdaClose(except){document.querySelectorAll("[data-rda].open").forEach(function(x){if(x!==except){x.classList.remove("open");x.setAttribute("aria-expanded","false")}})}
+document.addEventListener("click",function(e){var r=e.target.closest("[data-rda]");rdaClose(r);if(!r)return;var o=!r.classList.contains("open");r.classList.toggle("open",o);r.setAttribute("aria-expanded",o?"true":"false")});
+document.addEventListener("keydown",function(e){var r=e.target.closest&&e.target.closest("[data-rda]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}else if(e.key==="Escape")rdaClose(null)});
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-share]");if(!b)return;
  var n=byId(b.dataset.share);if(!n)return;
@@ -1518,7 +1528,7 @@ function renderIssue(vol,n){
  h+='</section>';
  items.forEach(function(a){
   var fk=fake(a);
-  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec">'+(a._sec?'<span class="b-secname">'+esc(a._sec)+'</span>':'')+'<span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span></p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+fechaNota(a)+' · '+a.min+' min de lectura</p></header>'+
+  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec">'+(a._sec?'<span class="b-secname">'+esc(a._sec)+'</span>':'')+'<span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span>'+rdaTag(a)+'</p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+fechaNota(a)+' · '+a.min+' min de lectura</p></header>'+
   '<div class="b-sum"><p class="lbl">Resumen'+(a.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(fk.resumen)+'</p></div>'+
   '<div class="b-body">'+bodyHTML(a,true)+'</div>'+
   (fk.notes.length?'<div class="b-notes">'+fk.notes.map(function(t,i){return '<p>'+(i+1)+'. '+esc(t)+'</p>'}).join("")+'</div>':'')+
