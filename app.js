@@ -8,7 +8,7 @@
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var html=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)");
 var MAIL_CLUB="clubrotterdamucema@gmail.com";
-var LV=["","Abierto","Editado","Arbitrado"];
+var LV=["","Abierto","Editado","Simple ciego"];
 var C_LIGHT=["#8a3d2b","#8a6222","#3f6b5c"],C_DARK=["#d9876f","#d9ac5e","#8fbfa9"];
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}

@@ -5,7 +5,7 @@
 var JR=window.JR;
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var LV=["","Abierto","Editado","Arbitrado"];
+var LV=["","Abierto","Editado","Simple ciego"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
 var S={pick:{},tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
 var ROOT=null;
@@ -294,7 +294,7 @@ function bulkHTML(){
  (c?'<div class="ok-actions"><button class="btn btn-dark sm" type="button" data-bk="publish">Publicar las elegidas</button><button class="btn btn-line sm" type="button" data-bk="unpublish">Pasar a borrador</button></div>'+
  '<div class="bulk-row"><label for="bk-iss">Número</label><select id="bk-iss"><option value="">Elegí un número</option>'+iss+'</select><button class="btn btn-line sm" type="button" data-bk="assign">Asignar</button><button class="btn btn-line sm" type="button" data-bk="unassign">Quitar del número</button></div>'+
  '<div class="bulk-row"><label for="bk-lin">Línea</label><select id="bk-lin"><option>Periodismo</option><option>Académico</option></select><button class="btn btn-line sm" type="button" data-bk="linea">Aplicar</button></div>'+
- '<div class="bulk-row"><label for="bk-niv">Sello</label><select id="bk-niv"><option value="1">Abierto</option><option value="2">Editado</option><option value="3">Arbitrado</option></select><button class="btn btn-line sm" type="button" data-bk="nivel">Aplicar</button></div>':'')+
+ '<div class="bulk-row"><label for="bk-niv">Sello</label><select id="bk-niv"><option value="1">Abierto</option><option value="2">Editado</option><option value="3">Simple ciego</option></select><button class="btn btn-line sm" type="button" data-bk="nivel">Aplicar</button></div>':'')+
  '</fieldset>';
 }
 function notasHTML(){

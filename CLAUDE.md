@@ -4,7 +4,7 @@ Maqueta navegable, mobile first, de la revista digital del Círculo de Ciencias 
 
 ## Qué es y para qué sirve
 Plataforma donde estudiantes del club y externos publican piezas periodísticas y académicas. Principios de producto ya decididos por Tomas (el dueño):
-- **Todo se publica.** No hay rechazo. Lo que cambia es el nivel del sello: Abierto (revisión mínima de formato), Editado (un editor devuelve comentarios), Arbitrado (dos revisores, camino de los textos académicos). El autor elige cuánta revisión quiere.
+- **Todo se publica.** No hay rechazo. Lo que cambia es el nivel del sello: Abierto (revisión mínima de formato), Editado (un editor devuelve observaciones), Simple ciego (dos revisores independientes y sin firma, camino de los textos académicos; antes «Arbitrado»). El autor elige cuánta revisión quiere.
 - **Mobile first.** Se lee y se envía desde el celular. Scroll vertical continuo que engancha con notas similares.
 - **Dos líneas:** Periodismo (600 a 1.500 palabras) y Académico (2.500 a 6.000 palabras).
 - El nombre de la revista **no está decidido**. El encabezado dice solo "Junto". No inventes uno. En la cita bibliográfica figura `[NOMBRE DE LA REVISTA]`.

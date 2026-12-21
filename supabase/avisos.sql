@@ -84,10 +84,10 @@ begin
   select value into site from public.settings where key = 'sitio';
   if coalesce(dest, '') <> '' then
     perform public.send_mail(dest,
-      'Junto · Nueva pieza ' || new.track || ' · ' || (array['Abierto', 'Editado', 'Arbitrado'])[new.nivel],
+      'Junto · Nueva pieza ' || new.track || ' · ' || (array['Abierto', 'Editado', 'Simple ciego'])[new.nivel],
       'Llegó una pieza nueva.' || E'\n\n' ||
       'Seguimiento: ' || new.track || E'\n' || 'Título: ' || new.titulo || E'\n' ||
-      'Tipo: ' || new.tipo || E'\n' || 'Sello pedido: ' || (array['Abierto', 'Editado', 'Arbitrado'])[new.nivel] || E'\n' ||
+      'Tipo: ' || new.tipo || E'\n' || 'Sello pedido: ' || (array['Abierto', 'Editado', 'Simple ciego'])[new.nivel] || E'\n' ||
       'Firma: ' || case when new.modo = 'anonimo' then 'anónima' else 'con nombre' end || E'\n\n' ||
       'Verla en el panel: ' || coalesce(site, '') || '#admin');
   end if;
