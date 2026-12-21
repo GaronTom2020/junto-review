@@ -375,6 +375,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-id">Dirección de la nota (id)</label><input id="n-id" type="text" value="'+esc(n.id)+'"'+(isNew?"":" readonly")+'><p class="count" style="text-align:left">Queda como #nota-<i>id</i>. No se puede cambiar después.</p></div>'+
  '<div class="field"><label for="n-linea">Línea</label><select id="n-linea"><option'+(n.linea==="Periodismo"?" selected":"")+'>Periodismo</option><option'+(n.linea==="Académico"?" selected":"")+'>Académico</option></select></div>'+
  '<div class="field"><label for="n-nivel">Sello</label><select id="n-nivel">'+[1,2,3].map(function(k){return '<option value="'+k+'"'+(+n.nivel===k?" selected":"")+'>'+LV[k]+'</option>'}).join("")+'</select></div>'+
+ '<div class="field"><label class="check" for="n-rda"><input id="n-rda" type="checkbox"'+(n.rda?" checked":"")+'><span>Marca RDA: el autor declinó alguna sugerencia del informe</span></label></div>'+
  '<div class="field"><label for="n-autor">Autor/a (vacío = Anónimo)</label><input id="n-autor" type="text" value="'+esc(n.autor||"")+'"></div>'+
  '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
@@ -503,7 +504,7 @@ function parseIssue(v){var p=String(v).split("-");return p.length===2?{vol:+p[0]
 function noteFromForm(){
  var num=parseIssue($("#n-num").value),body=bodyNow(),words=body.trim()?body.trim().split(/\s+/).length:0;
  var mins=parseInt($("#n-min").value,10)||Math.max(1,Math.ceil(words/200));
- return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,titulo:$("#n-titulo").value.trim(),
+ return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,rda:!!($("#n-rda")&&$("#n-rda").checked),titulo:$("#n-titulo").value.trim(),
   autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
   resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null,portada_img:($("#n-portada").value.trim()||null),orden:S.ed?S.ed.orden:undefined};
 }

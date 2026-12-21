@@ -147,6 +147,12 @@ html[data-device="desktop"] #hemi{right:-4%;top:-1rem;width:62%}
 .row-top{display:flex;align-items:center;gap:var(--s3);font:700 .75rem/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase}
 .line-p{color:var(--lacre)}.line-a{color:var(--mar)}
 .lvname{color:var(--muted);letter-spacing:.08em}
+/* Marca RDA: gris neutro (informa, no advierte); la explicación sale al pasar el cursor, enfocar o tocar */
+.rda{position:relative;display:inline-block;font:700 .6875rem/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--muted);padding:.2rem .4rem;background:transparent;cursor:default;white-space:nowrap}
+.rda[data-rda]{cursor:pointer}
+.rda[data-rda]:focus-visible{outline:2px solid var(--musgo);outline-offset:2px}
+.rda-tip{position:absolute;right:0;top:calc(100% + .4rem);z-index:20;width:max-content;max-width:min(16rem,70vw);padding:.5rem .65rem;background:var(--nogal);color:var(--papel);font:400 .8125rem/1.35 var(--f-ui);letter-spacing:0;text-transform:none;white-space:normal;opacity:0;visibility:hidden;transform:translateY(-2px);transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s}
+.rda[data-rda]:hover .rda-tip,.rda[data-rda]:focus-visible .rda-tip,.rda[data-rda].open .rda-tip{opacity:1;visibility:visible;transform:none}
 .row-title{font:700 1.375rem/1.2 var(--f-text);text-wrap:balance;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em;text-decoration-color:transparent;transition:text-decoration-color .25s}
 .row:hover .row-title{text-decoration-color:var(--lacre)}
 .row-meta{font:400 .875rem/1.4 var(--f-ui);color:var(--muted)}
