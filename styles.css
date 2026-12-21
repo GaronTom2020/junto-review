@@ -1341,3 +1341,5 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .band-sec>.nat-ov{z-index:3}
 body.editando .nat-wrap .el-sel{cursor:move}
 .part-dragging,.part-dragging *{user-select:none!important;cursor:move!important}
+.bandcol{position:relative}
+.stk-layer{z-index:6;grid-column:1/-1}
