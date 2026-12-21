@@ -1339,3 +1339,18 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .mat-i:hover{background:var(--nogal);color:var(--papel)}
 .mat-s{flex:none;font:700 .62rem var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--musgo)}
 .mat-f{margin:0;padding:.6rem .75rem;border-top:1px solid var(--linea);font:400 .75rem/1.4 var(--f-ui);color:var(--muted)}
+
+/* Chequeos del texto (panel del equipo) */
+.chk-paste{margin:0 0 var(--s3)}
+.chk-paste summary{cursor:pointer;font:700 .8125rem/1.4 var(--f-ui);color:var(--muted)}
+.chk{margin-top:var(--s3)}
+.chk-sug{margin:0 0 var(--s3);font:400 1rem/1.5 var(--f-text)}
+.chk-tag{display:inline-block;font:700 .6875rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;padding:.2rem .4rem;border:1px solid currentColor;margin-right:.35rem;white-space:nowrap}
+.chk-ok{color:var(--musgo)}.chk-rev{color:var(--muted)}.chk-atn{color:var(--lacre)}
+.chk-f dd{margin:0}
+.chk-v{margin:var(--s3) 0 0;font:400 .9375rem/1.5 var(--f-text)}
+.chk-n{margin:var(--s2) 0;font:400 .8125rem/1.45 var(--f-ui);color:var(--muted)}
+.chk-d{margin:var(--s3) 0}.chk-d summary{cursor:pointer;font:700 .8125rem/1.4 var(--f-ui)}
+.chk-body h4{margin:var(--s4) 0 var(--s2);font:700 .75rem/1 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chk-body ul{margin:0;padding-left:1.1rem;font:400 .9375rem/1.5 var(--f-text)}
+@media print{.chk{display:none}}
