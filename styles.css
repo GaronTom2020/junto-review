@@ -1400,7 +1400,13 @@ html[data-device="desktop"] section.sec.tp-left:not(.sin-t){grid-template-column
 .car{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s2);align-items:center}
 .car>.rail-h{grid-column:2;grid-row:1;scrollbar-width:none;padding-bottom:0}
 .car>.rail-h::-webkit-scrollbar{display:none}
-.car>.rail-h>*{flex-basis:min(19rem,100%)}
+.car{container-type:inline-size}
+.car>.rail-h>*{--auto:1;flex-basis:calc((100% - (var(--cols,var(--auto)) - 1) * var(--s4)) / var(--cols,var(--auto)))}
+@container (min-width:34rem){.car>.rail-h>*{--auto:2}}
+@container (min-width:66rem){.car>.rail-h>*{--auto:3}}
+@container (min-width:86rem){.car>.rail-h>*{--auto:4}}
+html[data-device="mobile"] .car>.rail-h>*{flex-basis:85%}
+html[data-device="mobile"] .car.car-static>.rail-h>*{flex-basis:100%}
 .car-a{grid-row:1;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;background:var(--papel);color:var(--nogal);border:1px solid var(--nogal);cursor:pointer;z-index:2;transition:background .35s var(--ease),color .35s var(--ease)}
 .car-prev{grid-column:1}.car-next{grid-column:3}
 .car-a:hover:not(:disabled){background:var(--nogal);color:var(--papel)}
@@ -1424,3 +1430,28 @@ html[data-device="mobile"] .car>.car-a:disabled{visibility:hidden}
 .pv-box iframe{flex:1;min-height:0;max-width:100%;max-height:932px;border:8px solid var(--nogal);background:var(--papel)}
 html.pv{scrollbar-width:none}
 html.pv::-webkit-scrollbar{display:none}
+/* bandas en columnas: el índice angosto se apila en vez de salirse, y las columnas arrancan a la misma altura */
+.bandcol>.nat-wrap{container-type:inline-size}
+@container (max-width:52rem){
+ .nat-wrap .index{grid-template-columns:minmax(0,1fr)!important;gap:var(--s5)!important;padding-left:var(--s4)!important;padding-right:var(--s4)!important}
+ .nat-wrap .index .index-head{position:static}
+}
+html[data-device="desktop"] .bandcol>.in-cols .index{padding-top:var(--s6)}
+html[data-device="mobile"] .bandcol{grid-template-rows:none!important}
+/* carrusel: todas las tarjetas con el mismo formato (con o sin foto) */
+.car .tile .t-img{height:auto;aspect-ratio:3/2}
+.car .tile.no-img::before{content:"";flex:none;aspect-ratio:3/2;background:var(--musgo)}
+.car .tile.no-img .t-deco{top:var(--s4);right:var(--s4);width:7rem;opacity:.9;filter:brightness(0) invert(.92)}
+.car .tile.no-img .t-body{padding-top:var(--s4)}
+.car .t-title{font-size:clamp(1.5rem,2.2vw,2.1rem)}
+/* al costado de algo más alto (el índice), el carrusel acompaña al bajar; no si hay bandas apiladas debajo ni al editar */
+html[data-device="desktop"] body:not(.editando) .bandcol>.band-sec.in-cols:has(>.sec-carrusel):not(.con-pila){position:sticky;top:5rem;align-self:start!important}
+/* bandas sueltas (mover libre): solo en computadora; en el celular siguen en la columna */
+html[data-device="desktop"] .bandcol>.free{position:absolute;left:calc(var(--fx)*1cqw);top:calc(var(--fy)*1cqw);width:calc(var(--fw)*1cqw)!important;z-index:4}
+html[data-device="desktop"] .bandcol>.band-sec.free,html[data-device="desktop"] .bandcol>.nat-wrap.free:not(:has(>.hero,>.call)){background:var(--papel)}
+html[data-device="desktop"] body.editando .bandcol>.free.on{z-index:5}
+html[data-device="desktop"] .bandcol{container-type:inline-size}
+html[data-device="desktop"] .bandcol.has-free{align-content:start}
+html[data-device="desktop"] .bandcol>.bnd-strip.free{translate:0 -100%;z-index:6;cursor:move}
+body.editando .bandcol>.band-sec.free,body.editando .bandcol>.nat-wrap.free{cursor:move;outline:1px dashed var(--lacre);user-select:none;-webkit-user-select:none;touch-action:none}
+.bs-w{white-space:nowrap;display:inline-flex;align-items:center;padding:0 .6rem;border:1px solid currentColor;cursor:ew-resize;font:700 .6875rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;touch-action:none}
