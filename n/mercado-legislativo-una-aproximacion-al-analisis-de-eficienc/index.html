@@ -1,31 +1,121 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-device="desktop" data-input="mouse">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/">
+<script>window.JR_NOTA="mercado-legislativo-una-aproximacion-al-analisis-de-eficienc";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f0e7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Junto">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<style id="boot-css">
+/* pantalla de carga: va en línea para pintarse antes de que llegue el resto */
+html{background:#f2f0e7}
+html.boot body>*:not(#splash){visibility:hidden}
+#splash{position:fixed;inset:0;z-index:999;display:grid;place-items:center;align-content:center;gap:1.25rem;background:#f2f0e7;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .sl{display:block;width:min(72vw,380px);height:auto;clip-path:inset(0 71% 100% 0);animation:sj-j .85s cubic-bezier(.22,1,.36,1) .1s forwards,sj-unto .7s cubic-bezier(.22,1,.36,1) .95s forwards}
+#splash .sbar{display:block;height:4px;width:min(72vw,380px);background:#8a3d2b;transform:scaleX(0);transform-origin:0 50%;animation:sj-bar .7s cubic-bezier(.22,1,.36,1) 1.05s forwards}
+@keyframes sj-j{to{clip-path:inset(0 71% 0 0)}}
+@keyframes sj-unto{from{clip-path:inset(0 71% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sj-bar{to{transform:scaleX(1)}}
+html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;animation-delay:0s,.02s}
+@media (prefers-reduced-motion:reduce){#splash .sl,#splash .sbar{animation:none;clip-path:none;transform:none}#splash{transition:none}}
+</style>
+<script>
+/* Antes del primer pintado: elige la versión de la interfaz (móvil o escritorio) para que no haya un salto después.
+   Si algo falla, a los 9 segundos se quita la pantalla de carga igual. */
+(function(){
+ var h=document.documentElement,w=innerWidth,m=matchMedia,touch=m("(pointer: coarse)").matches||m("(hover: none)").matches;
+ h.dataset.device=(w<820||(touch&&w<1100))?"mobile":"desktop";h.dataset.input=touch?"touch":"mouse";
+ h.classList.add("boot");window.__t0=Date.now();
+ try{var nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];if(nv&&nv.type==="reload")sessionStorage.removeItem("jr-seen");if(sessionStorage.getItem("jr-seen"))h.classList.add("boot-fast")}catch(e){}
+ setTimeout(function(){if(window.__endSplash)window.__endSplash();else{h.classList.remove("boot");var s=document.getElementById("splash");if(s)s.className="out"}},9000);
+})();
+</script>
 <title>MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA · Junto</title>
-<meta name="description" content="Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Produ…">
 <link rel="canonical" href="https://juntoucema.com.ar/n/mercado-legislativo-una-aproximacion-al-analisis-de-eficienc/">
+<meta name="twitter:title" content="MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA">
+<meta name="twitter:description" content="Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Produ…">
+<meta name="twitter:image" content="https://umkdtssfncejvphmlwoa.supabase.co/storage/v1/object/public/imagenes/d18cb502-02cc-498b-87ca-b185d4319d99.webp">
+<meta property="article:published_time" content="2026-12-20T21:44:58.110088+00:00">
+<meta name="description" content="Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Produ…">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://juntoucema.com.ar/n/mercado-legislativo-una-aproximacion-al-analisis-de-eficienc/">
 <meta property="og:site_name" content="Junto · Círculo de Ciencias Políticas · UCEMA">
 <meta property="og:locale" content="es_AR">
 <meta property="og:title" content="MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA">
 <meta property="og:description" content="Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Produ…">
-<meta property="og:url" content="https://juntoucema.com.ar/n/mercado-legislativo-una-aproximacion-al-analisis-de-eficienc/">
 <meta property="og:image" content="https://umkdtssfncejvphmlwoa.supabase.co/storage/v1/object/public/imagenes/d18cb502-02cc-498b-87ca-b185d4319d99.webp">
-<meta property="article:published_time" content="2026-12-20T21:44:58.110088+00:00">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA">
-<meta name="twitter:description" content="Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Produ…">
-<meta name="twitter:image" content="https://umkdtssfncejvphmlwoa.supabase.co/storage/v1/object/public/imagenes/d18cb502-02cc-498b-87ca-b185d4319d99.webp">
-<link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="https://juntoucema.com.ar/feed.xml">
-<script>location.replace("https://juntoucema.com.ar/#nota-mercado-legislativo-una-aproximacion-al-analisis-de-eficienc");</script>
-<style>body{margin:0;padding:2rem 1rem;background:#f2f0e7;color:#2a1f17;font:19px/1.7 Georgia,serif}article{max-width:42rem;margin:0 auto}h1{font-weight:400;line-height:1.1}a{color:#8a3d2b}img{max-width:100%;height:auto}</style>
+<link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="feed.xml">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<article>
-<h1>MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA</h1>
-<p><small>Anónimo · 20 de diciembre de 2026 · <a href="https://juntoucema.com.ar/#nota-mercado-legislativo-una-aproximacion-al-analisis-de-eficienc">Leer en Junto</a></small></p>
+<div id="splash" role="img" aria-label="Cargando Junto"><img class="sl" src="assets/img/logotipo-tinta.webp" width="700" height="332" alt=""><span class="sbar"></span></div>
+
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<div id="progress-box" aria-hidden="true"><div id="progress"></div></div>
+<p id="sr" class="vh" role="status" aria-live="polite"></p>
+
+<div id="ptr" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ptr-bg" cx="18" cy="18" r="14"/><circle class="ptr-f" cx="18" cy="18" r="14"/></svg></div>
+<nav class="tabbar" id="tabbar" aria-label="Acceso rápido">
+ <a href="#portada" data-tb="portada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg><span>Portada</span></a>
+ <a href="#feed" data-tb="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Leer</span></a>
+ <a href="#enviar" data-tb="enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg><span>Enviar</span></a>
+ <a href="#cuenta" data-tb="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Cuenta</span></a>
+</nav>
+<div class="adminbar" id="adminbar" role="toolbar" aria-label="Herramientas del equipo" hidden></div>
+<header class="mast" id="mast">
+ <div class="mast-in">
+  <a class="brand" href="#portada" aria-label="Junto, ir a la portada">
+   <img src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto">
+   <span class="desc">Círculo de Ciencias Políticas · UCEMA</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Principal">
+   <a href="#portada" data-nav="portada">Portada</a>
+   <a href="#numeros" data-nav="numeros">Hemeroteca</a>
+   <a href="#enviar" data-nav="enviar">Enviar</a>
+   <a href="#nosotros" data-nav="nosotros">Nosotros</a>
+  </nav>
+  <div class="mast-actions">
+   <a class="icon-btn" id="acct" href="#cuenta" aria-label="Cuenta">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+    <span class="icon-lbl" id="acct-lbl">Cuenta</span>
+   </a>
+   <button class="icon-btn" id="search-open" type="button" aria-label="Buscar" aria-expanded="false" aria-controls="search-panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <span class="icon-lbl">Buscar</span><kbd aria-hidden="true">/</kbd>
+   </button>
+   <button class="icon-btn menu-btn" id="menu-open" type="button" aria-label="Abrir el menú" aria-expanded="false" aria-controls="nav">
+    <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+   </button>
+  </div>
+ </div>
+ <div class="search-panel" id="search-panel" role="search" hidden>
+  <div class="search-in">
+   <label class="vh" for="q">Buscar en la revista</label>
+   <input id="q" type="search" placeholder="Título, tema o autor/a" autocomplete="off" enterkeyhint="search">
+   <button class="icon-btn" id="search-close" type="button" aria-label="Cerrar la búsqueda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  </div>
+  <div class="search-chips" id="search-chips" hidden></div>
+  <ul class="results" id="results"></ul>
+  <p class="search-empty" id="search-empty" hidden>No hay piezas con eso.</p>
+ </div>
+</header>
+
+<main id="contenido" tabindex="-1">
+<article id="ssr" class="page-wrap">
+<h1 class="page-title">MERCADO LEGISLATIVO: UNA APROXIMACIÓN AL ANÁLISIS DE EFICIENCIA LEGISLATIVO-PRODUCTIVA</h1>
+<p>Anónimo · 20 de diciembre de 2026</p>
 <p><em>Presentada en el marco de las segundas “Jornadas de Jóvenes Investigadores UCEMA”, esta investigación tiene por objeto generar un índice descriptivo comparable (Índice de Eficiencia Legislativo-Productiva [IELP]) que mida la “eficiencia legislativa” de un parlamento, y permita el análisis de rendimiento de un Poder Legislativo Nacional (PLN) relativo a otro, o la evaluación de la eficiencia de uno a través del tiempo.
 
 Aunque extrapolable a demás PLNs, el presente escrito desarrolla y ejemplifica la metodología propuesta solo sobre el PLN argentino, fijando el horizonte temporal en un plazo de cuatro (4) años, de enero 2020 a diciembre 2023. Nótese que esta investigación no sopesa el impacto de actos legislativos internos como resoluciones o declaraciones, preocupándose exclusivamente por aquellas proposiciones que se adecuen a la definición de ley en el sistema analizado. Se obvian los despachos caducados o sin sanción definitiva.
@@ -143,5 +233,482 @@ El IELP está dado por una metodología mixta. Una parte cualitativa establece u
 <p>Directorio Legislativo. (2025). <em>Labor legislativa</em> [Página web]. Recuperado de <a href="https://directoriolegislativo.org/es/pais_region/argentina/?tipo_de_informe=labor-legislativa&amp;utm_source=chatgpt.com" rel="noopener noreferrer"><u>Labor legislativa</u></a></p>
 <ol><li>(Diccionario de la lengua española, s.f., definición 1)</li><li>(Diccionario de la lengua española, s.f., definición 2)</li><li>Véase la primera acepción de la palabra “ley” (Diccionario panhispánico del español jurídico, s.f., definición 1)</li></ol>
 </article>
+
+<!-- ===== PORTADA ===== -->
+<section id="v-portada" data-view="portada" hidden>
+ <section class="hero on-dark" aria-labelledby="h-tapa">
+  <svg id="hemi" viewBox="0 0 600 320" aria-hidden="true"></svg>
+  <div class="hero-in">
+   <p class="kicker"><span>Nota de tapa</span><span id="hero-meter" data-meter="3" data-dark="1"></span><span id="hero-lv">Simple ciego</span></p>
+   <h1 id="h-tapa" class="hero-title"></h1>
+   <p class="hero-meta" id="hero-meta"></p>
+   <a class="btn btn-light" id="hero-go" href="#feed">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <p class="hero-sample" id="hero-sample">Maqueta. Los títulos son de ejemplo y lo que va entre corchetes es un placeholder a completar.</p>
+  </div>
+ </section>
+
+ <div id="secs"></div>
+
+ <section class="index" aria-labelledby="h-indice">
+  <div class="index-head">
+   <h2 id="h-indice">Índice</h2>
+   <div class="tabs" role="group" aria-label="Filtrar por línea">
+    <button class="tab" type="button" aria-pressed="true" data-f="Todo">Todo</button>
+    <button class="tab" type="button" aria-pressed="false" data-f="Periodismo">Periodismo</button>
+    <button class="tab" type="button" aria-pressed="false" data-f="Académico">Académico</button>
+    <span class="tab-ind" aria-hidden="true"></span>
+   </div>
+   <div class="filters">
+    <label class="lbl" for="f-autor">Autor/a</label>
+    <select id="f-autor"><option value="">Todos</option></select>
+    <label class="lbl" for="f-orden">Orden</label>
+    <select id="f-orden"><option value="">Editorial</option><option value="nuevas">Más nuevas</option><option value="leidas">Más leídas</option><option value="queridas">Más queridas</option></select>
+   </div>
+   <div class="lay" role="group" aria-label="Cómo ver el índice" data-lay-for="list"><span class="lbl">Ver como</span><button class="lay-b" type="button" data-lay="lista" aria-pressed="true">Lista</button><button class="lay-b" type="button" data-lay="descripciones" aria-pressed="false">Descripciones</button><button class="lay-b" type="button" data-lay="mosaico" aria-pressed="false">Mosaico</button></div>
+   <ul class="active-filters" id="active-filters" aria-label="Filtros activos"></ul>
+   <a class="link-dark" href="#feed">Leer las últimas notas <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+  </div>
+  <div>
+   <ol class="list" id="list" data-layout="lista"></ol>
+   <p class="list-empty" id="list-empty" hidden>No hay piezas con esos filtros. <a href="#portada">Ver todo</a></p>
+  </div>
+ </section>
+
+ <section class="call on-dark" aria-labelledby="h-call">
+  <div class="call-in">
+   <p class="kicker">Convocatoria abierta</p>
+   <h2 id="h-call">Escribí para la revista.</h2>
+   <p class="lead">Estudiantes de UCEMA y de afuera. Todo se publica y vos elegís cuánta revisión querés.</p>
+   <a class="link-light" href="#enviar">Enviar mi pieza <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+   <p class="call-sub">Elegís cuánta revisión querés. <a href="#proceso">Cómo se revisa una pieza</a></p>
+  </div>
+ </section>
+
+ <section class="subscribe" aria-label="Suscripción">
+  <div class="sub-box" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-1">Tu email</label>
+    <input id="sub-email-1" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
+ </section>
+
+ <div class="pull-end" id="home-pull"><button class="ball" type="button" data-dir="1" aria-label="Pasar a leer las notas"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para leer las últimas notas</span><span class="pull-t" id="home-pull-t"></span></p></div>
+</section>
+
+<!-- ===== LECTURA (feed y notas) ===== -->
+<section id="v-nota" data-view="nota" hidden>
+ <div class="read-wrap">
+  <div class="read">
+   <a class="back" href="#portada">← Portada</a>
+   <p class="feed-note" id="feed-note" hidden></p>
+   <div class="feed-sort" id="feed-sort" role="group" aria-label="Orden del feed" hidden>
+    <button class="chip" type="button" data-fo="vos" aria-pressed="true">Para vos</button>
+    <button class="chip" type="button" data-fo="nuevas" aria-pressed="false">Nuevas</button>
+    <button class="chip" type="button" data-fo="leidas" aria-pressed="false">Más leídas</button>
+    <button class="chip" type="button" data-fo="queridas" aria-pressed="false">Más queridas</button>
+   </div>
+   <div class="pull-top" id="pull-prev" hidden><button class="ball" type="button" data-dir="-1" aria-label="Volver a la nota anterior"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><p class="pull-lbl"><span class="lbl">Nota anterior</span><span class="pull-t"></span></p></div>
+   <div id="stream"></div>
+   <div class="pull-end" id="pull-next" hidden><button class="ball" type="button" data-dir="1" aria-label="Pasar a la nota siguiente"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="29"/><circle class="ring-fg" cx="32" cy="32" r="29" pathLength="100"/></svg><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><p class="pull-lbl"><span class="lbl">Seguí deslizando para pasar a</span><span class="pull-t"></span></p></div>
+   <section id="fin" class="end" hidden aria-labelledby="h-fin">
+    <h2 id="h-fin">Llegaste al final.</h2>
+    <p id="fin-p">Si tenés algo para decir, el próximo número se arma con piezas como la tuya.</p>
+    <a class="btn btn-dark" href="#enviar">Enviar mi pieza</a>
+   <div class="sub-box sub-in-end" hidden>
+   <h2 class="sub-h">Recibí las novedades</h2>
+   <p class="sub-p">Un mail cuando sale un número nuevo. Sin cuenta ni contraseña, y te das de baja con un clic.</p>
+   <form class="sub-form" novalidate>
+    <label class="vh" for="sub-email-2">Tu email</label>
+    <input id="sub-email-2" type="email" autocomplete="email" placeholder="tu@mail.com">
+    <button class="btn btn-dark" type="submit">Suscribirme</button>
+   </form>
+   <p class="sub-msg" role="status"></p>
+  </div>
+   </section>
+  </div>
+  <aside class="rail" id="rail" aria-label="A continuación">
+   <p class="lbl">A continuación</p>
+   <ol class="rail-list" id="rail-list"></ol>
+   <a class="link-dark" id="rail-go" href="#feed">Seguir leyendo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+  </aside>
+ </div>
+</section>
+
+<!-- ===== NÚMEROS ===== -->
+<section id="v-numeros" data-view="numeros" hidden>
+ <div class="page-wrap">
+  <h1 class="page-title" tabindex="-1">Hemeroteca</h1>
+  <p class="lead">Cada entrega queda archivada por volumen y número. Se puede leer en la pantalla o bajar en PDF.</p>
+  <div class="lay" role="group" aria-label="Cómo ver los números" data-lay-for="vols"><span class="lbl">Ver como</span><button class="lay-b" type="button" data-lay="lista" aria-pressed="true">Lista</button><button class="lay-b" type="button" data-lay="descripciones" aria-pressed="false">Descripciones</button><button class="lay-b" type="button" data-lay="mosaico" aria-pressed="false">Mosaico</button></div>
+  <div id="vols"></div>
+ </div>
+</section>
+
+<!-- ===== NÚMERO (lectura tipo libro) ===== -->
+<section id="v-numero" data-view="numero" hidden>
+ <div class="book" id="book"></div>
+</section>
+
+<!-- ===== ENVIAR ===== -->
+<section id="v-enviar" data-view="enviar" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <div id="form-wrap">
+   <h1 id="h-enviar" class="page-title" tabindex="-1">Enviar una pieza</h1>
+   <p class="lead">Se publica siempre. Elegís cuánta revisión querés, si firmás con tu nombre o de forma anónima, y el equipo editorial te escribe. <a href="#proceso">Cómo se revisa</a>.</p>
+   <form id="form" novalidate>
+    <div class="field">
+     <label for="f-titulo">Título <span class="req">obligatorio</span></label>
+     <input id="f-titulo" name="titulo" type="text" autocomplete="off" aria-describedby="e-titulo">
+     <p class="err" id="e-titulo" hidden>Escribí un título de al menos 8 caracteres.</p>
+    </div>
+    <div class="field">
+     <label for="f-tipo">Tipo de pieza <span class="req">obligatorio</span></label>
+     <select id="f-tipo" name="tipo" aria-describedby="e-tipo">
+      <option value="">Elegí una opción</option>
+      <option data-linea="Periodismo">Crónica</option><option data-linea="Periodismo">Opinión</option><option data-linea="Periodismo">Entrevista</option><option data-linea="Periodismo">Reseña</option>
+      <option data-linea="Académico">Paper o trabajo de cátedra</option><option data-linea="Académico">Policy brief</option>
+     </select>
+     <p class="err" id="e-tipo" hidden>Elegí qué tipo de pieza enviás.</p>
+    </div>
+    <div class="field">
+     <label for="f-resumen">Resumen <span class="req">obligatorio</span></label>
+     <textarea id="f-resumen" name="resumen" maxlength="2500" aria-describedby="e-resumen c-resumen"></textarea>
+     <p class="count" id="c-resumen">0 de 300 palabras</p>
+     <p class="err" id="e-resumen" hidden>Contá de qué trata la pieza, entre 40 caracteres y 300 palabras.</p>
+    </div>
+    <div class="field work" id="work">
+     <span class="legend" id="work-l">Tu texto y tu material <span class="req">el texto es obligatorio</span></span>
+     <p class="count" style="text-align:left;margin:0">Soltá acá tus archivos o agregá enlaces, y clasificá cada uno: texto principal, portada, figuras del texto (se numeran solas) o videos y enlaces. Cada ítem admite una descripción.</p>
+     <div class="drop" id="drop" tabindex="0" role="button" aria-labelledby="work-l" aria-describedby="drop-h">
+      <p class="drop-t">Arrastrá archivos hasta acá</p>
+      <p class="count" id="drop-h" style="text-align:center">o <button type="button" class="linkbtn" id="drop-pick">elegilos de tu equipo</button>. El texto se presenta en <b>Word (.docx)</b>; las imágenes, en JPG, PNG o WebP. Hasta 5 MB cada uno.</p>
+      <input id="f-files" type="file" multiple hidden accept=".docx,image/jpeg,image/png,image/webp">
+     </div>
+     <div class="add-link"><label class="sr" for="f-newlink">Enlace</label><input id="f-newlink" type="url" inputmode="url" placeholder="https://… (documento de Google, video, fuente)" autocomplete="off"><button class="btn btn-line" type="button" id="add-link">Agregar enlace</button></div>
+     <p class="count" style="text-align:left;margin:0"><b>Formato de presentación: Word (.docx).</b> El equipo lo pasa a la revista conservando títulos, negrita, cursiva, enlaces, tablas, ecuaciones e imágenes incluidas. Si escribís en LaTeX o en otro programa, exportalo a Word.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Imágenes que no están dentro del Word:</b> subilas acá como figuras e indicá su ubicación en el texto escribiendo entre llaves, en el lugar exacto, <code>{Figura N, pie de la foto}</code>. Por ejemplo: <code>{Figura 2, Plenario de la Cámara de Diputados, 2024}</code>. El número es el que ves en cada figura de la lista.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Videos y tuits:</b> agregalos como enlaces y marcá dónde van con <code>{Video N, pie}</code> o <code>{Tweet N, pie}</code>, con el número que ves en la lista (por separado: Video 1, Video 2…, Tweet 1…). Los que no marques se ubican al final.</p>
+     <p class="count" style="text-align:left;margin:0"><b>Otros enlaces</b> (fuentes, notas, documentos): marcá dónde van con <code>{Enlace N, texto del enlace}</code>; quedan como hipervínculo en ese lugar. Los que no marques aparecen al final, en una sección «Enlaces». Las referencias bibliográficas van en el Word, en formato APA.</p>
+     <ul class="items" id="items" aria-live="polite"></ul>
+     <p class="err" id="e-texto" hidden>Falta el texto principal: subí el Word (.docx), o agregá el enlace y marcalo como «Texto principal».</p>
+     <p class="note" id="work-msg" role="status" hidden></p>
+    </div>
+    <fieldset class="levels">
+     <legend class="legend">Cuánta revisión querés</legend>
+     <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
+     <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor del equipo lee el texto y te devuelve observaciones.</span></span></label>
+     <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Simple ciego</b><span class="d">Dos revisores leen por separado y sin firma. Pensado para trabajos académicos.</span></span></label>
+    </fieldset>
+    <fieldset class="levels">
+     <legend class="legend">Cómo querés figurar</legend>
+     <label class="level plain" for="m-nombre"><input type="radio" id="m-nombre" name="modo" value="nombre" checked><span class="dot" aria-hidden="true"></span><span><b>Con mi nombre</b><span class="d">Tu nombre aparece en la nota y se puede usar para filtrar.</span></span></label>
+     <label class="level plain" for="m-anon"><input type="radio" id="m-anon" name="modo" value="anonimo"><span class="dot" aria-hidden="true"></span><span><b>De forma anónima</b><span class="d">La nota sale como Anónimo. Tu nombre no está en la nota ni en el mail que recibe el equipo.</span></span></label>
+    </fieldset>
+    <div class="field" id="wrap-nombre">
+     <label for="f-nombre">Nombre y apellido <span class="req">obligatorio</span></label>
+     <input id="f-nombre" name="nombre" type="text" autocomplete="name" aria-describedby="e-nombre">
+     <p class="err" id="e-nombre" hidden>Escribí tu nombre para que figure en la nota.</p>
+    </div>
+    <div class="field">
+     <label for="f-email">Tu email <span class="req">obligatorio, no se publica</span></label>
+     <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="e-email">
+     <p class="err" id="e-email" hidden>Escribí un email válido para confirmarte la recepción.</p>
+     <p class="count" style="text-align:left">Usamos tu mail solo para responderte sobre tu pieza. No se publica. <a href="#privacidad">Política de privacidad</a>.</p>
+    </div>
+    <div class="field">
+     <label class="check" for="f-autoria"><input id="f-autoria" name="autoria" type="checkbox"><span>El texto es mío y declaro si usé inteligencia artificial. <span class="req">obligatorio</span></span></label>
+     <label class="check" for="f-formato" id="wrap-formato"><input id="f-formato" name="formato" type="checkbox"><span>Mi texto no pasa las 24 páginas, referencias incluidas, y las referencias siguen el formato APA 7.ª edición. <span class="req">obligatorio en la línea Académica</span></span></label>
+     <label class="check" for="f-licencia"><input id="f-licencia" name="licencia" type="checkbox"><span>Autorizo a la revista a publicarlo. Sigue siendo mío. <span class="req">obligatorio</span></span></label>
+    </div>
+    <input id="f-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="honey">
+    <div class="submit-row">
+     <p class="falta" id="falta" aria-live="polite"></p>
+     <button class="btn btn-dark" id="submit" type="submit" disabled>Enviar a revisión</button>
+    </div>
+   </form>
+   <section class="proc-sec" id="track-box" aria-labelledby="h-track" hidden>
+    <h2 id="h-track">Consultar el estado</h2>
+    <p class="lead" style="margin-bottom:var(--s4)">Con el número de seguimiento y el mail que usaste al enviar.</p>
+    <form id="track-form" novalidate>
+     <div class="field"><label for="t-num">Número de seguimiento</label><input id="t-num" type="text" autocomplete="off" placeholder="JR-AAMMDD-XXXX"></div>
+     <div class="field"><label for="t-mail">Email</label><input id="t-mail" type="email" autocomplete="email"></div>
+     <div class="ok-actions"><button class="btn btn-dark" type="submit">Ver estado</button></div>
+    </form>
+    <p class="note" id="track-res" role="status" style="margin-top:var(--s4)"></p>
+   </section>
+  </div>
+
+  <section class="ok" id="ok" hidden tabindex="-1" aria-labelledby="h-ok">
+   <h2 id="h-ok" tabindex="-1">Pieza recibida.</h2>
+   <p>Tu número de seguimiento es</p>
+   <p class="track" id="track-n"></p>
+   <p>Guardalo: es lo que vas a necesitar para cualquier consulta. Te escribimos a <b id="ok-mail"></b> para confirmarte la recepción.</p>
+   <p id="ok-hint" hidden>Con este número y tu mail podés consultar en qué etapa está, abajo de esta misma página de envío.</p>
+   <p><span class="ph">[PLAZO DE RESPUESTA]</span></p>
+   <div class="ok-actions"><button class="btn btn-line" type="button" id="track-copy">Copiar número</button><a class="btn btn-dark" href="#portada">Volver a la portada</a></div>
+  </section>
+
+  <section class="ok fail" id="fail" hidden tabindex="-1" aria-labelledby="h-fail">
+   <h2 id="h-fail" tabindex="-1">No pudimos enviarla desde acá.</h2>
+   <p>Tu pieza no se perdió: sigue en el formulario. Podés reintentar o mandarla desde tu correo, con el mismo número de seguimiento <b id="fail-n"></b>.</p>
+   <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
+  </section>
+<aside id="proc-wrap" aria-label="Cómo se revisa una pieza">
+ <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. Elegís cuánta revisión querés y el sello dice exactamente cuál recibió.</p></div>
+<section class="wide" aria-labelledby="h-etapas">
+  <h2 class="wide-h" id="h-etapas">El recorrido</h2>
+  <ol class="flow">
+   <li><span class="fn" aria-hidden="true">1</span><h3>Enviás y recibís un código</h3><p>Con el código seguís el estado de tu texto. Te escribimos al mail que dejaste para confirmarlo.</p></li>
+   <li><span class="fn" aria-hidden="true">2</span><h3>Revisión de formato</h3><p>Hasta 3 días. Pasa en los tres sellos. Si falta algo, te lo pedimos.</p></li>
+   <li><span class="fn" aria-hidden="true">3</span><h3>Lectura</h3><p>Hasta 10 días. Quien revisa te deja observaciones y, si quiere, cambios propuestos sobre el texto. Solo en Editado y Simple ciego.</p></li>
+   <li><span class="fn" aria-hidden="true">4</span><h3>Informe</h3><p>Te enviamos todo junto, con los cambios marcados. Las observaciones llegan sin firma.</p></li>
+   <li><span class="fn" aria-hidden="true">5</span><h3>Decidís y publicamos</h3><p>Aceptás lo que quieras. La nota sale en el feed y en el número que corresponda, con su sello y tu nombre o de forma anónima. Si en el plazo no hay revisores disponibles, te consultamos si preferís reclasificar tu texto a un nivel menor o esperar.</p></li>
+  </ol>
+ </section>
+
+ <section class="wide tone" aria-labelledby="h-caminos">
+  <h2 class="wide-h" id="h-caminos">Los tres sellos, lado a lado</h2>
+  <div class="cmp-wrap"><table class="cmp">
+   <thead><tr><td></td>
+    <th scope="col"><span data-meter="1"></span>Abierto</th>
+    <th scope="col"><span data-meter="2"></span>Editado</th>
+    <th scope="col"><span data-meter="3"></span>Simple ciego</th></tr></thead>
+   <tbody>
+    <tr><th scope="row">En una frase</th><td data-l="Abierto">Se revisa solo el formato.</td><td data-l="Editado">Un editor del equipo lee el texto y te devuelve observaciones.</td><td data-l="Simple ciego">Dos revisores leen el texto por separado y sin firma.</td></tr>
+    <tr><th scope="row">Quién revisa</th><td data-l="Abierto">El equipo editorial, solo el formato.</td><td data-l="Editado">Un editor.</td><td data-l="Simple ciego">Dos revisores. Ellos saben quién lo escribió; vos no sabés quiénes son.</td></tr>
+    <tr><th scope="row">Qué recibís</th><td data-l="Abierto">La pieza publicada.</td><td data-l="Editado">Un informe con observaciones y cambios marcados.</td><td data-l="Simple ciego">Un informe con las observaciones de los dos y los cambios marcados.</td></tr>
+    <tr><th scope="row">Plazo</th><td data-l="Abierto">Hasta 3 días.</td><td data-l="Editado">Hasta 13 días.</td><td data-l="Simple ciego">Hasta 13 días.</td></tr>
+   </tbody>
+  </table></div>
+ </section>
+
+ <section class="wide" aria-labelledby="h-reglas">
+  <h2 class="wide-h" id="h-reglas">Reglas del proceso</h2>
+  <dl class="facts">
+   <div><dt>Correcciones</dt><dd>Señalan errores verificables: datos, citas, atribuciones. Hay que resolverlas para conservar el sello; si no, el texto se publica como Abierto.</dd></div>
+   <div><dt>Sugerencias</dt><dd>Son opcionales. Si declinás alguna, la nota lleva la marca <b>RDA</b> (Recomendaciones declinadas por el autor).</dd></div>
+   <div><dt>Identidad</dt><dd>El equipo sabe quién sos, porque necesitamos tu mail, y quienes revisan tu texto también. Vos no sabés quién te revisó: las observaciones llegan sin firma. Tu nombre se publica con la nota, salvo que pidas figurar como anónimo.</dd></div>
+   <div><dt>Qué no se publica</dt><dd>Plagio comprobado, difamación o datos personales de terceros sin consentimiento, incitación a la violencia o la discriminación, y uso de IA que no se haya declarado. En esos casos te explicamos por escrito el motivo y podés reenviar el texto corregido.</dd></div>
+   <div><dt>Conflictos de interés</dt><dd>Quien tenga un vínculo cercano con el autor no revisa su texto.</dd></div>
+  </dl>
+ </section>
+
+ <section class="wide two" aria-labelledby="h-lineas">
+  <div>
+   <h2 class="wide-h" id="h-lineas">Dos líneas</h2>
+   <dl class="facts">
+    <div><dt>Periodismo</dt><dd>De 600 a 1.500 palabras.</dd></div>
+    <div><dt>Académico</dt><dd>De 2.500 a 6.000 palabras.</dd></div>
+    <div><dt>Extensión máxima</dt><dd>24 páginas, <b>incluidas las referencias</b>.</dd></div>
+    <div><dt>Referencias</dt><dd>Formato APA, 7.ª edición.</dd></div>
+    <div><dt>Formato de presentación</dt><dd>Word (.docx). Las figuras que no estén en el Word se indican con <code>{Figura N, pie de la foto}</code> en el lugar del texto; los videos y tuits, con <code>{Video N, pie}</code> <code>{Tweet N, pie}</code> y <code>{Enlace N, texto}</code>.</dd></div>
+   </dl>
+  </div>
+  <div>
+   <h2 class="wide-h" id="h-detalles">Todavía sin definir</h2>
+   <dl class="facts">
+    <div><dt>Criterios de evaluación</dt><dd><span class="ph">[CRITERIOS]</span></dd></div>
+    <div><dt>Política de uso de IA</dt><dd><span class="ph">[POLÍTICA DE IA]</span></dd></div>
+    <div><dt>Licencia</dt><dd><span class="ph">[LICENCIA]</span></dd></div>
+   </dl>
+  </div>
+ </section>
+</aside>
+ </div>
+</section>
+
+<!-- ===== RESPONDER (solo administración) ===== -->
+<section id="v-responder" data-view="responder" hidden>
+ <div class="send">
+  <h1 class="page-title" tabindex="-1">Responder un envío</h1>
+  <div id="resp-body"></div>
+ </div>
+</section>
+
+<!-- ===== NOSOTROS ===== -->
+<section id="v-nosotros" data-view="nosotros" hidden>
+ <div class="page-wrap about">
+  <h1 class="page-title" tabindex="-1">Sobre nosotros</h1>
+  <p class="lead">Junto es el Círculo de Ciencias Políticas de la UCEMA. Nació de la fusión de tres clubes: Rotterdam, Giovanni Sartori y Levellers.</p>
+
+  <section class="proc-sec" aria-labelledby="h-sec">
+   <h2 id="h-sec">Las tres secretarías</h2>
+   <ul class="secs">
+    <li class="sec sec-r"><img src="assets/img/rotterdam-tinta.webp" width="700" height="271" alt="Junto · Secretaría de Debate y Oratoria · Rotterdam"><p><span class="ph">[DESCRIPCIÓN DE ROTTERDAM]</span></p></li>
+    <li class="sec sec-s"><img src="assets/img/sartori-tinta.webp" width="700" height="279" alt="Junto · Secretaría de Análisis Político · Sartori"><p><span class="ph">[DESCRIPCIÓN DE SARTORI]</span></p></li>
+    <li class="sec sec-l"><img src="assets/img/levellers-tinta.webp" width="700" height="288" alt="Junto · Secretaría de Ciencia Política · Levellers"><p><span class="ph">[DESCRIPCIÓN DE LEVELLERS]</span></p></li>
+   </ul>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-rev">
+   <h2 id="h-rev">La revista</h2>
+   <p class="about-p">Un lugar donde estudiantes del club y de afuera publican piezas periodísticas y académicas. Todo se publica; cambia el sello según cuánta revisión elija cada autor. <a href="#proceso">Ver el proceso.</a></p>
+   <p class="about-p"><span class="ph">[MISIÓN DE LA REVISTA]</span></p>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-eq">
+   <h2 id="h-eq">Equipo</h2>
+   <dl class="facts">
+    <div><dt>Dirección</dt><dd><span class="ph">[NOMBRE]</span></dd></div>
+    <div><dt>Edición</dt><dd><span class="ph">[NOMBRE]</span></dd></div>
+    <div><dt>Comité de revisores</dt><dd><span class="ph">[NOMBRES]</span></dd></div>
+   </dl>
+  </section>
+
+  <section class="proc-sec" aria-labelledby="h-con">
+   <h2 id="h-con">Contacto</h2>
+   <dl class="facts">
+    <div><dt>Email</dt><dd><span class="ph">[EMAIL]</span></dd></div>
+    <div><dt>Redes</dt><dd><span class="ph">[ENLACES]</span></dd></div>
+    <div><dt>ISSN</dt><dd><span class="ph">[ISSN]</span></dd></div>
+   </dl>
+  </section>
+ </div>
+</section>
+
+<!-- ===== INGRESAR ===== -->
+<section id="v-ingresar" data-view="ingresar" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-ingresar" tabindex="-1">Ingresar</h1>
+  <p class="lead">Sin contraseña: te mandamos un código al mail. Con tu cuenta tus guardadas y tus lecturas te siguen a cualquier aparato, y podés dar me gusta.</p>
+  <form id="login-form" novalidate>
+   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="email"><p class="err" id="e-lemail" hidden>Escribí un email válido.</p><p class="count" style="text-align:left">Usamos tu mail solo para que puedas ingresar y guardar notas.</p></div>
+   <div class="submit-row"><button class="btn btn-dark" id="login-btn" type="submit">Mandarme el código</button></div>
+   <p class="err" id="login-err" hidden></p>
+  </form>
+  <section class="ok" id="login-ok" hidden>
+   <h2 id="h-login-ok" tabindex="-1">Revisá tu mail.</h2>
+   <p>Te mandamos un mail a <b id="login-mail"></b> con un código de números. Escribilo acá y entrás sin salir de la app. Si no llega, mirá en spam.</p>
+   <form id="code-form" novalidate>
+    <div class="field"><label for="l-code">Código del mail</label><input id="l-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*"><p class="err" id="e-code" hidden></p></div>
+    <div class="submit-row"><button class="btn btn-dark" id="code-btn" type="submit">Entrar</button><button class="btn btn-line" id="code-again" type="button">Pedir otro código</button></div>
+   </form>
+   <p class="count" style="text-align:left">El mail trae además un enlace. Si se abre en otro navegador (por ejemplo dentro de Gmail), no te deja adentro de la app: usá el código.</p>
+  </section>
+ </div>
+</section>
+
+<!-- ===== CUENTA (guardadas, perfil y, para el equipo, el panel; todo en una sola pantalla con pestañas) ===== -->
+<section id="v-cuenta" data-view="cuenta" hidden>
+ <div class="acct-wrap">
+  <header class="acct-head">
+   <div class="acct-id">
+    <h1 class="page-title" id="h-cuenta" tabindex="-1">Cuenta</h1>
+    <p class="acct-who"><span id="u-cur"></span><span id="cuenta-mail"></span></p>
+   </div>
+   <div class="acct-act"><a class="btn btn-dark sm" id="cuenta-login" href="#ingresar" hidden>Ingresar</a><button class="btn btn-line sm" id="u-edit" type="button" aria-expanded="false" aria-controls="user-sec" hidden>Cambiar usuario</button><button class="btn btn-line sm" id="logout" type="button" hidden>Salir</button></div>
+  </header>
+  <section id="user-sec" class="acct-user" aria-label="Nombre de usuario" hidden>
+   <form id="user-form" novalidate>
+    <div class="field"><label for="u-name">Nombre de usuario</label><input id="u-name" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"><p class="err" id="e-uname" hidden></p><p class="count" style="text-align:left">De 3 a 20 letras, números o guion bajo. Lo ve el equipo en los rankings de lectores; tu mail nunca.</p></div>
+    <div class="submit-row"><button class="btn btn-dark" id="u-btn" type="submit">Guardar nombre</button></div>
+   </form>
+  </section>
+  <div class="atabs acct-tabs" id="acct-tabs" role="group" aria-label="Secciones de la cuenta">
+   <button type="button" class="atab" data-ct="guardadas" aria-pressed="true">Guardadas</button>
+   <button type="button" class="atab" data-ct="equipo" aria-pressed="false" hidden>Panel del equipo</button>
+  </div>
+  <section id="ct-guardadas" aria-label="Guardadas">
+   <p class="note" id="g-lead"></p>
+   <div class="chips-row" id="g-folders" role="group" aria-label="Carpetas"></div>
+   <div class="g-tools" id="g-tools"></div>
+   <ol class="list" id="g-list"></ol>
+   <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
+  </section>
+  <section class="team" id="team-sec" aria-label="Panel del equipo" hidden>
+   <div id="cuenta-admin-body"></div>
+  </section>
+ </div>
+</section>
+
+<!-- ===== PANEL DEL EQUIPO ===== -->
+<section id="v-admin" data-view="admin" hidden>
+ <div class="admin">
+  <div class="admin-bar"><h1 class="admin-title" id="h-admin" tabindex="-1">Panel del equipo</h1><p class="admin-who"><span id="admin-mail"></span> <a class="link-dark" href="#cuenta">Mi cuenta</a></p></div>
+  <div id="admin-body"></div>
+ </div>
+</section>
+
+<!-- ===== AUTOR/A ===== -->
+<section id="v-autor" data-view="autor" hidden>
+ <div class="page-wrap">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="au-name" tabindex="-1"></h1>
+  <p class="lead" id="au-bio" hidden></p>
+  <p class="note" id="au-count" role="status"></p>
+  <ol class="list" id="au-list"></ol>
+ </div>
+</section>
+
+<!-- ===== PRIVACIDAD ===== -->
+<section id="v-privacidad" data-view="privacidad" hidden>
+ <div class="page-wrap legal">
+  <h1 class="page-title" tabindex="-1">Política de privacidad</h1>
+  <p class="lead">Qué datos guardamos, para qué y cómo podés pedir que los corrijamos o los borremos. <span class="optph"> Vigente desde <span class="ph">[FECHA]</span>.</span></p>
+
+  <h2>Quién es responsable</h2>
+  <p>El Círculo de Ciencias Políticas de UCEMA (club Junto) es responsable del tratamiento de los datos que se piden en este sitio.<span class="optph"> Consultas y pedidos sobre tus datos: <span class="ph">[EMAIL]</span>.</span></p>
+
+  <h2>Qué datos guardamos y para qué</h2>
+  <ul>
+   <li><b>Si enviás una pieza:</b> el título, el resumen, el texto o el archivo, tu email y, si firmás con tu nombre, tu nombre. Los usamos para revisar la pieza, escribirte sobre ella y publicarla. Si elegís el modo anónimo, <b>tu nombre no se guarda</b>; el email sí, solo para contactarte, y no se publica.</li>
+   <li><b>Si creás una cuenta:</b> tu email, tus notas guardadas y tus carpetas, las notas que dejaste de leer completas, tus me gusta y, si lo elegís, un nombre de usuario. Sirven para que ingreses, para que tus guardadas te sigan a cualquier aparato y para armar rankings de lectores que ve el equipo (con tu nombre de usuario, no con tu mail). No usamos contraseña: te mandamos un código al mail.</li>
+   <li><b>Si leés sin cuenta:</b> contamos las visitas a cada nota con un identificador al azar guardado en tu aparato, sin nombre ni mail, solo para saber cuántas personas leen cada nota. Lo que guardás o leés sin cuenta queda en tu navegador.</li>
+   <li><b>Si te suscribís:</b> tu email, para avisarte cuando sale un número nuevo. Tenés que confirmar desde tu casilla y podés darte de baja con un clic desde cualquier mail que te mandemos.</li>
+   <li><b>Si firmás una nota como autor/a:</b> tu nombre se publica junto a la nota, como acordaste al enviarla.</li>
+  </ul>
+  <p>No vendemos ni cedemos tus datos, no hacemos perfiles publicitarios y no usamos cookies de seguimiento. Guardamos en tu navegador solo lo necesario para que el sitio funcione (por ejemplo, tu sesión si ingresás).</p>
+
+  <h2>Con quién se comparten</h2>
+  <p>Usamos proveedores que procesan datos por nuestra cuenta: <b>Supabase</b> (base de datos y archivos), <b>GitHub</b> (alojamiento del sitio) y <b>Google</b> (la casilla de mail del club, para enviar los mensajes). Si una nota incluye un video de YouTube o Vimeo o un tuit de X, al verlo ese servicio puede recibir datos de tu navegador, según sus propias políticas.</p>
+
+  <h2>Cuánto tiempo los guardamos</h2>
+  <p>Los datos de contacto de un envío, mientras dure la revisión y un tiempo razonable después, y las notas publicadas mientras estén en la revista. Tu email de suscripción o de cuenta, hasta que te des de baja o pidas borrarlo.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Podés pedir en cualquier momento acceder a tus datos, corregirlos o suprimirlos, y retirar tu consentimiento<span class="optph">, escribiendo a <span class="ph">[EMAIL]</span></span>. Conforme a la Ley 25.326 de Protección de los Datos Personales, el titular de los datos puede ejercer el derecho de acceso en forma gratuita a intervalos no inferiores a seis meses. La Agencia de Acceso a la Información Pública, órgano de control de esa ley, atiende denuncias y reclamos por incumplimientos.</p>
+
+  <h2>Menores y seguridad</h2>
+  <p>Este sitio no está dirigido a menores de 13 años. Aplicamos medidas razonables de seguridad: acceso restringido al equipo, conexiones cifradas y reglas de acceso a nivel de base de datos.</p>
+
+  <h2>Cambios</h2>
+  <p>Si cambiamos esta política, publicamos la nueva versión acá con su fecha.</p>
+  <p class="note">Este es un texto estándar, no un asesoramiento legal. Conviene que lo revise la universidad antes de abrir la convocatoria.</p>
+ </div>
+</section>
+
+<!-- ===== SUSCRIPCIÓN: confirmar / baja ===== -->
+<section id="v-suscripcion" data-view="suscripcion" hidden>
+ <div class="send">
+  <a class="back" href="#portada">← Portada</a>
+  <h1 class="page-title" id="h-susc" tabindex="-1">Suscripción</h1>
+  <p class="lead" id="susc-msg">Un momento…</p>
+  <div class="ok-actions"><button class="btn btn-dark" id="susc-baja" type="button" hidden>Darme de baja</button></div>
+ </div>
+</section>
+
+</main>
+
+<footer class="foot" id="foot">
+ <div class="foot-in">
+  <img src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">
+  <span>ISSN <span class="ph">[ISSN]</span> · Contacto <span class="ph">[EMAIL]</span></span>
+  <a class="foot-a" href="#privacidad">Política de privacidad</a>
+ </div>
+</footer>
+
+<script>if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script src="editor.js"></script>
+<script src="admin.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
