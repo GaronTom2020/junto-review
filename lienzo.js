@@ -188,9 +188,11 @@ function delBand(){
 }
 function toggleHide(){var b=curBand();if(!b||b.k==="lienzo")return;b.hide=!b.hide;commit();redraw()}
 function setBand(p,v){
- var b=curBand();if(!b||b.k==="sec")return;
+ var b=curBand();if(!b)return;
+ if(p==="tono"){if(v)b.tono=v;else delete b.tono;redraw();return}
+ if(b.k==="sec")return;
  if(b.k==="nat"){if(p==="full"){b.full=!!v;var w=sec.querySelector('.nat-wrap[data-band="'+b.id+'"]');if(w)w.classList.toggle("nat-full",!!v)}return}
- if(p==="h")b.h=clamp(+v,5,600);else if(p==="full")b.full=!!v;else if(p==="bg")b.bg=v;
+ if(p==="h")b.h=clamp(+v,5,600);else if(p==="full")b.full=!!v;else if(p==="bg"){b.bg=v;redraw();return}
  var z=sec.querySelector('.cv-zone[data-band="'+b.id+'"]');
  if(z){if(p==="bg")z.style.background=v?"var(--"+v+")":"";if(p==="full")z.classList.toggle("full",!!v);var bx=$(".cv",z);if(bx)bx.style.setProperty("--H",O.height(b,25))}
 }
@@ -470,6 +472,7 @@ function bandCtx(b){
  var i=bandIndex(b.id),h='<button type="button" class="b" data-a="bup"'+(i?'':' disabled')+'>Subir banda</button><button type="button" class="b" data-a="bdown"'+(i<cv.bands.length-1?'':' disabled')+'>Bajar banda</button>'+
   (i&&(cv.bands[i-1].under||(cv.bands[i-1].cw||12)<12)?'<label class="cb ck"><input type="checkbox" data-un'+(b.under?' checked':'')+'> Apilar debajo de la banda anterior (llena el hueco de su columna)</label>':'')+
   (b.k==="lienzo"?'':'<button type="button" class="b" data-a="free" aria-pressed="'+!!b.free+'">'+(b.free?'Anclar a la columna':'Mover libre')+'</button>'+(b.free?'<span class="ab-hint">Arrastrala desde cualquier parte para moverla y desde «⇔ Estirar» para cambiar el ancho (o usá las flechas). Lo que queda suelto no empuja a lo demás: revisá que no se pisen cuando cambien las notas. En el celular vuelve a la columna.</span>':''))+
+  (b.k==="lienzo"?'':sw("Color de la banda","tono",b.tono||"",true,true))+
   '<label class="cb"><span>Ancho (para columnas)</span><select data-cw>'+[[12,"Todo el ancho"],[9,"Tres cuartos"],[8,"Dos tercios"],[6,"Mitad"],[4,"Un tercio"],[3,"Un cuarto"]].map(function(o){return '<option value="'+o[0]+'"'+((b.cw||12)===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select></label>'+
   ((b.cw||12)<12?'':'<span class="ab-hint">Para armar columnas, bajá el ancho de dos bandas seguidas (por ejemplo, las dos a la mitad): quedan lado a lado.</span>');
  if(b.k==="lienzo"){

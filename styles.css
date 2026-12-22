@@ -851,7 +851,7 @@ body.editando{padding-bottom:6rem}
 /* si las tarjetas entran, quedan centradas; si no, el carrusel arranca desde la izquierda */
 .rail-h{justify-content:safe center}
 .sec-carrusel .sec-h{text-align:center}
-.list.desc .desc-row{grid-template-columns:1fr}
+.list.con-desc .desc-row{grid-template-columns:1fr}
 .row-dek{font:400 1rem/1.5 var(--f-text);color:var(--muted);max-width:65ch}
 
 /* editor en vivo */
@@ -1455,3 +1455,23 @@ html[data-device="desktop"] .bandcol.has-free{align-content:start}
 html[data-device="desktop"] .bandcol>.bnd-strip.free{translate:0 -100%;z-index:6;cursor:move}
 body.editando .bandcol>.band-sec.free,body.editando .bandcol>.nat-wrap.free{cursor:move;outline:1px dashed var(--lacre);user-select:none;-webkit-user-select:none;touch-action:none}
 .bs-w{white-space:nowrap;display:inline-flex;align-items:center;padding:0 .6rem;border:1px solid currentColor;cursor:ew-resize;font:700 .6875rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;touch-action:none}
+/* color de banda: dentro de ella se redefinen las variables, así letra, tarjetas, filetes y botones acompañan al fondo.
+   Los colores van escritos (no como var) porque adentro los nombres cambian de papel. */
+.bandcol>.tono{background:var(--tbg)!important;color:var(--nogal);--papel:var(--tbg)}
+.tono-papel{--tbg:#f2f0e7}
+.tono-papel2{--tbg:#e8e5d8;--papel2:#f2f0e7}
+.tono-salvia{--tbg:#b4c8a8;--papel2:#e8e5d8;--muted:#3d3228;--linea:#7d9273;--lacre:#6e2f20;--ocre:#553b12;--mar:#264338}
+.tono-nogal{--tbg:#2a1f17}.tono-musgo{--tbg:#3f5a3a}.tono-cuero{--tbg:#5b3a26}.tono-lacre{--tbg:#8a3d2b}.tono-ocre{--tbg:#7a561c}.tono-mar{--tbg:#355b4e}
+.tono-dark{--nogal:#f2f0e7;--cuero:#e8e5d8;--muted:#e4e0d0;--linea:rgba(242,240,231,.3);--papel2:color-mix(in srgb,var(--tbg) 80%,#000);--lacre:#f2c2b2;--ocre:#eccd96;--mar:#c2e0d3}
+.tono-dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f0e7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+.tono .hero,.tono .call,.tono .subscribe{background-color:var(--tbg);color:var(--nogal)}
+.tono .hero-meta,.tono .hero-sample,.tono .call .lead{color:var(--muted)}
+.tono .hero .kicker,.tono .call .kicker{color:var(--ocre)}
+.tono .link-light{color:var(--nogal)}
+.tono .hero .btn-light{background:var(--nogal);color:var(--papel)}
+.tono .sec{border:0;padding-bottom:var(--s6)}
+/* lo que se pone encima (lienzo y portadas) conserva los colores del manual */
+.tono .cv,.tono .tile.cover{--papel:#f2f0e7;--papel2:#e8e5d8;--nogal:#2a1f17;--cuero:#5b3a26;--muted:#6B5A4B;--linea:#CFC8B6;--lacre:#8a3d2b;--ocre:#8a6222;--mar:#3f6b5c}
+.tono-dark .cv{color:#f2f0e7}
+.tono-dark .cv .ci.tint{color:#2a1f17}
+.tono-dark input::placeholder,.tono-dark textarea::placeholder{color:var(--muted);opacity:.85}
