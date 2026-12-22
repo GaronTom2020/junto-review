@@ -1444,8 +1444,6 @@ html[data-device="mobile"] .bandcol{grid-template-rows:none!important}
 .car .tile.no-img .t-deco{top:var(--s4);right:var(--s4);width:7rem;opacity:.9;filter:brightness(0) invert(.92)}
 .car .tile.no-img .t-body{padding-top:var(--s4)}
 .car .t-title{font-size:clamp(1.5rem,2.2vw,2.1rem)}
-/* al costado de algo más alto (el índice), el carrusel acompaña al bajar; no si hay bandas apiladas debajo ni al editar */
-html[data-device="desktop"] body:not(.editando) .bandcol>.band-sec.in-cols:has(>.sec-carrusel):not(.con-pila){position:sticky;top:5rem;align-self:start!important}
 /* bandas sueltas (mover libre): solo en computadora; en el celular siguen en la columna */
 html[data-device="desktop"] .bandcol>.free{position:absolute;left:calc(var(--fx)*1cqw);top:calc(var(--fy)*1cqw);width:calc(var(--fw)*1cqw)!important;z-index:4}
 html[data-device="desktop"] .bandcol>.band-sec.free,html[data-device="desktop"] .bandcol>.nat-wrap.free:not(:has(>.hero,>.call)){background:var(--papel)}
