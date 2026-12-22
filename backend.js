@@ -130,7 +130,7 @@ JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,to
 JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete().eq("email",email).then(need)};
 
 /* ---- Cuenta ---- */
-JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}}).then(need)};
+JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:new URL("./",document.baseURI).href,shouldCreateUser:true}}).then(need)};
 /* Ingreso con el código de 6 dígitos del mail: sirve cuando el enlace se abre en otro navegador (Gmail, Google) y no en la app instalada */
 JR.verifyCode=function(email,code){return JR.db.auth.verifyOtp({email:email,token:String(code).replace(/\s/g,""),type:"email"}).then(need)};
 JR.signOut=function(){return JR.db.auth.signOut().then(function(){JR.user=null;JR.admin=false;emit()})};
