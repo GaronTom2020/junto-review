@@ -1,6 +1,6 @@
 # Genera las páginas para compartir (vista previa en WhatsApp/redes y buscadores), el sitemap y el RSS
 # a partir de las notas publicadas. Usa solo la URL y la clave PÚBLICAS de config.js; no hay secretos.
-# Corre cada 30 minutos, a mano desde la pestaña Actions, y cuando cambia el generador o config.js.
+# Corre cada 30 minutos, a mano desde la pestaña Actions, y cuando cambian el generador, index.html o config.js.
 # Solo hace commit si algo cambió.
 name: Páginas para compartir
 on:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/generar.mjs", "config.js", ".github/workflows/paginas.yml"]
+    paths: ["scripts/generar.mjs", "index.html", "config.js", ".github/workflows/paginas.yml"]
 permissions:
   contents: write
 concurrency:
@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Generar
+        env:
+          SITE_URL: https://juntoucema.com.ar/
         run: node scripts/generar.mjs
       - name: Subir los cambios (si hay)
         run: |

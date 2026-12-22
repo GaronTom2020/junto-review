@@ -5,7 +5,7 @@
 var JR=window.JR;
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-var LV=["","Abierto","Editado","Arbitrado"];
+var LV=["","Abierto","Editado","Simple ciego"];
 var ESTADOS={recibido:"Recibida",en_revision:"En revisión",devuelto:"Devuelta con comentarios",aceptado:"Aceptada",publicado:"Publicada",archivado:"Archivada"};
 var S={pick:{},tab:"envios",filtro:"",subs:[],notes:[],issues:[],suscr:[],cfg:null,sel:null,ed:null,iss:null,msg:"",err:"",hist:null};
 var ROOT=null;
@@ -70,6 +70,10 @@ function detailHTML(s){
  '<div><dt>Cómo figura</dt><dd>'+(s.modo==="anonimo"?"Anónimo (no mostrar el nombre en la nota)":"Con nombre")+'</dd></div>'+
  '<div><dt>Contacto (solo equipo)</dt><dd>'+(a.nombre?esc(a.nombre)+' · ':"")+esc(a.email||"")+'</dd></div>'+
  '<div><dt>Resumen</dt><dd>'+esc(s.resumen)+'</dd></div><div><dt>Texto</dt><dd>'+texto+'</dd></div>'+(mat?'<div><dt>Material</dt><dd>'+mat+'</dd></div>':'')+'<div><dt>Recibida</dt><dd>'+fecha(s.created_at)+'</dd></div></dl>'+
+ '<h3 class="adm-h">Chequeos del texto</h3>'+
+ '<p class="note">Apoyo para quien coordina, no un veredicto. El análisis corre en este aparato: el texto no sale de acá.</p>'+
+ '<details class="chk-paste"><summary>Pegar el texto a mano (si el envío es un enlace o no es un Word)</summary><div class="field"><label for="chk-paste">Texto completo</label><textarea id="chk-paste" style="min-height:8rem"></textarea></div></details>'+
+ '<div class="ok-actions"><button class="btn btn-line" type="button" data-act="chk-run">Analizar texto</button></div><p class="note" id="chk-msg" role="status"></p><div id="chk-out" aria-live="polite"></div>'+
  '<div class="field"><label for="a-estado">Estado</label><select id="a-estado">'+Object.keys(ESTADOS).map(function(k){return '<option value="'+k+'"'+(k===s.estado?" selected":"")+'>'+ESTADOS[k]+'</option>'}).join("")+'</select></div>'+
  '<div class="field"><label for="a-notas">Notas internas (no las ve el autor)</label><textarea id="a-notas">'+esc(s.notas_internas||"")+'</textarea></div>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="save-sub">Guardar estado y notas</button><a class="btn btn-line" href="'+replyLink(s)+'" target="_blank" rel="noopener">Responder al autor</a><button class="btn btn-line" type="button" data-act="publish">Publicar como nota</button></div>'+
@@ -162,6 +166,46 @@ function placeNow(){
   var miss=r.missing.map(function(n){return "Figura "+n}).concat(e.missing);
   m.textContent="Colocadas: "+r.placed+" figura(s), "+e.placed+" video(s), tuit(s) o enlace(s)"+(miss.length?". Sin material en el envío para: "+miss.join(", ")+" (esas marcas quedaron como estaban).":".");
  }).catch(function(e){m.textContent=(e&&e.message)||"No se pudieron colocar las marcas."});
+}
+/* ---------- Chequeos del texto (plagio interno, señales de IA, referencias, proceso) ----------
+   La lógica vive en chequeos.js, que se carga recién cuando se usa; acá solo se consigue el texto y se dibuja el informe. */
+function chkMsg(t){var m=$("#chk-msg");if(m)m.textContent=t||""}
+function loadChk(){
+ if(window.JRChk)return Promise.resolve(window.JRChk);
+ return new Promise(function(res,rej){var sc=document.createElement("script");sc.src="chequeos.js";
+  sc.onload=function(){window.JRChk?res(window.JRChk):rej(new Error("No se pudieron cargar los chequeos."))};
+  sc.onerror=function(){rej(new Error("No se pudieron cargar los chequeos."))};document.head.appendChild(sc)});
+}
+function chkText(s){
+ var pasted=(($("#chk-paste")||{}).value||"");
+ if(pasted.trim().length>=150)return Promise.resolve(pasted);
+ if(s.archivo&&/\.docx$/i.test(s.archivo))return Promise.all([JR.adminFileUrl(s.archivo).then(function(u){return fetch(u)}).then(function(r){if(!r.ok)throw new Error("No se pudo bajar el archivo del envío.");return r.arrayBuffer()}),loadMammoth()])
+  .then(function(r){return r[1].extractRawText({arrayBuffer:r[0]})}).then(function(x){return x.value||""});
+ var d=$(".chk-paste");if(d)d.open=true;
+ return Promise.reject(new Error("Este envío no trae un Word (.docx). Pegá el texto en el recuadro y volvé a tocar «Analizar texto»."));
+}
+function chkDraw(){
+ var o=$("#chk-out");if(!(o&&S.chk&&S.sel&&S.chk.id===S.sel.id&&window.JRChk))return;
+ var abiertos=[].map.call(o.querySelectorAll("details"),function(d){return d.open});   /* se conserva lo que estaba desplegado */
+ o.innerHTML=window.JRChk.html(S.chk.rep,S.chk.v);
+ [].forEach.call(o.querySelectorAll("details"),function(d,i){if(abiertos[i])d.open=true});
+}
+function chkRun(s){
+ chkMsg("Analizando…");var a=author(s);
+ Promise.all([loadChk(),chkText(s)]).then(function(r){
+  var rep=r[0].analizar({texto:r[1],titulo:s.titulo,linea:s.linea,nombre:a.nombre,email:a.email,notas:S.notes,submissionId:s.id,
+   otros:S.subs.map(function(x){return {id:x.id,track:x.track,titulo:x.titulo,email:author(x).email}})});
+  S.chk={id:s.id,rep:rep,v:null};chkDraw();chkMsg("");
+ }).catch(function(e){chkMsg((e&&e.message)||"No se pudo analizar el texto.")});
+}
+function chkRefs(){
+ var c=S.chk;if(!c)return;chkMsg("Consultando Crossref…");
+ window.JRChk.verificar(c.rep.refs.items,function(d,t){chkMsg("Consultando Crossref… "+d+" de "+t)}).then(function(v){c.v=v;chkDraw();chkMsg("")});
+}
+function chkCopy(){
+ var c=S.chk,n=$("#a-notas");if(!c||!n)return;
+ n.value=(n.value.trim()?n.value.trim()+"\n\n":"")+window.JRChk.texto(c.rep,c.v,fecha(new Date().toISOString()));
+ chkMsg("Resumen agregado a las notas internas. Tocá «Guardar estado y notas» para conservarlo.");
 }
 /* Al publicar un envío como nota: importa el Word, pone la portada, convierte las figuras con marca y suma videos y enlaces */
 function autoNote(s2,ed){
@@ -294,7 +338,7 @@ function bulkHTML(){
  (c?'<div class="ok-actions"><button class="btn btn-dark sm" type="button" data-bk="publish">Publicar las elegidas</button><button class="btn btn-line sm" type="button" data-bk="unpublish">Pasar a borrador</button></div>'+
  '<div class="bulk-row"><label for="bk-iss">Número</label><select id="bk-iss"><option value="">Elegí un número</option>'+iss+'</select><button class="btn btn-line sm" type="button" data-bk="assign">Asignar</button><button class="btn btn-line sm" type="button" data-bk="unassign">Quitar del número</button></div>'+
  '<div class="bulk-row"><label for="bk-lin">Línea</label><select id="bk-lin"><option>Periodismo</option><option>Académico</option></select><button class="btn btn-line sm" type="button" data-bk="linea">Aplicar</button></div>'+
- '<div class="bulk-row"><label for="bk-niv">Sello</label><select id="bk-niv"><option value="1">Abierto</option><option value="2">Editado</option><option value="3">Arbitrado</option></select><button class="btn btn-line sm" type="button" data-bk="nivel">Aplicar</button></div>':'')+
+ '<div class="bulk-row"><label for="bk-niv">Sello</label><select id="bk-niv"><option value="1">Abierto</option><option value="2">Editado</option><option value="3">Simple ciego</option></select><button class="btn btn-line sm" type="button" data-bk="nivel">Aplicar</button></div>':'')+
  '</fieldset>';
 }
 function notasHTML(){
@@ -375,6 +419,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-id">Dirección de la nota (id)</label><input id="n-id" type="text" value="'+esc(n.id)+'"'+(isNew?"":" readonly")+'><p class="count" style="text-align:left">Queda como #nota-<i>id</i>. No se puede cambiar después.</p></div>'+
  '<div class="field"><label for="n-linea">Línea</label><select id="n-linea"><option'+(n.linea==="Periodismo"?" selected":"")+'>Periodismo</option><option'+(n.linea==="Académico"?" selected":"")+'>Académico</option></select></div>'+
  '<div class="field"><label for="n-nivel">Sello</label><select id="n-nivel">'+[1,2,3].map(function(k){return '<option value="'+k+'"'+(+n.nivel===k?" selected":"")+'>'+LV[k]+'</option>'}).join("")+'</select></div>'+
+ '<div class="field"><label class="check" for="n-rda"><input id="n-rda" type="checkbox"'+(n.rda?" checked":"")+'><span>Marca RDA: el autor declinó alguna sugerencia del informe</span></label></div>'+
  '<div class="field"><label for="n-autor">Autor/a (vacío = Anónimo)</label><input id="n-autor" type="text" value="'+esc(n.autor||"")+'"></div>'+
  '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
@@ -489,6 +534,7 @@ function draw(){
  else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="metricas"?msgHTML()+metricasHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)setupEditor();
+ if(S.tab==="envios"&&S.sel)chkDraw();
  if(S.tab==="envios"&&S.sel){$("#a-hist").innerHTML=histHTML(S.hist);if(S.hist===null||S.hist===undefined)loadHist()}
  window.scrollTo(0,y);
  if(S.tab==="envios"&&S.sel){$$(".a-mat").forEach(function(a){JR.adminFileUrl(a.dataset.path).then(function(u){a.href=u}).catch(function(){a.textContent+=" (sin enlace)"})})}
@@ -503,7 +549,7 @@ function parseIssue(v){var p=String(v).split("-");return p.length===2?{vol:+p[0]
 function noteFromForm(){
  var num=parseIssue($("#n-num").value),body=bodyNow(),words=body.trim()?body.trim().split(/\s+/).length:0;
  var mins=parseInt($("#n-min").value,10)||Math.max(1,Math.ceil(words/200));
- return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,titulo:$("#n-titulo").value.trim(),
+ return {id:$("#n-id").value.trim()||slug($("#n-titulo").value),linea:$("#n-linea").value,nivel:+$("#n-nivel").value,rda:!!($("#n-rda")&&$("#n-rda").checked),titulo:$("#n-titulo").value.trim(),
   autor:$("#n-autor").value.trim()||null,tags:$("#n-tags").value.split(",").map(function(t){return t.trim()}).filter(Boolean),min:mins,
   resumen:$("#n-resumen").value.trim(),cuerpo:body.replace(/\r/g,""),vol:num.vol,numero:num.numero,publicada:$("#n-pub").checked,submission_id:S.ed&&S.ed.submission_id||null,portada_img:($("#n-portada").value.trim()||null),orden:S.ed?S.ed.orden:undefined};
 }
@@ -951,8 +997,11 @@ document.addEventListener("change",function(e){
  var c=e.target.closest&&e.target.closest("[data-pick]");if(!c)return;
  S.pick[c.dataset.pick]=c.checked;draw();
 });
+document.addEventListener("keydown",function(e){var m=e.target.closest&&e.target.closest(".chk-m[data-r]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();m.click()}});
 document.addEventListener("click",function(e){
  var b=box();if(!b||!b.contains(e.target))return;
+ var cm=e.target.closest(".chk-m[data-r]");   /* pasaje marcado en los chequeos: muestra el motivo */
+ if(cm){var cw=$("#chk-why");if(cw)cw.textContent=cm.dataset.r||"";return}
  var t=e.target.closest("button,a");if(!t)return;
  if(t.dataset.st){sideShow(t.dataset.st);return}
  if(t.dataset.mat){matInsert(t.dataset.mat);return}
@@ -1058,6 +1107,9 @@ document.addEventListener("click",function(e){
  if(act==="back"){S.sel=null;S.ed=null;S.msg="";S.err="";draw();return}
  if(act==="iss-new"){S.iss=null;S.msg="";draw();return}
  if(act==="new-note"){S.ed={_exists:false,id:"",titulo:"",linea:"Periodismo",nivel:1,autor:"",tags:[],min:"",resumen:"",cuerpo:"",vol:null,numero:null,publicada:false,orden:null,portada_img:null};S.msg="";draw();return}
+ if(act==="chk-run"&&S.sel){chkRun(S.sel);return}
+ if(act==="chk-refs"&&S.sel&&S.chk&&S.chk.id===S.sel.id){chkRefs();return}
+ if(act==="chk-copy"&&S.sel&&S.chk&&S.chk.id===S.sel.id){chkCopy();return}
  if(act==="save-sub"&&S.sel){
   var s=S.sel,patch={estado:$("#a-estado").value,notas_internas:$("#a-notas").value};
   JR.adminUpdateSubmission(s.id,patch).then(function(){s.estado=patch.estado;s.notas_internas=patch.notas_internas;say("Guardado.")}).catch(fail);return}

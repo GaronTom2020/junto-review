@@ -378,7 +378,7 @@ function ctxHTML(it){
   if(it.v==="barras")h+=selectH("Agrupar por","por",[["linea","Línea"],["autor","Autoría"],["sello","Sello"],["tema","Tema"],["mes","Mes"]],it.por)+selectH("Mide","m",[["notas","Notas"],["minutos","Minutos de lectura"],["lectores","Lectores"],["likes","Me gusta"]],it.m)+'<label class="cb"><span>Cuántas barras</span><input type="number" min="2" max="20" data-p="top" value="'+it.top+'"></label>';
   if(it.v==="lista"||it.v==="tarjetas")h+='<span class="cb"><span>Campos</span><span class="pf">'+[["num","Número"],["linea","Línea"],["sello","Sello"],["nivel","Nombre del sello"],["resumen","Resumen"],["autor","Autoría"],["min","Minutos"],["estado","Nueva/Leída"],["imagen","Imagen"]].map(function(f){return '<label class="ck"><input type="checkbox" data-pf="'+f[0]+'"'+(it.rf.indexOf(f[0])>=0?' checked':'')+'> '+f[1]+'</label>'}).join("")+'</span></span>';
   h+='<label class="cb"><span>Palabras clave (coma)</span><input type="text" data-p="tags" value="'+esc(it.tags.join(", "))+'" placeholder="Ej.: voto, coaliciones"></label><label class="cb"><span>Autoría (coma)</span><input type="text" data-p="autores" value="'+esc(it.autores.join(", "))+'" list="dl-au2"></label>'+
-   selectH("Línea","lin",[["","Todas"],["Periodismo","Periodismo"],["Académico","Académico"]],it.lin)+selectH("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Arbitrado"]],it.niv)+
+   selectH("Línea","lin",[["","Todas"],["Periodismo","Periodismo"],["Académico","Académico"]],it.lin)+selectH("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Simple ciego"]],it.niv)+
    '<label class="cb"><span>Máx. minutos (0 = sin límite)</span><input type="number" min="0" max="200" data-p="dur" value="'+it.dur+'"></label>'+chk("Ocultar las ya leídas","nread",it.nread)+
    selectH("Orden","ord",[["","Editorial"],["nuevas","Más nuevas"],["leidas","Más leídas"],["queridas","Más queridas"]],it.ord)+
    '<label class="cb"><span>Saltear</span><input type="number" min="0" max="100" data-p="skip" value="'+it.skip+'"></label><label class="cb"><span>Máximo (0 = todas)</span><input type="number" min="0" max="100" data-p="max" value="'+it.max+'"></label>'+
@@ -405,7 +405,7 @@ function secCtx(b){
  if(b.modo==="manual")h+='<button type="button" class="b" data-a="pick">Elegir notas ('+b.ids.length+')</button>';
  else{
   h+=bo("Palabras clave (separadas por coma; buscan en etiquetas y títulos)","tags",b.tags,"Ej.: voto, coaliciones")+bo("Autoría (separada por coma)","autores",b.autores,"Nombre exacto","text","dl-au")+
-   bsel("Línea","lin",[["","Todas"],["Periodismo","Periodismo"],["Académico","Académico"]],b.lin)+bsel("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Arbitrado"]],b.niv)+
+   bsel("Línea","lin",[["","Todas"],["Periodismo","Periodismo"],["Académico","Académico"]],b.lin)+bsel("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Simple ciego"]],b.niv)+
    bo("Máx. minutos (0 = sin límite)","dur",b.dur,"","number")+'<label class="cb ck"><input type="checkbox" data-bo="nread"'+(b.nread?' checked':'')+'> Ocultar las ya leídas</label>'+
    bsel("Orden","ord",[["","Editorial"],["nuevas","Más nuevas"],["leidas","Más leídas"],["queridas","Más queridas"]],b.ord)+bo("Saltear las primeras","skip",b.skip,"","number")+bo("Máximo de notas (0 = todas)","max",b.max,"","number");
  }
@@ -448,7 +448,7 @@ function idxPanel(b){
   '<label class="cb"><span>Título del índice</span><input type="text" data-ix="t" value="'+esc(o.t)+'" maxlength="60" placeholder="Índice"></label></div>';
  h+='<div class="ix-c"><p class="lbl">Qué notas se muestran</p>'+
   selectH("Solo de la línea","lin",[["","Todas"],["Periodismo","Periodismo"],["Académico","Académico"]],o.lin,'data-ix')+
-  selectH("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Arbitrado"]],o.niv,'data-ix')+
+  selectH("Sello mínimo","niv",[["0","Cualquiera"],["1","Abierto o más"],["2","Editado o más"],["3","Solo Simple ciego"]],o.niv,'data-ix')+
   '<label class="cb"><span>Máximo de minutos (0 = sin límite)</span><input type="number" min="0" max="200" data-ix="dur" value="'+o.dur+'"></label>'+
   '<label class="cb"><span>Máximo de notas (0 = todas)</span><input type="number" min="0" max="200" data-ix="max" value="'+o.max+'"></label>'+
   '<label class="ck"><input type="checkbox" data-ix="nread"'+(o.nread?' checked':'')+'> Ocultar las que quien lee ya leyó</label>'+

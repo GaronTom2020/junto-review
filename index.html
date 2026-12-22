@@ -41,7 +41,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
 <meta property="og:locale" content="es_AR">
 <meta property="og:title" content="Junto">
 <meta property="og:description" content="Revista digital del Círculo de Ciencias Políticas de UCEMA: periodismo y textos académicos, todo se publica.">
-<meta property="og:image" content="https://garontom2020.github.io/junto-review/assets/img/og.png">
+<meta property="og:image" content="https://juntoucema.com.ar/assets/img/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Junto · Círculo de Ciencias Políticas · UCEMA" href="feed.xml">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
@@ -111,7 +111,7 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
  <section class="hero on-dark" aria-labelledby="h-tapa">
   <svg id="hemi" viewBox="0 0 600 320" aria-hidden="true"></svg>
   <div class="hero-in">
-   <p class="kicker"><span>Nota de tapa</span><span id="hero-meter" data-meter="3" data-dark="1"></span><span id="hero-lv">Arbitrado</span></p>
+   <p class="kicker"><span>Nota de tapa</span><span id="hero-meter" data-meter="3" data-dark="1"></span><span id="hero-lv">Simple ciego</span></p>
    <h1 id="h-tapa" class="hero-title"></h1>
    <p class="hero-meta" id="hero-meta"></p>
    <a class="btn btn-light" id="hero-go" href="#feed">Leer la nota <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -274,8 +274,8 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
     <fieldset class="levels">
      <legend class="legend">Cuánta revisión querés</legend>
      <label class="level" for="n-1"><input type="radio" id="n-1" name="nivel" value="1" checked><span data-meter="1"></span><span><b>Abierto</b><span class="d">Publicar ya, con revisión mínima de formato.</span></span></label>
-     <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor corrige y te devuelve comentarios.</span></span></label>
-     <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Arbitrado</b><span class="d">Dos revisores. Pensado para trabajos académicos.</span></span></label>
+     <label class="level" for="n-2"><input type="radio" id="n-2" name="nivel" value="2"><span data-meter="2"></span><span><b>Editado</b><span class="d">Un editor del equipo lee el texto y te devuelve observaciones.</span></span></label>
+     <label class="level" for="n-3"><input type="radio" id="n-3" name="nivel" value="3"><span data-meter="3"></span><span><b>Simple ciego</b><span class="d">Dos revisores leen por separado y sin firma. Pensado para trabajos académicos.</span></span></label>
     </fieldset>
     <fieldset class="levels">
      <legend class="legend">Cómo querés figurar</legend>
@@ -332,14 +332,15 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <div class="ok-actions"><button class="btn btn-dark" type="button" id="retry">Reintentar</button><button class="btn btn-line" type="button" id="edit-back">Volver al formulario</button><a class="btn btn-line" id="fail-mail" href="#">Enviar desde mi correo</a></div>
   </section>
 <aside id="proc-wrap" aria-label="Cómo se revisa una pieza">
- <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. No hay rechazo: lo que cambia es el sello, que cuenta cuánta revisión tuvo el texto. Elegís vos cuánta querés.</p></div>
+ <div class="proc-head wide"><p class="kicker">Proceso de revisión</p><h2 class="wide-h" id="h-proc" tabindex="-1">Cómo se revisa una pieza</h2><p class="lead" style="margin:0">Todo se publica. Elegís cuánta revisión querés y el sello dice exactamente cuál recibió.</p></div>
 <section class="wide" aria-labelledby="h-etapas">
-  <h2 class="wide-h" id="h-etapas">Qué pasa después de enviar</h2>
+  <h2 class="wide-h" id="h-etapas">El recorrido</h2>
   <ol class="flow">
-   <li><span class="fn" aria-hidden="true">1</span><h3>Recibimos tu pieza</h3><p>Te damos un número de seguimiento y te escribimos al mail que dejaste para confirmarlo.</p></li>
-   <li><span class="fn" aria-hidden="true">2</span><h3>Revisión de formato</h3><p>Chequeamos extensión, citas y que el texto se pueda leer bien en pantalla. Pasa en los tres sellos.</p></li>
-   <li><span class="fn" aria-hidden="true">3</span><h3>Edición o arbitraje</h3><p>Solo si lo elegiste. Es lo que distingue un sello de otro, como se ve más abajo.</p></li>
-   <li><span class="fn" aria-hidden="true">4</span><h3>Publicación</h3><p>La pieza sale en el feed y en el número que corresponda, con su sello y con tu nombre o de forma anónima, como decidiste.</p></li>
+   <li><span class="fn" aria-hidden="true">1</span><h3>Enviás y recibís un código</h3><p>Con el código seguís el estado de tu texto. Te escribimos al mail que dejaste para confirmarlo.</p></li>
+   <li><span class="fn" aria-hidden="true">2</span><h3>Revisión de formato</h3><p>Hasta 3 días. Pasa en los tres sellos. Si falta algo, te lo pedimos.</p></li>
+   <li><span class="fn" aria-hidden="true">3</span><h3>Lectura</h3><p>Hasta 10 días. Quien revisa te deja observaciones y, si quiere, cambios propuestos sobre el texto. Solo en Editado y Simple ciego.</p></li>
+   <li><span class="fn" aria-hidden="true">4</span><h3>Informe</h3><p>Te enviamos todo junto, con los cambios marcados. Las observaciones llegan sin firma.</p></li>
+   <li><span class="fn" aria-hidden="true">5</span><h3>Decidís y publicamos</h3><p>Aceptás lo que quieras. La nota sale en el feed y en el número que corresponda, con su sello y tu nombre o de forma anónima. Si en el plazo no hay revisores disponibles, te consultamos si preferís reclasificar tu texto a un nivel menor o esperar.</p></li>
   </ol>
  </section>
 
@@ -349,14 +350,25 @@ html.boot-fast #splash .sl,html.boot-fast #splash .sbar{animation-duration:.01s;
    <thead><tr><td></td>
     <th scope="col"><span data-meter="1"></span>Abierto</th>
     <th scope="col"><span data-meter="2"></span>Editado</th>
-    <th scope="col"><span data-meter="3"></span>Arbitrado</th></tr></thead>
+    <th scope="col"><span data-meter="3"></span>Simple ciego</th></tr></thead>
    <tbody>
-    <tr><th scope="row">En una frase</th><td data-l="Abierto">Revisión mínima de formato. Es el camino más rápido.</td><td data-l="Editado">Un editor lee el texto y devuelve comentarios antes de publicar.</td><td data-l="Arbitrado">Dos revisores leen el trabajo. Es el camino de los textos académicos.</td></tr>
-    <tr><th scope="row">Quién revisa</th><td data-l="Abierto">El equipo editorial, solo el formato.</td><td data-l="Editado">Un editor.</td><td data-l="Arbitrado">Dos revisores. <span class="ph">[¿DOBLE CIEGO?]</span></td></tr>
-    <tr><th scope="row">Qué recibís</th><td data-l="Abierto">La pieza publicada. <span class="ph">[¿COMENTARIOS DE FORMATO?]</span></td><td data-l="Editado">Comentarios para ajustar la pieza. <span class="ph">[RONDAS]</span></td><td data-l="Arbitrado">Dos informes con observaciones. <span class="ph">[RONDAS]</span></td></tr>
-    <tr><th scope="row">Plazo</th><td data-l="Abierto"><span class="ph">[PLAZO]</span></td><td data-l="Editado"><span class="ph">[PLAZO]</span></td><td data-l="Arbitrado"><span class="ph">[PLAZO]</span></td></tr>
+    <tr><th scope="row">En una frase</th><td data-l="Abierto">Se revisa solo el formato.</td><td data-l="Editado">Un editor del equipo lee el texto y te devuelve observaciones.</td><td data-l="Simple ciego">Dos revisores leen el texto por separado y sin firma.</td></tr>
+    <tr><th scope="row">Quién revisa</th><td data-l="Abierto">El equipo editorial, solo el formato.</td><td data-l="Editado">Un editor.</td><td data-l="Simple ciego">Dos revisores. Ellos saben quién lo escribió; vos no sabés quiénes son.</td></tr>
+    <tr><th scope="row">Qué recibís</th><td data-l="Abierto">La pieza publicada.</td><td data-l="Editado">Un informe con observaciones y cambios marcados.</td><td data-l="Simple ciego">Un informe con las observaciones de los dos y los cambios marcados.</td></tr>
+    <tr><th scope="row">Plazo</th><td data-l="Abierto">Hasta 3 días.</td><td data-l="Editado">Hasta 13 días.</td><td data-l="Simple ciego">Hasta 13 días.</td></tr>
    </tbody>
   </table></div>
+ </section>
+
+ <section class="wide" aria-labelledby="h-reglas">
+  <h2 class="wide-h" id="h-reglas">Reglas del proceso</h2>
+  <dl class="facts">
+   <div><dt>Correcciones</dt><dd>Señalan errores verificables: datos, citas, atribuciones. Hay que resolverlas para conservar el sello; si no, el texto se publica como Abierto.</dd></div>
+   <div><dt>Sugerencias</dt><dd>Son opcionales. Si declinás alguna, la nota lleva la marca <b>RDA</b> (Recomendaciones declinadas por el autor).</dd></div>
+   <div><dt>Identidad</dt><dd>El equipo sabe quién sos, porque necesitamos tu mail, y quienes revisan tu texto también. Vos no sabés quién te revisó: las observaciones llegan sin firma. Tu nombre se publica con la nota, salvo que pidas figurar como anónimo.</dd></div>
+   <div><dt>Qué no se publica</dt><dd>Plagio comprobado, difamación o datos personales de terceros sin consentimiento, incitación a la violencia o la discriminación, y uso de IA que no se haya declarado. En esos casos te explicamos por escrito el motivo y podés reenviar el texto corregido.</dd></div>
+   <div><dt>Conflictos de interés</dt><dd>Quien tenga un vínculo cercano con el autor no revisa su texto.</dd></div>
+  </dl>
  </section>
 
  <section class="wide two" aria-labelledby="h-lineas">

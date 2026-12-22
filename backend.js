@@ -53,11 +53,11 @@ JR.init=function(){
 /* ---- Público: notas y números publicados (con la forma de data/notes.json) ---- */
 /* Lo público se pide lo menos posible: sin el texto de las notas (se baja de a una al abrirla), con una marca de versión
    ("v" en site_settings) que dice si cambió algo, y con copia en el aparato mientras nada cambie. */
-var NOTE_COLS="id,linea,nivel,titulo,tags,min,autor,resumen,portada_img,publicada_en,orden,vol,numero";
+var NOTE_COLS="id,linea,nivel,titulo,tags,min,autor,resumen,portada_img,publicada_en,orden,vol,numero,rda";
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function buildPublic(rows,issues,cfg){
- var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",_b:x.cuerpo!==undefined?1:0,img:x.portada_img||null,pub:x.publicada_en||null,real:true,vol:x.vol,numero:x.numero}});
+ var notas=rows.map(function(x){return {id:x.id,linea:x.linea,nivel:x.nivel,titulo:x.titulo,tags:x.tags||[],min:x.min,autor:x.autor||null,resumen:x.resumen||"",cuerpo:x.cuerpo||"",_b:x.cuerpo!==undefined?1:0,img:x.portada_img||null,pub:x.publicada_en||null,rda:!!x.rda,real:true,vol:x.vol,numero:x.numero}});
  var vols={};
  (issues||[]).forEach(function(i){
   var ids=notas.filter(function(n){return n.vol===i.vol&&n.numero===i.n}).map(function(n){return n.id});
@@ -130,7 +130,7 @@ JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,to
 JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete().eq("email",email).then(need)};
 
 /* ---- Cuenta ---- */
-JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}}).then(need)};
+JR.signIn=function(email){return JR.db.auth.signInWithOtp({email:email,options:{emailRedirectTo:new URL("./",document.baseURI).href,shouldCreateUser:true}}).then(need)};
 /* Ingreso con el código de 6 dígitos del mail: sirve cuando el enlace se abre en otro navegador (Gmail, Google) y no en la app instalada */
 JR.verifyCode=function(email,code){return JR.db.auth.verifyOtp({email:email,token:String(code).replace(/\s/g,""),type:"email"}).then(need)};
 JR.signOut=function(){return JR.db.auth.signOut().then(function(){JR.user=null;JR.admin=false;emit()})};
@@ -182,7 +182,12 @@ JR.adminFileUrl=function(path){
  if(/^drive:/.test(path))return Promise.resolve("https://drive.google.com/file/d/"+encodeURIComponent(path.slice(6))+"/view");
  return JR.db.storage.from("envios").createSignedUrl(path,600).then(need).then(function(d){return d.signedUrl})};
 JR.adminNotes=function(){return JR.db.from("notes").select("*").order("created_at",{ascending:false}).then(need)};
-JR.adminSaveNote=function(row){return JR.db.from("notes").upsert(row,{onConflict:"id"}).then(need)};
+JR.adminSaveNote=function(row){return JR.db.from("notes").upsert(row,{onConflict:"id"}).then(function(r){
+ /* Si falta la columna rda (no se corrió supabase/v18-rda.sql): se guarda igual sin la marca, salvo que se la haya puesto */
+ if(r.error&&/rda/.test((r.error.message||"")+(r.error.details||""))){
+  if(row.rda)throw new Error("Falta correr supabase/v18-rda.sql en Supabase para guardar la marca RDA.");
+  var c=Object.assign({},row);delete c.rda;return JR.db.from("notes").upsert(c,{onConflict:"id"}).then(need)}
+ return need(r)})};
 JR.adminReorder=function(ids){return Promise.all(ids.map(function(id,i){return JR.db.from("notes").update({orden:(i+1)*10}).eq("id",id).then(need)}))};
 JR.adminAssign=function(vol,n,addIds,removeIds){
  var jobs=[];

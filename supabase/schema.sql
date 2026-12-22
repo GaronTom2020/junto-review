@@ -233,3 +233,6 @@ drop policy if exists settings_admin on public.site_settings;
 create policy settings_admin on public.site_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());
 -- 'on' = se ven notas de ejemplo (si no hay publicadas) y los placeholders entre corchetes; 'off' = el sitio muestra solo lo publicado
 insert into public.site_settings (key, value) values ('muestra', 'on') on conflict (key) do nothing;
+
+-- v18: marca RDA (Recomendaciones declinadas por el autor); ver supabase/v18-rda.sql
+alter table public.notes add column if not exists rda boolean not null default false;

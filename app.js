@@ -8,7 +8,7 @@
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var html=document.documentElement,reduce=matchMedia("(prefers-reduced-motion: reduce)");
 var MAIL_CLUB="clubrotterdamucema@gmail.com";
-var LV=["","Abierto","Editado","Arbitrado"];
+var LV=["","Abierto","Editado","Simple ciego"];
 var C_LIGHT=["#8a3d2b","#8a6222","#3f6b5c"],C_DARK=["#d9876f","#d9ac5e","#8fbfa9"];
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function norm(s){return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
@@ -174,6 +174,7 @@ function endSplash(){
 window.__endSplash=endSplash;
 function start(){
  detect();
+ var ssr=$("#ssr");if(ssr)ssr.parentNode.removeChild(ssr);
  document.documentElement.dataset.muestra=MUESTRA?"on":"off";
  if(!NOTES.length)document.documentElement.dataset.vacio="1";
  heroRender();updateAcct();
@@ -231,7 +232,13 @@ function curLay(){
  if(!byId(l.tapa))l.tapa=NOTES[0]?NOTES[0].id:"";
  return l;
 }
-function noteLine(n){return '<span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></span>'}
+/* Marca RDA (Recomendaciones declinadas por el autor). Interactiva en la nota y el libro: pasar el cursor, enfocar o tocar muestra el significado.
+   En listados va dentro de un enlace, así que ahí es solo una etiqueta con el significado en title. */
+var RDA_TXT="Recomendaciones declinadas por el autor";
+function rdaTag(n,plain){if(!n||!n.rda)return "";
+ if(plain)return '<span class="rda" title="'+RDA_TXT+'" aria-label="RDA: '+RDA_TXT+'">RDA</span>';
+ return '<span class="rda" tabindex="0" role="button" aria-expanded="false" aria-label="RDA: '+RDA_TXT+'" data-rda>RDA<span class="rda-tip" role="tooltip">'+RDA_TXT+'</span></span>'}
+function noteLine(n){return '<span class="row-top"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span>'+rdaTag(n,true)+'</span>'}
 function tileHTML(n,big,o){
  o=o||{};
  var img=o.img!==false&&n.img&&/^https:\/\//.test(n.img),deco=n.linea==="Periodismo"?"hebras-esquina-tinta":"arcos-marca";
@@ -750,7 +757,7 @@ function articleHTML(n,idx,prev){
  if(idx>0){var sh=n.tags.filter(function(t){return prev.tags.indexOf(t)>-1})[0];chain='<div class="chain">'+(READ[n.id]&&!READ[prev.id]?"Ya leíste todo lo nuevo · Lo que sigue lo leíste antes":"Siguiente nota · "+(sh?"Porque leíste sobre "+esc(sh):"Más de "+n.linea.toLowerCase()))+'</div>'}
  var it=issueTag(n),f=fake(n);
  return chain+'<article class="art" data-id="'+n.id+'" aria-labelledby="t-'+n.id+'">'+
- '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span></p>'+
+ '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span>'+rdaTag(n)+'</p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
  '<p class="byline">'+authorHTML(n,true)+' · '+fechaNota(n)+' · '+n.min+' min de lectura'+statLine(n)+(isNew(n)?' · <b class="badge">Nueva</b>':'')+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
  '<div class="art-tools">'+(n.real?'<button class="share" type="button" data-share="'+n.id+'">'+SHARE_ICON+'<span>Compartir</span></button>':'')+saveBtn(n)+(JRX.enabled&&n.real?likeBtn(n):'')+'<span class="zoom" role="group" aria-label="Tamaño del texto"><button type="button" data-zoom="-1" aria-label="Achicar el texto">A<span aria-hidden="true">−</span></button><button type="button" data-zoom="1" aria-label="Agrandar el texto">A<span aria-hidden="true">+</span></button></span></div>'+
@@ -777,7 +784,7 @@ function showArt(i,dir){
   var art=s.querySelector(".art");if(dir&&!reduce.matches)art.classList.add(dir>0?"in-up":"in-down");
   window.scrollTo(0,0);resetPull();busy=false;updateNext();
   document.title=n.titulo+" · Junto";watchView(n.id);updateAdminBar();
-  if(streamMode==="nota"){try{history.replaceState(null,"","#nota-"+n.id)}catch(e){}}
+  if(streamMode==="nota"&&!enNota(n.id)){try{history.replaceState(null,"",raiz()+"#nota-"+n.id)}catch(e){}}
   var h=$(".art-title",s);if(h&&dir)try{h.focus({preventScroll:true})}catch(e){}
   onScroll();
  }
@@ -884,8 +891,12 @@ document.addEventListener("click",function(e){
  (function step(t){var k=Math.min(1,(t-t0)/650);P.p=k;setRing(d,k);if(k<1)P.raf=requestAnimationFrame(step);else commit(d)})(t0);
 });
 
-/* el enlace que se comparte es la página estática (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
-function shareUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"n/"+encodeURIComponent(id)+"/"}
+/* el enlace que se comparte es la dirección propia de la nota (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
+function shareUrl(id){return location.origin+raiz()+"n/"+encodeURIComponent(id)+"/"}
+/* Marca RDA: al tocar (o con Enter/espacio) se abre o cierra la explicación; tocar afuera o Esc la cierra */
+function rdaClose(except){document.querySelectorAll("[data-rda].open").forEach(function(x){if(x!==except){x.classList.remove("open");x.setAttribute("aria-expanded","false")}})}
+document.addEventListener("click",function(e){var r=e.target.closest("[data-rda]");rdaClose(r);if(!r)return;var o=!r.classList.contains("open");r.classList.toggle("open",o);r.setAttribute("aria-expanded",o?"true":"false")});
+document.addEventListener("keydown",function(e){var r=e.target.closest&&e.target.closest("[data-rda]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}else if(e.key==="Escape")rdaClose(null)});
 document.addEventListener("click",function(e){
  var b=e.target.closest("[data-share]");if(!b)return;
  var n=byId(b.dataset.share);if(!n)return;
@@ -1537,7 +1548,7 @@ function renderIssue(vol,n){
  h+='</section>';
  items.forEach(function(a){
   var fk=fake(a);
-  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec">'+(a._sec?'<span class="b-secname">'+esc(a._sec)+'</span>':'')+'<span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span></p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+fechaNota(a)+' · '+a.min+' min de lectura</p></header>'+
+  h+='<section class="sheet" id="b-'+a.id+'" aria-labelledby="bt-'+a.id+'"><header class="b-head"><p class="b-sec">'+(a._sec?'<span class="b-secname">'+esc(a._sec)+'</span>':'')+'<span class="'+lineCls(a)+'">'+a.linea+'</span><span data-meter="'+a.nivel+'"></span><span>'+LV[a.nivel]+'</span>'+rdaTag(a)+'</p><h2 class="b-title" id="bt-'+a.id+'">'+esc(a.titulo)+'</h2><p class="b-by">'+authorHTML(a,false)+' · '+fechaNota(a)+' · '+a.min+' min de lectura</p></header>'+
   '<div class="b-sum"><p class="lbl">Resumen'+(a.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(fk.resumen)+'</p></div>'+
   '<div class="b-body">'+bodyHTML(a,true)+'</div>'+
   (fk.notes.length?'<div class="b-notes">'+fk.notes.map(function(t,i){return '<p>'+(i+1)+'. '+esc(t)+'</p>'}).join("")+'</div>':'')+
@@ -1779,8 +1790,23 @@ function show(v,nav,title){
  if(!firstRoute){try{$("#contenido").focus({preventScroll:true})}catch(e){}}
  firstRoute=false;
 }
+/* n/<id>/ es la dirección propia de una nota (la escribe scripts/generar.mjs): se lee ahí mismo y al salir se vuelve a la raíz */
+function enNota(id){var m=/\/n\/([a-z0-9-]+)\/(index\.html)?$/.exec(location.pathname);return !!(m&&window.JR_NOTA&&m[1]===(id||window.JR_NOTA))}
+function raiz(){return new URL("./",document.baseURI).pathname}
+if(window.JR_NOTA){
+ /* con <base>, un enlace "#…" recargaría el sitio: se cambia la dirección acá y se sigue sin recargar */
+ addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();var h=a.getAttribute("href");
+  if(h==="#contenido"){$("#contenido").focus();return}
+  history.pushState(null,"",raiz()+h);dispatchEvent(new HashChangeEvent("hashchange"));
+ });
+ /* "atrás" hasta la nota: su dirección no tiene #, así que el navegador no avisa con hashchange */
+ addEventListener("popstate",function(){if(!location.hash&&enNota())route()});
+}
 function parseHash(){
- var raw=location.hash.slice(1)||"portada",qi=raw.indexOf("?"),path=qi<0?raw:raw.slice(0,qi),q={};
+ var raw=location.hash.slice(1)||(enNota()?"nota-"+window.JR_NOTA:"portada"),qi=raw.indexOf("?"),path=qi<0?raw:raw.slice(0,qi),q={};
  if(qi>=0)raw.slice(qi+1).split("&").forEach(function(p){var kv=p.split("=");try{q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "))}catch(e){}});
  return {path:path,q:q};
 }
@@ -1836,6 +1862,7 @@ function route(){
  show("portada","portada",TITLES.portada);renderList();renderSecs();var hp=$("#home-pull-t");if(hp&&NOTES[0])hp.textContent=NOTES[0].titulo;
 }
 addEventListener("hashchange",function(){
+ if(window.JR_NOTA&&location.hash&&location.pathname!==raiz())history.replaceState(null,"",raiz()+location.hash);
  var h=parseHash();
  if(view==="nota"&&h.path.indexOf("nota-")===0&&queue.indexOf(h.path.slice(5))>-1){goTo(h.path.slice(5));return}
  route();
