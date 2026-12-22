@@ -620,6 +620,7 @@ html[data-device="desktop"] .mast-in{max-width:none;padding-left:clamp(1.5rem,4v
 html[data-device="desktop"] .only-m{display:none}
 
 /* Formato dentro del texto */
+.body a{overflow-wrap:anywhere}
 .body a,.sheet a.in{color:var(--lacre);text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .body a:hover{color:var(--cuero)}
 .body em,.body strong,.body u,.body s{font-synthesis:style weight}
@@ -1248,10 +1249,21 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 /* secciones en columnas angostas (ancho de banda menor al total): título arriba y menos columnas */
 .band-sec{container-type:inline-size}
 @container (max-width:52rem){
- .band-sec .sec{grid-template-columns:1fr!important;gap:var(--s3)!important}
+ .band-sec .sec{grid-template-columns:minmax(0,1fr)!important;gap:var(--s3)!important}
  .band-sec .mosaic{grid-template-columns:repeat(min(var(--cols,2),2),minmax(0,1fr))!important}
 }
 @container (max-width:30rem){.band-sec .mosaic{grid-template-columns:1fr!important}}
+/* columna muy angosta (solo computadora): número más chico, o arriba del título, y el título entra sin salirse de la página */
+@container (max-width:24rem){
+ html[data-device="desktop"] .band-sec .sec .row{grid-template-columns:2.5rem minmax(0,1fr);padding-right:2.25rem}
+ html[data-device="desktop"] .band-sec .sec .num{font-size:2rem}
+ html[data-device="desktop"] .band-sec .sec:not(.fn-l,.fn-xl) .row-title{font-size:1.125rem}
+ html[data-device="desktop"] .band-sec .sec .row-title{overflow-wrap:break-word;hyphens:auto}
+ html[data-device="desktop"] .band-sec .sec :is(.row-top,.row-meta){flex-wrap:wrap}
+}
+@container (max-width:17rem){
+ html[data-device="desktop"] .band-sec .sec .row{grid-template-columns:minmax(0,1fr);gap:var(--s2)}
+}
 
 @media print{
  .sheet:not(.cover)>*{max-width:100%;box-sizing:border-box}
