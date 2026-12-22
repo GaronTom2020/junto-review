@@ -1340,6 +1340,16 @@ html[data-device="desktop"] .send #proc-wrap .flow p{max-width:none}
 .mat-s{flex:none;font:700 .62rem var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--musgo)}
 .mat-f{margin:0;padding:.6rem .75rem;border-top:1px solid var(--linea);font:400 .75rem/1.4 var(--f-ui);color:var(--muted)}
 
+/* bandas propias quitadas, partes movibles y elementos sobre secciones */
+.nat-gone{display:none!important}
+.nat-wrap{container-type:inline-size}
+.band-sec{position:relative}
+.band-sec>.nat-ov{z-index:3}
+body.editando .nat-wrap .el-sel{cursor:move}
+.part-dragging,.part-dragging *{user-select:none!important;cursor:move!important}
+.bandcol{position:relative}
+.stk-layer{z-index:6;grid-column:1/-1}
+body.editando .band-sec a.note-sel{outline:2px dashed var(--lacre);outline-offset:3px}
 /* Chequeos del texto (panel del equipo) */
 .chk-paste{margin:0 0 var(--s3)}
 .chk-paste summary{cursor:pointer;font:700 .8125rem/1.4 var(--f-ui);color:var(--muted)}
