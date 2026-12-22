@@ -212,10 +212,10 @@ function setBand(p,v){
 }
 
 /* ---------- altas, copias y borrado de elementos ---------- */
-/* banda que está en el medio de la pantalla: ahí caen los elementos nuevos cuando no hay nada elegido */
-function bandUnder(y){
+/* banda que contiene el punto (o la más cercana); con columnas hay que mirar también el costado */
+function bandUnder(y,x){
  var best=null,d=1e9;
- bandEls().forEach(function(e){if(!e.dataset.band)return;var r=e.getBoundingClientRect(),k=y<r.top?r.top-y:(y>r.bottom?y-r.bottom:0);if(k<d){d=k;best=e.dataset.band}});
+ bandEls().forEach(function(e){if(!e.dataset.band)return;var r=e.getBoundingClientRect(),dy=Math.max(0,r.top-y,y-r.bottom),dx=x==null?0:Math.max(0,r.left-x,x-r.right),k=dx+dy;if(k<d){d=k;best=e.dataset.band}});
  return best?bandById(best):null;
 }
 function targetBand(){
@@ -268,7 +268,7 @@ function reanchor(ids){
  ids.forEach(function(id){
   var f=find(id),el=itemEl(id);if(!f||!el)return;
   var er=el.getBoundingClientRect(),cx=er.left+er.width/2,cy=er.top+er.height/2,from=boxOf(f.b.id);if(!from)return;
-  var nb=bandUnder(cy);if(!nb||nb===f.b||nb.id===f.b.id)return;
+  var nb=bandUnder(cy,cx);if(!nb||nb===f.b||nb.id===f.b.id)return;
   var to=boxOf(nb.id);if(!to)return;
   var u1=unit0(from),R=to.getBoundingClientRect(),u2=R.width/100,w=f.it.w*u1,h=f.it.h*u1,it=f.it,k=u1/u2;
   f.b.items.splice(f.b.items.indexOf(it),1);
@@ -1037,7 +1037,7 @@ function onKey(e){
  if(k==="delete"||k==="backspace"){e.preventDefault();del();return}
  if(k==="escape"){select(null);return}
  var st=e.shiftKey?2:.5,m={arrowleft:[-st,0],arrowright:[st,0],arrowup:[0,-st],arrowdown:[0,st]}[k];
- if(m){e.preventDefault();selIds().forEach(function(id){var f=find(id);if(!f)return;f.it.x=round(f.it.x+m[0],2);f.it.y=round(f.it.y+m[1],2);refresh(f.it);setAnchor(id)});markSel();clearTimeout(onKey.t);onKey.t=setTimeout(commit,400)}
+ if(m){e.preventDefault();selIds().forEach(function(id){var f=find(id);if(!f)return;f.it.x=round(f.it.x+m[0],2);f.it.y=round(f.it.y+m[1],2);refresh(f.it)});markSel();clearTimeout(onKey.t);onKey.t=setTimeout(function(){if(!O)return;settle(selIds());commit();renderBar()},400)}
 }
 
 /* ---------- entrada y salida ---------- */
