@@ -72,7 +72,8 @@ function buildPublic(rows,issues,cfg){
 }
 JR.loadPublic=function(){
  if(!JR.db)return Promise.resolve(null);
- return JR.db.from("site_settings").select("key,value").then(function(r){return r.error?null:(r.data||[])},function(){return null}).then(function(srows){
+ /* borradores, versiones y disposiciones guardadas son del editor: no se bajan para quien lee */
+ return JR.db.from("site_settings").select("key,value").not("key","like","draft:%").not("key","like","hist:%").not("key","like","presets:%").then(function(r){return r.error?null:(r.data||[])},function(){return null}).then(function(srows){
   var cfg={};(srows||[]).forEach(function(s){cfg[s.key]=s.value});
   var ver=cfg.v||"",cache=lsGet("jr-pub"),age=cache?Date.now()-cache.t:1e12;
   /* sin red: se muestra lo último que se vio */
@@ -94,6 +95,7 @@ JR.noteBodies=function(ids){
  return JR.db.from("notes").select("id,cuerpo").in("id",ids).eq("publicada",true).then(function(r){var m={};if(!r.error)(r.data||[]).forEach(function(x){m[x.id]=x.cuerpo||""});return m},function(){return {}});
 };
 JR.adminSetting=function(key,value){return JR.db.from("site_settings").upsert({key:key,value:value},{onConflict:"key"}).then(need)};
+JR.adminSettingsIn=function(keys){return JR.db.from("site_settings").select("key,value").in("key",keys).then(need)};
 JR.adminSettings=function(){return JR.db.from("site_settings").select("key,value").then(need)};
 
 /* ---- Envíos ---- */

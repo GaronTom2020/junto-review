@@ -1449,10 +1449,11 @@ html[data-device="desktop"] body:not(.editando) .bandcol>.band-sec.in-cols:has(>
 /* bandas sueltas (mover libre): solo en computadora; en el celular siguen en la columna */
 html[data-device="desktop"] .bandcol>.free{position:absolute;left:calc(var(--fx)*1cqw);top:calc(var(--fy)*1cqw);width:calc(var(--fw)*1cqw)!important;z-index:4}
 html[data-device="desktop"] .bandcol>.band-sec.free,html[data-device="desktop"] .bandcol>.nat-wrap.free:not(:has(>.hero,>.call)){background:var(--papel)}
-html[data-device="desktop"] body.editando .bandcol>.free.on{z-index:5}
+html[data-device="desktop"] body.editando .bandcol>.free.on:not(.bnd-strip){z-index:5}
 html[data-device="desktop"] .bandcol{container-type:inline-size}
 html[data-device="desktop"] .bandcol.has-free{align-content:start}
-html[data-device="desktop"] .bandcol>.bnd-strip.free{translate:0 -100%;z-index:6;cursor:move}
+html[data-device="desktop"] .bandcol>.bnd-strip.free{translate:0 -100%;z-index:31;cursor:move}
+html[data-device="desktop"] .bandcol>.bnd-strip.free.on{z-index:32}
 body.editando .bandcol>.band-sec.free,body.editando .bandcol>.nat-wrap.free{cursor:move;outline:1px dashed var(--lacre);user-select:none;-webkit-user-select:none;touch-action:none}
 .bs-w{white-space:nowrap;display:inline-flex;align-items:center;padding:0 .6rem;border:1px solid currentColor;cursor:ew-resize;font:700 .6875rem/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;touch-action:none}
 /* color de banda: dentro de ella se redefinen las variables, así letra, tarjetas, filetes y botones acompañan al fondo.
@@ -1484,3 +1485,21 @@ li.ct{padding-left:var(--s4);margin-bottom:var(--s2)}
 .tile.ct.cover .t-body{background:var(--tbg);color:var(--nogal)}
 .tile.ct.cover .line-p{color:var(--lacre)}.tile.ct.cover .line-a{color:var(--mar)}
 .tile.ct.cover .lvname,.tile.ct.cover .row-meta,.tile.ct.cover .t-dek{color:var(--muted)}
+/* aire y línea divisoria de cada banda */
+.bandcol>.air-0 :is(.sec,.index,.call-in,.sub-box){padding-top:var(--s3)!important;padding-bottom:var(--s3)!important}
+.bandcol>.air-l :is(.sec,.index,.call-in,.sub-box){padding-top:var(--s7)!important;padding-bottom:var(--s7)!important}
+html[data-device="desktop"] .bandcol>.air-0 .hero-in{padding-top:var(--s5);padding-bottom:var(--s5)}
+html[data-device="desktop"] .bandcol>.air-l .hero-in{padding-top:calc(var(--s7) * 2);padding-bottom:calc(var(--s7) * 2)}
+.bandcol>.ln-no :is(.sec,.index){border:0}
+.bandcol>.ln-si{border-bottom:1px solid var(--nogal)}
+/* versiones, imán, superposición y encuadre */
+.vr{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.vr>span,.vr>input{flex:1 1 10rem;min-width:0}
+.bandcol>.fg{position:absolute;z-index:7;pointer-events:none;background:var(--lacre)}
+.bandcol>.fg-v{top:0;bottom:0;width:1px}.bandcol>.fg-h{left:0;right:0;height:1px}
+html[data-device="desktop"] body.editando .bandcol>.free.solapa{outline:3px dashed var(--lacre);outline-offset:-3px}
+.ab-warn{font:700 .8125rem/1.4 var(--f-ui);color:var(--lacre)}
+.enc-view{position:relative;width:min(100%,20rem);aspect-ratio:3/2;border:1px solid var(--nogal);background:var(--papel2);cursor:crosshair;overflow:hidden}
+.enc-view img{display:block;width:100%;height:100%;object-fit:cover}
+.enc-view i{position:absolute;width:1rem;height:1rem;margin:-.5rem 0 0 -.5rem;border:2px solid var(--papel);border-radius:50%;box-shadow:0 0 0 2px var(--nogal);pointer-events:none}
+.enc-ctl{display:grid;gap:var(--s2);margin-top:var(--s2);font:400 .875rem var(--f-ui)}

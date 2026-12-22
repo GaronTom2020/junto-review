@@ -424,6 +424,7 @@ function editorHTML(n){
  '<div class="field"><label for="n-tags">Temas, separados por coma</label><input id="n-tags" type="text" value="'+esc((n.tags||[]).join(", "))+'"></div>'+
  '<div class="field"><label for="n-min">Minutos de lectura</label><input id="n-min" type="text" inputmode="numeric" value="'+esc(n.min||"")+'"></div>'+
  '<div class="field"><label for="n-portada">Imagen de portada (enlace https, opcional)</label><input id="n-portada" type="text" inputmode="url" value="'+esc(n.portada_img||"")+'"><div class="ok-actions" style="margin-top:var(--s2)"><button class="btn btn-line sm" type="button" data-act="img-cover">Subir imagen de portada</button></div></div>'+
+ '<div class="field" id="enc-box"><span class="lbl">Encuadre de la portada</span><div class="enc-view" title="Tocá la parte que tiene que verse"><img alt=""><i aria-hidden="true"></i></div><div class="enc-ctl"><label>Horizontal <input type="range" id="enc-x" min="0" max="100"></label><label>Vertical <input type="range" id="enc-y" min="0" max="100"></label><label class="check"><input type="checkbox" id="enc-fit"> <span>Mostrar entera (sin recortar)</span></label></div></div>'+
  '<div class="field"><label for="n-num">Número</label><select id="n-num">'+opts+'</select></div>'+
  '<label class="check-row"><input id="n-pub" type="checkbox"'+(n.publicada?" checked":"")+'> Publicada (visible para todos)</label>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="submit">Guardar</button>'+(isNew?'':'<button class="btn btn-danger" type="button" data-act="del-note">Eliminar nota</button>')+'</div></aside></form>';
@@ -1172,7 +1173,7 @@ document.addEventListener("change",function(e){
  var t=TPL[e.target.value];if(!t)return;var au=author(S.sel);
  $("#m-asunto").value=t.a(S.sel,au);$("#m-cuerpo").value=t.c(S.sel,au);
 });
-function coverPrev(){var v=($("#n-portada")||{}).value||"",f=$("#ed-cover");if(!f)return;var ok=/^https:\/\//.test(v.trim());f.hidden=!ok;if(ok)f.querySelector("img").src=v.trim()}
+function coverPrev(){if(window.jrEnc)window.jrEnc();var v=($("#n-portada")||{}).value||"",f=$("#ed-cover");if(!f)return;var ok=/^https:\/\//.test(v.trim());f.hidden=!ok;if(ok)f.querySelector("img").src=v.trim()}
 document.addEventListener("input",function(e){
  if(!e.target.closest||!e.target.closest("#note-form"))return;
  if(e.target.classList.contains("grow"))grow(e.target);
@@ -1269,4 +1270,36 @@ document.addEventListener("drop",function(e){
 });
 
 window.JRAdmin={mount:mount};
+})();
+
+/* encuadre de la portada: se escribe en la dirección de la imagen como #enc=x,y[,entera] (ver framing en app.js) */
+(function(){
+ window.jrEnc=function(){paint()};
+ function read(){var v=(document.getElementById("n-portada")||{}).value||"",m=/#enc=(\d{1,3}),(\d{1,3})(,entera)?$/.exec(v);return {url:v.replace(/#enc=.*$/,"").trim(),x:m?+m[1]:50,y:m?+m[2]:50,fit:!!(m&&m[3])}}
+ function paint(){
+  var box=document.getElementById("enc-box");if(!box)return;
+  var d=read(),ok=/^https:\/\/[^\s"'<>]+$/.test(d.url);box.hidden=!ok;if(!ok)return;
+  var img=box.querySelector("img"),dot=box.querySelector("i"),full=d.url+(d.x!==50||d.y!==50||d.fit?"#enc="+d.x+","+d.y+(d.fit?",entera":""):"");
+  if(img.getAttribute("src")!==full)img.src=full;
+  img.style.objectPosition=d.x+"% "+d.y+"%";img.style.objectFit=d.fit?"contain":"cover";
+  dot.style.left=d.x+"%";dot.style.top=d.y+"%";dot.hidden=d.fit;
+  document.getElementById("enc-x").value=d.x;document.getElementById("enc-y").value=d.y;document.getElementById("enc-fit").checked=d.fit;
+ }
+ function write(x,y,fit){
+  var f=document.getElementById("n-portada"),d=read();
+  f.value=d.url+(x!==50||y!==50||fit?"#enc="+x+","+y+(fit?",entera":""):"");
+  f.dispatchEvent(new Event("input",{bubbles:true}));paint();
+ }
+ document.addEventListener("input",function(e){
+  var t=e.target;if(!t||!t.id)return;
+  if(t.id==="enc-x"||t.id==="enc-y"||t.id==="enc-fit")write(+document.getElementById("enc-x").value,+document.getElementById("enc-y").value,document.getElementById("enc-fit").checked);
+ });
+ document.addEventListener("input",function(e){if(e.target&&e.target.id==="n-portada")paint()});
+ document.addEventListener("click",function(e){
+  var v=e.target.closest&&e.target.closest(".enc-view");if(!v)return;
+  var r=v.getBoundingClientRect(),c=function(n){return Math.max(0,Math.min(100,Math.round(n)))};
+  write(c((e.clientX-r.left)/r.width*100),c((e.clientY-r.top)/r.height*100),false);
+ });
+ /* el panel se redibuja entero: cuando aparece el editor de una nota, se pinta el encuadre */
+ new MutationObserver(function(){var b=document.getElementById("enc-box");if(b&&!b.dataset.on){b.dataset.on="1";paint()}}).observe(document.body,{childList:true,subtree:true});
 })();

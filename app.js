@@ -47,6 +47,14 @@ function setupCar(c){
 }
 function copyText(txt,done,fail){try{navigator.clipboard.writeText(txt).then(done,fail)}catch(e){fail()}}
 
+/* encuadre de las imágenes: se guarda en la propia dirección (#enc=x,y o #enc=x,y,entera), que el servidor ignora */
+function framing(img){
+ var m=/#enc=(\d{1,3}),(\d{1,3})(,entera)?$/.exec(img.getAttribute("src")||"");
+ if(m){img.style.objectPosition=m[1]+"% "+m[2]+"%";img.style.objectFit=m[3]?"contain":"";img.dataset.enc="1"}
+ else if(img.dataset.enc){img.style.objectPosition=img.style.objectFit="";delete img.dataset.enc}
+}
+document.addEventListener("load",function(e){if(e.target&&e.target.tagName==="IMG")framing(e.target)},true);
+
 /* ---------- Dispositivo: la página se configura según el aparato ---------- */
 function detect(){
  var w=innerWidth,touch=matchMedia("(pointer: coarse)").matches||matchMedia("(hover: none)").matches;
@@ -354,14 +362,32 @@ document.addEventListener("click",function(e){
  var pg=cvKey();t.disabled=true;
  loadLienzo(function(){
   t.disabled=false;
-  window.JRLienzo.start({page:pg,title:/^numero-/.test(pg)?"este número":CV_PAGES[pg],cv:cvNorm(LAYOUTS[pg],pg),notes:NOTES,byId:byId,render:canvasHTML,itemHTML:cvItemHTML,item:cvItem,band:cvBand,height:cvHeight,hydrate:hydrate,layout:layoutPage,natLabel:function(n){return natLabel(pg,n)},idxFields:{f:IDX_FIELDS,x:IDX_FLAGS,fl:IDX_FILT},idxNorm:idxNorm,applyIndex:applyIndex,fillSec:fillSec,cands:natParts,applyText:applyText,applyMove:applyMove,natKeys:natKeys(pg),applyNat:function(b){applyNat(b,pg)},secNotes:secNotes,authors:authorList(),tagList:tagList(),
+  JRX.adminSettingsIn(["draft:"+pg,"hist:"+pg,"presets:"+pg]).then(function(rows){
+   var st={draft:null,hist:[],presets:[]};
+   (rows||[]).forEach(function(r){var v=null;try{v=JSON.parse(r.value)}catch(e){}var k=r.key.split(":")[0];if(k==="draft")st.draft=v&&v.bands?v:null;else if(Array.isArray(v))st[k]=v});
+  window.JRLienzo.start({page:pg,title:/^numero-/.test(pg)?"este número":CV_PAGES[pg],cv:cvNorm(st.draft||LAYOUTS[pg],pg),borrador:!!st.draft,store:layStore(pg,st),norm:function(c){return cvNorm(c,pg)},published:function(){return cvNorm(LAYOUTS[pg],pg)},notes:NOTES,byId:byId,render:canvasHTML,itemHTML:cvItemHTML,item:cvItem,band:cvBand,height:cvHeight,hydrate:hydrate,layout:layoutPage,natLabel:function(n){return natLabel(pg,n)},idxFields:{f:IDX_FIELDS,x:IDX_FLAGS,fl:IDX_FILT},idxNorm:idxNorm,applyIndex:applyIndex,fillSec:fillSec,cands:natParts,applyText:applyText,applyMove:applyMove,natKeys:natKeys(pg),applyNat:function(b){applyNat(b,pg)},secNotes:secNotes,authors:authorList(),tagList:tagList(),
    upload:function(blob){return JRX.uploadImage(blob)},movil:function(cv){movilOpen(pg,cv)},shapes:SHAPES,
    toast:toast,
-   save:function(cv){return JRX.adminSetting("layout:"+pg,JSON.stringify(cv)).then(function(){LAYOUTS[pg]=cv})},
    close:function(){updateAdminBar();fillBlocks()}});
   document.body.classList.add("editando");
+  }).catch(function(){toast("No se pudo abrir el editor. Probá de nuevo.")});
  });
 });
+
+/* borrador (no lo ve nadie más que el equipo), publicación con las 10 versiones anteriores y disposiciones con nombre */
+function layStore(pg,st){
+ function put(k,v){return JRX.adminSetting(k+":"+pg,v?JSON.stringify(v):"")}
+ return {
+  hist:function(){return st.hist},presets:function(){return st.presets},hasDraft:function(){return !!st.draft},
+  draft:function(cv){return put("draft",cv).then(function(){st.draft=cv})},
+  discard:function(){return put("draft",null).then(function(){st.draft=null})},
+  publish:function(cv){
+   var h=[{t:Date.now(),cv:cvNorm(LAYOUTS[pg],pg)}].concat(st.hist).slice(0,10);
+   return put("hist",h).then(function(){st.hist=h;return put("layout",cv)}).then(function(){LAYOUTS[pg]=cv;if(st.draft)return put("draft",null).then(function(){st.draft=null})});
+  },
+  savePresets:function(l){return put("presets",l).then(function(){st.presets=l})}
+ };
+}
 
 /* Deslizar hacia abajo estando arriba de todo recarga la página: vuelve la animación de carga y se piden los datos de nuevo */
 (function(){
@@ -1248,7 +1274,7 @@ function idxNorm(o){
 }
 function cvCw(v){v=Math.round(+v);return [3,4,6,8,9,12].indexOf(v)>=0?v:12}
 function cvBand(r,pg){
- var b0=cvBand0(r,pg);if(b0){b0.cw=cvCw(r&&r.cw);if(r&&r.under)b0.under=true;if(b0.k!=="lienzo"&&r&&CV_COLS.indexOf(r.tono)>=0)b0.tono=r.tono;if(b0.k==="sec"&&CV_COLS.indexOf(r.cc)>=0)b0.cc=r.cc;var f=r&&r.free;
+ var b0=cvBand0(r,pg);if(b0){b0.cw=cvCw(r&&r.cw);if(r&&r.under)b0.under=true;if(b0.k!=="lienzo"&&r&&CV_COLS.indexOf(r.tono)>=0)b0.tono=r.tono;if(b0.k==="sec"&&CV_COLS.indexOf(r.cc)>=0)b0.cc=r.cc;if(b0.k!=="lienzo"&&r){if(/^(0|l)$/.test(r.air))b0.air=r.air;if(/^(si|no)$/.test(r.ln))b0.ln=r.ln}var f=r&&r.free;
   if(b0.k!=="lienzo"&&f&&typeof f==="object")b0.free={x:num(f.x,-20,100)||0,y:num(f.y,-5,4000)||0,w:num(f.w,12,100)||40}}return b0;
 }
 function cvBand0(r,pg){
@@ -1499,11 +1525,12 @@ function layoutPage(pg,bands,edit,stk){
   var at=pl.at[i]||{row:0};
   var pos=function(el,r2){
    var t=b.k==="lienzo"?b.bg:b.tono;
+   if(!el.classList.contains("bnd-strip")){if(b.air)el.classList.add("air-"+b.air);if(b.ln)el.classList.add("ln-"+b.ln)}
    if(t&&!el.classList.contains("bnd-strip")){el.classList.add("tono","tono-"+t);if(!/^(papel|papel2|salvia)$/.test(t))el.classList.add("tono-dark")}
    if(b.free){el.classList.add("free");el.classList.remove("in-cols","con-pila");el.style.gridColumn=el.style.gridRow="";el.style.setProperty("--fx",b.free.x);el.style.setProperty("--fy",b.free.y);el.style.setProperty("--fw",b.free.w);return}
    el.classList.remove("free");el.style.gridColumn=(at.col+1)+" / span "+at.span;el.style.gridRow=r2;el.classList.toggle("in-cols",at.span<12);el.classList.toggle("con-pila",!!at.pila)};
   var r0=at.row;
-  if(edit){var strip=document.createElement("div");strip.className="bnd-strip";strip.draggable=true;strip.title="Arrastrá para mover esta banda; soltala a un costado de otra para armar columnas";strip.dataset.band=b.id;strip.style.order=cvOrder(i,1);pos(strip,String(r0));sec.appendChild(strip)}
+  if(edit){var strip=document.createElement("div");strip.className="bnd-strip";strip.draggable=!b.free;strip.title="Arrastrá para mover esta banda; soltala a un costado de otra para armar columnas";strip.dataset.band=b.id;strip.style.order=cvOrder(i,1);pos(strip,String(r0));sec.appendChild(strip)}
   if(b.k==="lienzo"){
    var z=document.createElement("div");z.className="cv-zone";z.dataset.band=b.id;z.style.order=cvOrder(i,2);
    if(b.bg)z.style.background="var(--"+b.bg+")";z.classList.toggle("full",!!b.full);pos(z,at.content);sec.appendChild(z);zones[b.id]=z;
