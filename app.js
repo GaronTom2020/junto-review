@@ -174,6 +174,7 @@ function endSplash(){
 window.__endSplash=endSplash;
 function start(){
  detect();
+ var ssr=$("#ssr");if(ssr)ssr.parentNode.removeChild(ssr);
  document.documentElement.dataset.muestra=MUESTRA?"on":"off";
  if(!NOTES.length)document.documentElement.dataset.vacio="1";
  heroRender();updateAcct();
@@ -783,7 +784,7 @@ function showArt(i,dir){
   var art=s.querySelector(".art");if(dir&&!reduce.matches)art.classList.add(dir>0?"in-up":"in-down");
   window.scrollTo(0,0);resetPull();busy=false;updateNext();
   document.title=n.titulo+" · Junto";watchView(n.id);updateAdminBar();
-  if(streamMode==="nota"){try{history.replaceState(null,"","#nota-"+n.id)}catch(e){}}
+  if(streamMode==="nota"&&!enNota(n.id)){try{history.replaceState(null,"",raiz()+"#nota-"+n.id)}catch(e){}}
   var h=$(".art-title",s);if(h&&dir)try{h.focus({preventScroll:true})}catch(e){}
   onScroll();
  }
@@ -890,8 +891,8 @@ document.addEventListener("click",function(e){
  (function step(t){var k=Math.min(1,(t-t0)/650);P.p=k;setRing(d,k);if(k<1)P.raf=requestAnimationFrame(step);else commit(d)})(t0);
 });
 
-/* el enlace que se comparte es la página estática (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
-function shareUrl(id){return location.origin+location.pathname.replace(/[^\/]*$/,"")+"n/"+encodeURIComponent(id)+"/"}
+/* el enlace que se comparte es la dirección propia de la nota (con vista previa); si todavía no existe, 404.html lleva igual a la nota */
+function shareUrl(id){return location.origin+raiz()+"n/"+encodeURIComponent(id)+"/"}
 /* Marca RDA: al tocar (o con Enter/espacio) se abre o cierra la explicación; tocar afuera o Esc la cierra */
 function rdaClose(except){document.querySelectorAll("[data-rda].open").forEach(function(x){if(x!==except){x.classList.remove("open");x.setAttribute("aria-expanded","false")}})}
 document.addEventListener("click",function(e){var r=e.target.closest("[data-rda]");rdaClose(r);if(!r)return;var o=!r.classList.contains("open");r.classList.toggle("open",o);r.setAttribute("aria-expanded",o?"true":"false")});
@@ -1770,8 +1771,23 @@ function show(v,nav,title){
  if(!firstRoute){try{$("#contenido").focus({preventScroll:true})}catch(e){}}
  firstRoute=false;
 }
+/* n/<id>/ es la dirección propia de una nota (la escribe scripts/generar.mjs): se lee ahí mismo y al salir se vuelve a la raíz */
+function enNota(id){var m=/\/n\/([a-z0-9-]+)\/(index\.html)?$/.exec(location.pathname);return !!(m&&window.JR_NOTA&&m[1]===(id||window.JR_NOTA))}
+function raiz(){return new URL("./",document.baseURI).pathname}
+if(window.JR_NOTA){
+ /* con <base>, un enlace "#…" recargaría el sitio: se cambia la dirección acá y se sigue sin recargar */
+ addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="#"]');
+  if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();var h=a.getAttribute("href");
+  if(h==="#contenido"){$("#contenido").focus();return}
+  history.pushState(null,"",raiz()+h);dispatchEvent(new HashChangeEvent("hashchange"));
+ });
+ /* "atrás" hasta la nota: su dirección no tiene #, así que el navegador no avisa con hashchange */
+ addEventListener("popstate",function(){if(!location.hash&&enNota())route()});
+}
 function parseHash(){
- var raw=location.hash.slice(1)||"portada",qi=raw.indexOf("?"),path=qi<0?raw:raw.slice(0,qi),q={};
+ var raw=location.hash.slice(1)||(enNota()?"nota-"+window.JR_NOTA:"portada"),qi=raw.indexOf("?"),path=qi<0?raw:raw.slice(0,qi),q={};
  if(qi>=0)raw.slice(qi+1).split("&").forEach(function(p){var kv=p.split("=");try{q[decodeURIComponent(kv[0])]=decodeURIComponent((kv[1]||"").replace(/\+/g," "))}catch(e){}});
  return {path:path,q:q};
 }
@@ -1827,6 +1843,7 @@ function route(){
  show("portada","portada",TITLES.portada);renderList();renderSecs();var hp=$("#home-pull-t");if(hp&&NOTES[0])hp.textContent=NOTES[0].titulo;
 }
 addEventListener("hashchange",function(){
+ if(window.JR_NOTA&&location.hash&&location.pathname!==raiz())history.replaceState(null,"",raiz()+location.hash);
  var h=parseHash();
  if(view==="nota"&&h.path.indexOf("nota-")===0&&queue.indexOf(h.path.slice(5))>-1){goTo(h.path.slice(5));return}
  route();

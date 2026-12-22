@@ -1,6 +1,6 @@
 // Genera, a partir de las notas publicadas en Supabase, lo que el sitio (hash-routed) no puede dar solo:
-//   n/<id>/index.html  página liviana con título, resumen e imagen para la vista previa al compartir (WhatsApp, X, etc.) y para buscadores.
-//                      Quien la abre en un navegador pasa enseguida a la lectura normal (#nota-<id>); la interfaz no cambia.
+//   n/<id>/index.html  la dirección propia de cada nota: el sitio completo abierto en esa nota, con título, resumen, imagen
+//                      y texto para buscadores y vistas previas (WhatsApp, X, etc.). No redirige.
 //   sitemap.xml, feed.xml (RSS) y robots.txt.
 // Sin dependencias: solo Node 18+. Lee la URL y la clave PÚBLICAS de config.js (las mismas que usa el sitio).
 // Uso: node scripts/generar.mjs   (variables opcionales: SITE_URL, OUT, REST_URL, REST_KEY)
@@ -72,41 +72,42 @@ function cuerpoHTML(t) {
 const fechaLarga = (iso) => { try { return new Date(iso).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch { return ""; } };
 const imagenDe = (n) => (n.portada_img && /^https:\/\//.test(n.portada_img)) ? n.portada_img : SITE + "assets/img/og.png";
 
+// La página de cada nota es el sitio completo (index.html) con los datos de esa nota en el <head> y su texto ya escrito.
+// No redirige: la app abre la nota en esa misma dirección, y los buscadores leen el texto aunque no ejecuten JavaScript.
+const APP = fs.readFileSync("index.html", "utf8");
+const BASE = new URL(SITE).pathname;
+function cambiar(html, re, por) {
+  if (!re.test(html)) throw new Error(`index.html cambió y ya no se encuentra ${re}`);
+  return html.replace(re, () => por);
+}
 function pagina(n) {
   const url = `${SITE}n/${n.id}/`, desc = recorte(n.resumen || n.cuerpo, 200), img = imagenDe(n);
   const quien = n.autor ? n.autor : "Anónimo";
-  return `<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(n.titulo)} · Junto</title>
-<meta name="description" content="${esc(desc)}">
+  let h = APP;
+  h = cambiar(h, /<meta charset="utf-8">/, `<meta charset="utf-8">
+<base href="${esc(BASE)}">
+<script>window.JR_NOTA=${JSON.stringify(n.id)};</script>`);
+  h = cambiar(h, /<title>[^<]*<\/title>/, `<title>${esc(n.titulo)} · Junto</title>
 <link rel="canonical" href="${esc(url)}">
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="${esc(NOMBRE)}">
-<meta property="og:locale" content="es_AR">
-<meta property="og:title" content="${esc(n.titulo)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${esc(url)}">
-<meta property="og:image" content="${esc(img)}">
-${n.publicada_en ? `<meta property="article:published_time" content="${esc(n.publicada_en)}">\n` : ""}<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(n.titulo)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(img)}">
-<link rel="alternate" type="application/rss+xml" title="${esc(NOMBRE)}" href="${esc(SITE)}feed.xml">
-<script>location.replace(${JSON.stringify(SITE + "#nota-" + n.id)});</script>
-<style>body{margin:0;padding:2rem 1rem;background:#f2f0e7;color:#2a1f17;font:19px/1.7 Georgia,serif}article{max-width:42rem;margin:0 auto}h1{font-weight:400;line-height:1.1}a{color:#8a3d2b}img{max-width:100%;height:auto}</style>
-</head>
-<body>
-<article>
-<h1>${esc(n.titulo)}</h1>
-<p><small>${esc(quien)}${n.publicada_en ? " · " + esc(fechaLarga(n.publicada_en)) : ""} · <a href="${esc(SITE)}#nota-${esc(n.id)}">Leer en Junto</a></small></p>
+${n.publicada_en ? `<meta property="article:published_time" content="${esc(n.publicada_en)}">` : ""}`);
+  h = cambiar(h, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`);
+  h = cambiar(h, /<meta property="og:type" content="[^"]*">/, `<meta property="og:type" content="article">
+<meta property="og:url" content="${esc(url)}">`);
+  h = cambiar(h, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(n.titulo)}">`);
+  h = cambiar(h, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`);
+  h = cambiar(h, /<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(img)}">`);
+  // el resto de las pantallas arranca oculto: en esta dirección el contenido es la nota
+  h = cambiar(h, /<section id="v-portada" data-view="portada">/, `<section id="v-portada" data-view="portada" hidden>`);
+  h = cambiar(h, /<main id="contenido" tabindex="-1">/, `<main id="contenido" tabindex="-1">
+<article id="ssr" class="page-wrap">
+<h1 class="page-title">${esc(n.titulo)}</h1>
+<p>${esc(quien)}${n.publicada_en ? " · " + esc(fechaLarga(n.publicada_en)) : ""}</p>
 ${n.resumen ? `<p><em>${esc(n.resumen)}</em></p>\n` : ""}${cuerpoHTML(n.cuerpo)}
-</article>
-</body>
-</html>
-`;
+</article>`);
+  return h;
 }
 
 // ---- escribir
