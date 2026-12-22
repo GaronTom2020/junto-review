@@ -4,7 +4,7 @@
    Lo carga app.js solo cuando el equipo pide «Editar esta página». Sin dependencias. */
 (function(){
 "use strict";
-var O=null,cv=null,sec=null,selBand=null,selEl=null,sel=null,hist=[],fut=[],last="",dirty=false,preview=false,frame=null,guides=null,box=null,clipb=null,editId=null,addOpen=false,idxOpen=false,drag=null,lastTap={id:"",t:0};
+var O=null,cv=null,sec=null,selBand=null,selEl=null,sel=null,hist=[],fut=[],last="",dirty=false,preview=false,frame=null,guides=null,box=null,clipb=null,editId=null,addOpen=false,idxOpen=false,drag=null,lastTap={id:"",t:0},selNote=null;
 var DECOS=["arcos-marca","hebras-esquina-tinta","hebras-tinta","hebras-papel","hemiciclo-secretarias","sello-tinta","sello-papel","comillas-cuero","comillas-papel","icono-agenda-tinta","icono-analisis-tinta","icono-ciencia-politica-tinta","icono-contacto-tinta","icono-debate-tinta","icono-equipo-tinta","icono-inscripciones-tinta","icono-lecturas-tinta","icono-votacion-tinta"];
 var COLS=["papel","papel2","salvia","musgo","nogal","cuero","lacre","ocre","mar"];
 var CNAME={papel:"Papel",papel2:"Papel alto",salvia:"Salvia",musgo:"Musgo",nogal:"Nogal",cuero:"Cuero",lacre:"Lacre",ocre:"Ocre",mar:"Verde mar"};
@@ -46,7 +46,12 @@ function redraw(){
  frame=document.createElement("div");frame.className="cv-sel";frame.hidden=true;
  frame.innerHTML=["nw","n","ne","e","se","s","sw","w"].map(function(h){return '<i data-h="'+h+'" class="h h-'+h+'"></i>'}).join("")+'<i data-h="rot" class="h h-rot" title="Girar"></i><b class="cv-deg" hidden></b>';
  guides=document.createElement("div");guides.className="cv-guides";
- markBand();markEl();syncFrame();
+ markBand();markEl();markNote();syncFrame();
+}
+function markNote(){
+ if(!sec)return;
+ [].forEach.call(sec.querySelectorAll(".note-sel"),function(x){x.classList.remove("note-sel")});
+ if(selNote){var a=sec.querySelector('.band-sec[data-band="'+selNote.band+'"] a[href="#nota-'+selNote.id+'"]');if(a)a.classList.add("note-sel");else selNote=null}
 }
 function markBand(){
  if(!sec)return;
@@ -73,6 +78,7 @@ function syncFrame(){
 }
 function select(id,bandId){
  if(editId)endText();
+ if(id)selNote=null;
  sel=id;
  if(id){var f=find(id);selBand=f?f.b.id:selBand}
  else if(bandId!==undefined)selBand=bandId;
@@ -109,6 +115,18 @@ function addBand(kind){
  var b=O.band(kind==="sec"?{k:"sec",t:"Nueva sección",e:"mosaico",max:4}:{k:"lienzo",h:50,items:[]},O.page),i=selBand?bandIndex(selBand)+1:cv.bands.length;
  cv.bands.splice(i,0,b);selBand=b.id;sel=null;commit();redraw();
  var z=sec.querySelector('[data-band="'+b.id+'"].cv-zone,[data-band="'+b.id+'"].band-sec');if(z&&z.scrollIntoView)z.scrollIntoView({block:"center",behavior:"smooth"});
+}
+/* soltar una nota de su sección: queda como sticker en el mismo lugar de la página */
+function dropNote(){
+ if(!selNote)return;var sb=bandById(selNote.band),a=sec.querySelector('.band-sec[data-band="'+selNote.band+'"] a[href="#nota-'+selNote.id+'"]');
+ if(!sb||sb.k!=="sec"||!a)return;
+ var bx=boxOf("stk");if(!bx){redraw();bx=boxOf("stk")}if(!bx)return;
+ var L=bx.getBoundingClientRect(),r=a.getBoundingClientRect(),u=L.width/100;
+ var ids=secIds(sb.id).filter(function(x){return x!==selNote.id});
+ if(sb.e!=="texto"){sb.modo="manual";sb.ids=ids}
+ var it=O.item({id:uid(),k:"nota",nid:selNote.id,m:"arriba",x:round((r.left-L.left)/u,2),y:round(Math.max(0,(r.top-L.top)/u),2),w:round(Math.max(10,r.width/u),2),h:round(Math.max(8,r.height/u),2),r:0,o:1});
+ stkBand().items.push(it);selNote=null;
+ O.fillSec(sb,null,true);commit();redraw();select(it.id);
 }
 function dupBand(){
  var b=curBand();if(!b||b.k==="nat")return;
@@ -295,6 +313,11 @@ function onClick(e){
   else{selBand=id;sel=null;idxOpen=false;selEl=null;markBand();syncFrame();renderBar()}
   e.preventDefault();return;
  }
+ var na=t.closest&&t.closest('.band-sec a[href^="#nota-"]');
+ if(na&&!(t.closest&&t.closest(".cv"))){
+  var nb=na.closest(".band-sec").dataset.band;selNote={id:na.getAttribute("href").slice(6),band:nb};selBand=nb;sel=null;selEl=null;idxOpen=false;
+  markBand();markNote();syncFrame();renderBar();e.preventDefault();return;
+ }
  if(t.closest&&t.closest(".cv")){if(t.closest("a"))e.preventDefault();return}
  var child=t;while(child&&child.parentNode!==sec)child=child.parentNode;
  if(!child||child.classList.contains("cv-zone")||child.classList.contains("bnd-strip"))return;
@@ -445,6 +468,7 @@ function renderBar(){
   if(it)h+='<div class="ab-row ab-ctx">'+ctxHTML(it)+'</div>';
   else if(bd){
    if(bd.k==="nat"&&selEl!=null){var ce=elText();if(ce){var off=(bd.hd||[]).indexOf(selEl)>=0,mvd=bd.mv&&bd.mv[String(selEl)],txt=O.page!=="portada"&&!ce.querySelector("a,button,input,select,textarea,svg,img,form");h+='<div class="ab-row ab-ctx"><span class="lbl">Elegido: «'+esc(ce.textContent.trim().slice(0,40))+'»</span><span class="ab-hint">Arrastralo para moverlo dentro de la banda (o usá las flechas).</span>'+(mvd?'<button type="button" class="b" data-a="elpos">Volver a su lugar</button>':'')+(txt?'<button type="button" class="b" data-a="eltext">Editar texto</button><button type="button" class="b" data-a="elhide">'+(off?'Mostrar':'Quitar')+' este texto</button>'+((bd.hd&&bd.hd.length)||(bd.tx&&Object.keys(bd.tx).length)?'<button type="button" class="b" data-a="elrestore">Restaurar textos originales</button>':''):'')+'</div>'}}
+   if(selNote&&selNote.band===bd.id){var nn=O.byId(selNote.id);h+='<div class="ab-row ab-ctx"><span class="lbl">Nota elegida: «'+esc(nn?nn.titulo.slice(0,50):selNote.id)+'»</span><button type="button" class="b" data-a="drop">Soltar nota</button><span class="ab-hint">La saca de la sección y la deja como sticker, para moverla donde quieras.</span></div>'}
    h+='<div class="ab-row ab-ctx"><span class="lbl">Banda: '+esc(bd.k==="lienzo"?"lienzo libre":(bd.k==="sec"?"sección automática":O.natLabel(bd.n)))+'</span>'+bandCtx(bd)+'</div>';if(bd.k==="nat"&&bd.n==="indice"&&idxOpen)h+=idxPanel(bd)}
   else h+='<p class="ab-hint">La página es una pila de bandas. Tocá el nombre de una banda para moverla, ocultarla o configurarla; tocá un elemento de un lienzo para editarlo: se arrastra, se estira desde las manijas y se gira con la de arriba. Doble toque en un texto para escribir.</p>';
  }
@@ -522,6 +546,7 @@ function onBarClick(e){
  else if(a==="bnew")addBand();else if(a==="bsec")addBand("sec");
  else if(a==="undo")undo();else if(a==="redo")redo();
  else if(a==="prev"){preview=!preview;if(preview)select(null);sec.classList.toggle("cv-preview",preview);[].forEach.call(sec.querySelectorAll(".cv"),function(x){x.classList.toggle("preview",preview)});syncFrame();renderBar()}
+ else if(a==="drop")dropNote();
  else if(a==="dup")dup();else if(a==="del")del();
  else if(a==="front"||a==="back"||a==="up"||a==="down")order(a);
  else if(a==="text"){var it=cur();if(it)startText(it.id)}
