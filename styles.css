@@ -1461,7 +1461,7 @@ body.editando .bandcol>.band-sec.free,body.editando .bandcol>.nat-wrap.free{curs
 .tono-papel{--tbg:#f2f0e7}
 .tono-papel2{--tbg:#e8e5d8;--papel2:#f2f0e7}
 .tono-salvia{--tbg:#b4c8a8;--papel2:#e8e5d8;--muted:#3d3228;--linea:#7d9273;--lacre:#6e2f20;--ocre:#553b12;--mar:#264338}
-.tono-nogal{--tbg:#2a1f17}.tono-musgo{--tbg:#3f5a3a}.tono-cuero{--tbg:#5b3a26}.tono-lacre{--tbg:#8a3d2b}.tono-ocre{--tbg:#7a561c}.tono-mar{--tbg:#355b4e}
+.tono-nogal{--tbg:#2a1f17}.tono-musgo{--tbg:#3f5a3a}.tono-cuero{--tbg:#5b3a26}.tono-lacre{--tbg:#8a3d2b}.tono-ocre{--tbg:#6f4e19}.tono-mar{--tbg:#355b4e}
 .tono-dark{--nogal:#f2f0e7;--cuero:#e8e5d8;--muted:#e4e0d0;--linea:rgba(242,240,231,.3);--papel2:color-mix(in srgb,var(--tbg) 80%,#000);--lacre:#f2c2b2;--ocre:#eccd96;--mar:#c2e0d3}
 .tono-dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f0e7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
 .tono .hero,.tono .call,.tono .subscribe{background-color:var(--tbg);color:var(--nogal)}
@@ -1475,3 +1475,12 @@ body.editando .bandcol>.band-sec.free,body.editando .bandcol>.nat-wrap.free{curs
 .tono-dark .cv{color:#f2f0e7}
 .tono-dark .cv .ci.tint{color:#2a1f17}
 .tono-dark input::placeholder,.tono-dark textarea::placeholder{color:var(--muted);opacity:.85}
+/* color de las tarjetas: cada una arranca de los colores del manual (aunque la banda sea oscura) y aplica el suyo */
+.ct.ct{--nogal:#2a1f17;--cuero:#5b3a26;--muted:#4a3c30;--linea:#CFC8B6;--lacre:#8a3d2b;--ocre:#8a6222;--mar:#3f6b5c;--papel:var(--tbg);--papel2:var(--tbg);background:var(--tbg);color:var(--nogal)}
+.ct.ct.tono-salvia{--muted:#3d3228;--linea:#7d9273;--lacre:#6e2f20;--ocre:#553b12;--mar:#264338}
+.ct.ct.tono-dark{--nogal:#f2f0e7;--cuero:#e8e5d8;--muted:#e4e0d0;--linea:rgba(242,240,231,.3);--lacre:#f2c2b2;--ocre:#eccd96;--mar:#c2e0d3}
+li.ct{padding-left:var(--s4);margin-bottom:var(--s2)}
+.ct.ct.cover{background:var(--musgo)}
+.tile.ct.cover .t-body{background:var(--tbg);color:var(--nogal)}
+.tile.ct.cover .line-p{color:var(--lacre)}.tile.ct.cover .line-a{color:var(--mar)}
+.tile.ct.cover .lvname,.tile.ct.cover .row-meta,.tile.ct.cover .t-dek{color:var(--muted)}
