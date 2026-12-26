@@ -1632,3 +1632,5 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  #doc .b-body .fnref a{color:#8a3d2b}
  #doc .b-body .d-link{text-align:left;overflow-wrap:anywhere}
 }
+
+.check a,.count a{color:var(--lacre);text-underline-offset:.2em}
