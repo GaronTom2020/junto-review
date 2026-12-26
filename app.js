@@ -1047,7 +1047,7 @@ function docHTML(n){
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">'+
   '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: <em>Junto</em>'+fuente.slice(5)+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
-  '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de alumnos de la Universidad del CEMA creada en los términos del artículo 45° de su Estatuto Académico. Las posturas aquí expresadas pertenecen a quienes firman y no reflejan necesariamente las de la Comisión Directiva del Círculo, la revista o UCEMA.</p>'+
+  '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de alumnos de la Universidad del CEMA creada en los términos del artículo 45° de su Estatuto Académico. Las posturas aquí expresadas pertenecen a quienes firman y no reflejan necesariamente las de la Comisión Directiva del Círculo, la revista o la Universidad del CEMA.</p>'+
   '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones, disponibles en <a href="https://www.juntoucema.com.ar">https://www.juntoucema.com.ar</a>. Publicado bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p>'+
   '</section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
