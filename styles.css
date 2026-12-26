@@ -1612,9 +1612,8 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  .d-data{border-top:.5mm solid #000;border-bottom:.5mm solid #000;padding:6mm 0 3mm;font-size:12pt;line-height:1.3;color:#000}
  .d-data p{margin:0 0 3.5mm;overflow-wrap:anywhere}
  .d-about{margin:5mm 0 0;font-size:9pt;line-height:1.3;color:#000}
- .d-foot{margin-top:auto;display:flex;align-items:center;gap:4mm;font-size:9pt;line-height:1.3;color:#000}
- .d-foot img{width:auto;height:22mm;flex:none}
- .d-foot p{margin:0}
+ .d-data .d-title{font:400 24pt/1.15 "Libre Caslon Display",Georgia,serif;margin-bottom:6mm;text-wrap:balance}
+ #doc .d-cover a{color:#8a3d2b;text-decoration:underline;text-underline-offset:.15em}
  #doc .d-art{break-after:auto}
  #doc .d-art .b-title{margin:0 0 3mm}
  #doc .d-art{page:doc}

@@ -1046,10 +1046,10 @@ function docHTML(n){
  var fuente="Junto"+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">'+
-  '<div class="d-data"><p>'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: <em>Junto</em>'+fuente.slice(5)+'</p><p>Publicado por: Círculo de Ciencias Políticas UCEMA</p><p>'+esc(n.linea)+', modalidad de revisión elegida: '+LV[n.nivel]+(n.rda?' (texto conservado por quien lo escribió, RDA)':'')+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
+  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: <em>Junto</em>'+fuente.slice(5)+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
   '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, una asociación de extensión y opinión de alumnos de la Universidad del CEMA (art. 45° del Estatuto Académico). Las posturas aquí expresadas son de quienes firman y no necesariamente las de la Comisión Directiva del Círculo, las de la revista ni las de UCEMA.</p>'+
-  '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones disponibles en <a href="https://www.juntoucema.com.ar">www.juntoucema.com.ar</a>. Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p>'+
-  '<div class="d-foot"><img src="assets/img/j-tinta.webp" alt=""><p>El <em>Círculo de Ciencias Políticas UCEMA</em> publica <em>Junto</em> en <em>www.juntoucema.com.ar</em></p></div>'+
+  '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones disponibles en <a href="https://www.juntoucema.com.ar">https://www.juntoucema.com.ar</a></p>'+
+  '<p class="d-about">Licencia CC BY-NC-ND 4.0: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es</a></p>'+
   '</section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
   (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
