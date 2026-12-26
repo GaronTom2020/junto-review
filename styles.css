@@ -1632,3 +1632,6 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
 }
 
 .check a,.count a{color:var(--lacre);text-underline-offset:.2em}
+.shr-menu a{display:flex;align-items:center;min-height:2.75rem;padding:0 1rem;color:var(--nogal);font:700 .875rem/1.2 var(--f-ui);text-decoration:none}
+.shr-menu>:not(:first-child){border-top:1px solid var(--linea)}
+.shr-menu a:hover{background:var(--papel2)}
