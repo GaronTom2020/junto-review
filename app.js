@@ -692,7 +692,7 @@ function bodyHTML(n,book,edit){
  try{
   var html=bl.map(function(b){
    if(b.t==="fd")return "";
-   if(b.t==="h"){var hl=b.l||1;return '<h'+(hl+1)+' class="'+(book?"b-":"")+(hl===1?"sub":"sub"+hl)+'">'+esc(b.x)+'</h'+(hl+1)+'>'}
+   if(b.t==="h"){var hl=b.l||1;return '<h'+(hl+1)+' class="'+(book?"b-":"")+(hl===1?"sub":"sub"+hl)+'">'+esc(b.x.replace(/^\*+|\*+$/g,""))+'</h'+(hl+1)+'>'}
    if(b.t==="q"){
     if(edit)return '<blockquote class="pull"><p>'+inline(b.x,true)+'</p></blockquote>';
     return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+inline(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+inline(b.x)+'</p></blockquote>';
@@ -1053,8 +1053,13 @@ function docHTML(n){
   '<div class="d-foot"><img src="assets/img/circulo-tinta.webp" alt=""><p>Documento generado el '+esc(new Date().toLocaleString("es-AR",{dateStyle:"long",timeStyle:"short"}))+'</p></div></section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+' · '+fecha+'</p></header>'+
   (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt=""></figure>':'')+
-  (f.resumen?'<div class="b-sum"><p class="lbl">Resumen</p><p>'+esc(f.resumen)+'</p></div>':'')+
+  (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
   '<div class="b-body">'+body+'</div></section>';
+}
+function docPage(n){
+ var t="Recuperado el "+new Date().toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})+" de "+shareUrl(n.id);
+ var box='@top-right{content:counter(page);font:10pt Georgia,serif;color:#2a1f17}@bottom-left{content:"'+t.replace(/["\\]/g,"")+'";font:7.5pt Arial,sans-serif;color:#6B5A4B;white-space:nowrap}@bottom-right{content:none}';
+ var st=document.createElement("style");st.textContent="@page doc{"+box+"}@page doc:left{"+box+"}@page doc:right{"+box+"}";return st;
 }
 function articlePDF(n){
  toast("Preparando el PDF…");
@@ -1068,7 +1073,12 @@ function articlePDF(n){
    u=u.replace("https://www.youtube-nocookie.com/embed/","https://youtu.be/").replace("https://player.vimeo.com/video/","https://vimeo.com/");
    q.className="d-link";q.textContent=(tw?"Publicación de X: ":"Video: ")+u;v.parentNode.replaceChild(q,v);
   });
-  var box=document.createElement("div");box.id="doc";box.appendChild(t.content);document.body.appendChild(box);
+  /* notas al pie y referencias a ecuaciones: enlaces dentro del propio documento (con <base>, "#…" solo saldría a la web) */
+  var aqui=location.href.split("#")[0];
+  [].forEach.call(t.content.querySelectorAll('a[href^="#"]'),function(a){a.setAttribute("href",aqui+a.getAttribute("href"))});
+  /* la bibliografía va sin justificar, para que las direcciones largas no abran huecos */
+  var enRefs=false;[].forEach.call(t.content.querySelectorAll(".b-body>*"),function(el){if(/^H\d$/.test(el.tagName))enRefs=/referencias|bibliograf/i.test(el.textContent);else if(enRefs&&el.tagName!=="SECTION")el.classList.add("d-ref")});
+  var box=document.createElement("div");box.id="doc";box.appendChild(docPage(n));box.appendChild(t.content);document.body.appendChild(box);
   hydrate(box);html.classList.add("doc-print");
   var waits=[].map.call(box.querySelectorAll("img"),function(im){return im.complete?null:new Promise(function(r){im.onload=im.onerror=r})});
   if(box.querySelector(".jr-math"))waits.push(loadKatex().then(renderMath,function(){}));

@@ -1621,6 +1621,18 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  .d-foot p{margin:0;overflow-wrap:anywhere}
  #doc .d-art{break-after:auto}
  #doc .d-art .b-title{margin:0 0 3mm}
- #doc .d-art .b-sum{margin:0 0 6mm}
+ #doc .d-art{page:doc}
+ #doc .d-art .cover-img{margin:0 0 6mm}
+ #doc .d-art .cover-img img{display:block;margin:0 auto;width:auto!important;max-width:100%!important;max-height:55mm!important}
+ #doc .d-abs{break-inside:avoid;margin:0 9mm 8mm;padding:3mm 0 4mm;border-top:.3mm solid #2a1f17;border-bottom:.3mm solid #2a1f17;font:9.5pt/1.5 Georgia,"Times New Roman",serif}
+ #doc .d-abs h2{margin:0 0 2mm;text-align:center;font:700 8.5pt/1.4 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
+ #doc .d-abs p{margin:0;text-align:justify;hyphens:auto}
+ #doc .d-abs .d-kw{margin-top:2.5mm;text-align:left}
+ /* figuras: a lo ancho de la hoja (dos por hoja) y con marco, para que el fondo blanco del gráfico no se pierda */
+ #doc .b-body .fig{column-span:all;width:auto!important;margin:4mm 0}
+ #doc .b-body .fig img{display:block;margin:0 auto;width:auto!important;max-width:120mm!important;max-height:108mm!important;border:.3mm solid #6B5A4B;padding:1.5mm;box-sizing:border-box}
+ #doc .b-body p.d-ref{text-align:left;overflow-wrap:anywhere}
+ #doc .b-body .fnotes .fnback{display:inline}
+ #doc .b-body .fnref a{color:#8a3d2b}
  #doc .b-body .d-link{text-align:left;overflow-wrap:anywhere}
 }
