@@ -1593,3 +1593,32 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
 .lienzo-bar details[open]>summary::before{content:"−"}
 .lienzo-bar details>.ab-row{padding-top:.3rem}
 .adminbar.lienzo-bar{max-height:42vh}
+
+/* ---------- Compartir: enlace o PDF ---------- */
+.shr{position:relative;display:inline-flex}
+.shr-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:40;display:grid;min-width:13rem;background:var(--papel);border:1.5px solid var(--nogal);border-radius:2px}
+.shr-menu[hidden]{display:none}
+.shr-menu button{min-height:2.75rem;padding:0 1rem;background:none;border:0;text-align:left;color:var(--nogal);font:700 .875rem/1.2 var(--f-ui);cursor:pointer}
+.shr-menu button+button{border-top:1px solid var(--linea)}
+.shr-menu button:hover{background:var(--papel2)}
+#doc{display:none}
+@media print{
+ html.doc-print,html.doc-print body{background:#fff!important}
+ html.doc-print body>*:not(#doc){display:none!important}
+ html.doc-print #doc{display:block!important;color:#2a1f17}
+ .d-cover{display:flex;flex-direction:column;height:240mm;break-after:page;font:11pt/1.5 Georgia,"Times New Roman",serif}
+ .d-logo{width:46mm;height:auto;align-self:flex-start;margin-bottom:8mm}
+ .d-data{border-top:.4mm solid #2a1f17;border-bottom:.4mm solid #2a1f17;padding:5mm 0}
+ .d-data p{margin:0 0 2.5mm;overflow-wrap:anywhere}
+ .d-data .d-title{font-size:15pt;line-height:1.3}
+ .d-about{margin:5mm 0 0;font-size:9pt}
+ .d-cite{margin-top:5mm;font-size:9.5pt;overflow-wrap:anywhere}
+ .d-cite p{margin:0 0 1.5mm}
+ .d-foot{margin-top:auto;display:flex;align-items:center;gap:5mm;font-size:8pt}
+ .d-foot img{width:18mm;height:auto;flex:none}
+ .d-foot p{margin:0;overflow-wrap:anywhere}
+ #doc .d-art{break-after:auto}
+ #doc .d-art .b-title{margin:0 0 3mm}
+ #doc .d-art .b-sum{margin:0 0 6mm}
+ #doc .b-body .d-link{text-align:left;overflow-wrap:anywhere}
+}
