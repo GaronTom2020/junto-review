@@ -307,8 +307,8 @@ function cardCls(c){return CV_COLS.indexOf(c)<0?"":"ct tono-"+c+(/^(papel|papel2
 function cardPaint(h,c){var k=cardCls(c);return k?h.replace(/class="tile /g,'class="tile '+k+' ').replace(/<li( |>)/g,'<li class="'+k+'"$1'):h}
 function secHTML(sec,edit){
  var items=(sec.ids||[]).map(byId).filter(Boolean),e=sec.e,b="",o={img:sec.img,dek:sec.dek,fe:sec.fe},st=(sec.c?"--cols:"+(+sec.c)+";":"");
- if(e==="texto")b='<p class="sec-text" data-rt="x">'+fmt(sec.x||(edit?"Doble clic para escribir":""))+'</p>';
- else if(e==="etiquetas"){var ch=(sec.chips||[]).filter(function(c){return c.v&&(c.l||c.v)});b=ch.length?'<nav class="tagrow" aria-label="Etiquetas">'+ch.map(function(c){return '<a class="tagchip" href="'+chipHref(c)+'">'+fmt(c.l||c.v)+'</a>'}).join("")+'</nav>':(edit?'<p class="note">Sumá etiquetas desde la barra de abajo: nombre y condición.</p>':'')}
+ if(e==="texto")b='<p class="sec-text" data-rt="x">'+fmtRich(sec.x||(edit?"Doble clic para escribir":""))+'</p>';
+ else if(e==="etiquetas"){var ch=(sec.chips||[]).filter(function(c){return c.v&&(c.l||c.v)});b=ch.length?'<nav class="tagrow" aria-label="Etiquetas">'+ch.map(function(c){return '<a class="tagchip" href="'+chipHref(c)+'">'+fmtRich(c.l||c.v)+'</a>'}).join("")+'</nav>':(edit?'<p class="note">Sumá etiquetas desde la barra de abajo: nombre y condición.</p>':'')}
  else if(e==="mosaico")b='<div class="mosaic" style="'+st+'">'+items.map(function(n,i){var big=i===0&&items.length>=3&&!sec.c;return tileHTML(n,big,o)}).join("")+'</div>';
  else if(e==="grilla")b='<div class="mosaic even" style="'+st+'">'+items.map(function(n){return tileHTML(n,false,o)}).join("")+'</div>';
  else if(e==="destacada")b='<div class="feat">'+items.map(function(n){return tileHTML(n,true,o)}).join("")+'</div>';
@@ -318,11 +318,11 @@ function secHTML(sec,edit){
  else b='<ol class="list">'+items.map(function(n,i){return rowHTML(n,i,sec.fe?RF_DEFAULT.concat("fecha"):null)}).join("")+'</ol>';
 
  if(e==="etiquetas"&&!b&&!edit)return "";
- if(e!=="texto"&&e!=="etiquetas"&&!items.length)return edit?'<section class="sec" aria-label="Sección vacía"><div class="sec-h"><h2 data-rt="t">'+fmt(sec.t||"Sección")+'</h2></div><p class="note">Ninguna nota cumple estas condiciones.</p></section>':"";
+ if(e!=="texto"&&e!=="etiquetas"&&!items.length)return edit?'<section class="sec" aria-label="Sección vacía"><div class="sec-h"><h2 data-rt="t">'+fmtRich(sec.t||"Sección")+'</h2></div><p class="note">Ninguna nota cumple estas condiciones.</p></section>':"";
  b=cardPaint(b,sec.cc);
  var cl=(sec.tp?" tp-"+sec.tp:"")+(sec.ta?" ta-"+sec.ta:"")+(sec.fz?" fz-"+sec.fz:"")+(sec.fn?" fn-"+sec.fn:"")+(sec.al?" al-"+sec.al:"")+(sec.va?" va-"+sec.va:"");
  var thv=sec.va==="free"&&sec.th?' style="--thx:'+sec.th.x+';--thy:'+sec.th.y+'"':'';
- return '<section class="sec sec-'+e+cl+' tam-'+(sec.tam||"m")+(sec.t?"":" sin-t")+'" aria-label="'+esc(plain(sec.t)||"Sección")+'">'+(sec.t?'<div class="sec-h"'+thv+'><h2 data-rt="t">'+fmt(sec.t)+'</h2></div>':'')+b+'</section>';
+ return '<section class="sec sec-'+e+cl+' tam-'+(sec.tam||"m")+(sec.t?"":" sin-t")+'" aria-label="'+esc(plain(sec.t)||"Sección")+'">'+(sec.t?'<div class="sec-h"'+thv+'><h2 data-rt="t">'+fmtRich(sec.t)+'</h2></div>':'')+b+'</section>';
 }
 function renderSecs(){
  var host=$("#secs");if(host){host.hidden=true;host.innerHTML=""}
@@ -657,8 +657,11 @@ function tblCells(l){
  if(cur.trim()!==""||!out.length)out.push(cur.trim());
  return out;
 }
+/* el error anterior dejó guardados textos con entidades repetidas (&amp;amp;#39;): se vuelven a leer como el signo */
+var ENT={"quot":'"',"#39":"'","amp":"&","lt":"<","gt":">"};
+function desEsc(t){return String(t).replace(/&(?:amp;)*(quot|#39|amp|lt|gt);/g,function(m,k){return ENT[k]})}
 function parseBody(t){
- return String(t).replace(/\r/g,"").split(/\n{2,}/).map(function(c){return c.trim()}).filter(Boolean).map(function(c){
+ return desEsc(t).replace(/\r/g,"").split(/\n{2,}/).map(function(c){return c.trim()}).filter(Boolean).map(function(c){
   var m;
   if((m=/^(#{2,5}) ([\s\S]+)$/.exec(c)))return {t:"h",l:m[1].length-1,x:m[2].replace(/\s*\n\s*/g," ").trim()};
   if(/^> /.test(c))return {t:"q",x:c.replace(/^> ?/gm,"").replace(/\n/g," ").trim()};
@@ -855,6 +858,20 @@ document.addEventListener("click",function(e){
  if(k==="up")ids.splice(Math.max(0,ix-1),0,it);else if(k==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
  b.disabled=true;JRX.adminReorder(ids).then(function(){location.reload()},function(){b.disabled=false;b.textContent="No se pudo mover"});
 });
+/* "Denise Cabaud" → "Cabaud, D."; si ya viene "Apellido, Nombre" se respeta el apellido */
+function apellidoN(a){
+ var ini=function(x){return x.split(/[\s-]+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+"."}).join(" ")};
+ var c=a.indexOf(",");if(c>0)return a.slice(0,c).trim()+", "+ini(a.slice(c+1));
+ var w=a.trim().split(/\s+/);if(w.length<2)return a.trim();
+ var k=w.length-1;while(k>1&&/^(de|del|la|las|los|van|von|da|di|y)$/i.test(w[k-1])){k-=/^y$/i.test(w[k-1])?2:1}
+ k=Math.max(1,k);
+ return w.slice(k).join(" ")+", "+ini(w.slice(0,k).join(" "));
+}
+function citaHTML(n,vol,num){
+ var d=n.pub?new Date(n.pub):null,anio=d&&!isNaN(d)?String(d.getFullYear()):ph("[AÑO]");
+ var t=String(n.titulo).trim(),rev=ph("[NOMBRE DE LA REVISTA]")+(vol?", "+esc(vol)+"("+esc(num)+")":"");
+ return (n.autor?(n.autor.charAt(0)==="["?ph("[APELLIDO, N.]"):esc(apellidoN(n.autor))):"Anónimo.")+" ("+anio+"). "+esc(t)+(/[.?!]$/.test(t)?" ":". ")+rev+". "+(n.real?esc(shareUrl(n.id)):ph("[ENLACE]"));
+}
 function articleHTML(n,idx,prev){
  var chain="";
  if(idx>0){var sh=n.tags.filter(function(t){return prev.tags.indexOf(t)>-1})[0];chain='<div class="chain">'+(READ[n.id]&&!READ[prev.id]?"Ya leíste todo lo nuevo · Lo que sigue lo leíste antes":"Siguiente nota · "+(sh?"Porque leíste sobre "+esc(sh):"Más de "+n.linea.toLowerCase()))+'</div>'}
@@ -868,7 +885,7 @@ function articleHTML(n,idx,prev){
  (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt="" loading="eager"></figure>':'')+
  '<div class="dek"><p class="lbl">Resumen'+(n.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(f.resumen)+'</p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return '<li><a class="tagchip" href="#portada?tema='+encodeURIComponent(t)+'">'+esc(t)+'</a></li>'}).join("")+'</ul></div>'+
  '<div class="body">'+bodyHTML(n,false)+'</div>'+
- '<aside class="cite" aria-label="Cómo citar"><p class="lbl">Cómo citar</p><p id="c-'+n.id+'">'+(n.autor?ph("[APELLIDO, N.]"):"Anónimo")+' ('+ph("[AÑO]")+'). '+esc(n.titulo)+'. '+ph("[NOMBRE DE LA REVISTA]")+', '+ph("[VOL.]")+'('+ph("[N.º]")+'). '+ph("[ENLACE]")+'</p><button class="btn btn-line" type="button" data-copy="c-'+n.id+'">Copiar cita</button></aside></article>';
+ '<aside class="cite" aria-label="Cómo citar"><p class="lbl">Cómo citar</p><p id="c-'+n.id+'">'+citaHTML(n,(issueOf[n.id]||{}).vol,(issueOf[n.id]||{}).n)+'</p><button class="btn btn-line" type="button" data-copy="c-'+n.id+'">Copiar cita</button></aside></article>';
 }
 /* el texto de las notas se baja de a una (y la siguiente de antemano), no todas juntas al abrir el sitio */
 function bodyReady(n){return !n||!n.real||n._b===1||!JRX.noteBodies}
@@ -1199,7 +1216,7 @@ function okLink(u){return /^(https:\/\/[^\s"'<>]+|#[\w\/?=&%.-]+)$/.test(u||"")}
 function num(v,lo,hi){v=parseFloat(v);return isNaN(v)?null:Math.min(hi,Math.max(lo,v))}
 var CV_COLS=["papel","papel2","salvia","musgo","nogal","cuero","lacre","ocre","mar"];
 /* texto con formato: [b]negrita[/b], [i]bastardilla[/i] y [c=lacre]color[/c]; todo lo demás se escapa */
-function fmt(t){
+function fmtRich(t){
  var open=[],h=esc(t==null?"":t).replace(/\[(\/)?(b|i|c)(?:=([a-z0-9]+))?\]/g,function(m,end,k,col){
   if(end){if(open[open.length-1]!==k)return "";open.pop();return k==="c"?"</span>":"</"+k+">"}
   if(k==="c"){if(CV_COLS.indexOf(col)<0)return "";open.push(k);return '<span data-c="'+col+'" style="color:var(--'+col+')">'}
@@ -1428,7 +1445,7 @@ function dvMetric(l,m){
 }
 var DV_MET={promedio:"Minutos por nota (promedio)",notas:"Notas",autores:"Autores",minutos:"Minutos de lectura",lectores:"Lectores",likes:"Me gusta"};
 function dvHTML(it,edit){
- var l=dvNotes(it),h=it.t?'<span class="dv-h" data-rt="t">'+fmt(it.t)+'</span>':'';
+ var l=dvNotes(it),h=it.t?'<span class="dv-h" data-rt="t">'+fmtRich(it.t)+'</span>':'';
  if(it.v==="kpi")return h+'<span class="dv-kpi"'+(CV_COLS.indexOf(it.pal)>=0?' style="color:var(--'+it.pal+')"':'')+'>'+dvMetric(l,it.m).toLocaleString("es-AR")+'</span><span class="dv-kl">'+DV_MET[it.m]+'</span>';
  if(/^(barras|columnas|torta|dona|linea|tabla)$/.test(it.v))return h+dvChart(it,l);
  if(!l.length)return h+'<span class="dv-vacio">Ninguna nota cumple estos filtros.</span>';
@@ -1472,7 +1489,7 @@ function segVals(por){var a={};NOTES.forEach(function(n){dvDim(n,por).forEach(fu
 var SEG_NAME={linea:"Línea",autor:"Autoría",tema:"Tema",sello:"Sello"};
 function segHTML(it,edit){
  var cur=SL[it.por];
- return '<span class="dv-h" data-rt="t">'+(it.t?fmt(it.t):SEG_NAME[it.por])+'</span><span class="sg sg-'+it.st+'" role="group" aria-label="'+esc(SEG_NAME[it.por])+'">'+
+ return '<span class="dv-h" data-rt="t">'+(it.t?fmtRich(it.t):SEG_NAME[it.por])+'</span><span class="sg sg-'+it.st+'" role="group" aria-label="'+esc(SEG_NAME[it.por])+'">'+
   '<button type="button" class="sg-b" data-sl="'+it.por+'" data-v="" aria-pressed="'+(!cur)+'">Todos</button>'+
   segVals(it.por).map(function(v){return '<button type="button" class="sg-b" data-sl="'+it.por+'" data-v="'+esc(v[0])+'" aria-pressed="'+(cur===v[0])+'">'+esc(v[0])+' <i>'+v[1]+'</i></button>'}).join("")+'</span>';
 }
@@ -1502,12 +1519,12 @@ function cvItemHTML(it,edit){
   inner=wrap('<img src="'+esc(it.url)+'" alt="'+esc(it.alt)+'" draggable="false" loading="lazy" style="object-fit:'+it.fit+';object-position:'+it.fx+'% '+it.fy+'%;transform:scale('+it.zm+');transform-origin:'+it.fx+'% '+it.fy+'%">',it.link);
  }
  else if(it.k==="txt"){
-  inner=wrap('<span class="ct" data-tx data-rt="tx" style="text-align:'+it.al+';font-weight:'+it.fw+'">'+fmt(it.tx||(edit?"Escribí acá":""))+'</span>',it.link);
+  inner=wrap('<span class="ct" data-tx data-rt="tx" style="text-align:'+it.al+';font-weight:'+it.fw+'">'+fmtRich(it.tx||(edit?"Escribí acá":""))+'</span>',it.link);
  }
  else if(it.k==="lista"){
   var its=(it.ids||[]).map(bnote).filter(Boolean);
   if(!its.length&&!edit)return "";
-  inner='<span class="ci-in">'+(it.t?'<span class="cl-k" data-rt="t">'+fmt(it.t)+'</span>':'')+'<span class="cl-ol">'+(its.length?its.map(function(n){var h='<span class="cl-t">'+esc(n.titulo)+'</span><span class="cl-m">'+esc(n.linea)+' · '+n.min+' min</span>';return edit?'<span class="cl-i">'+h+'</span>':'<a class="cl-i" href="#nota-'+esc(n.id)+'">'+h+'</a>'}).join(""):'<span class="ci-vacia">Elegí las notas</span>')+'</span></span>';
+  inner='<span class="ci-in">'+(it.t?'<span class="cl-k" data-rt="t">'+fmtRich(it.t)+'</span>':'')+'<span class="cl-ol">'+(its.length?its.map(function(n){var h='<span class="cl-t">'+esc(n.titulo)+'</span><span class="cl-m">'+esc(n.linea)+' · '+n.min+' min</span>';return edit?'<span class="cl-i">'+h+'</span>':'<a class="cl-i" href="#nota-'+esc(n.id)+'">'+h+'</a>'}).join(""):'<span class="ci-vacia">Elegí las notas</span>')+'</span></span>';
  }
  else if(it.k==="datos"){DVREG[it.id]=it;inner='<span class="ci-in dv-in">'+dvHTML(it,edit)+'</span>'}
  else if(it.k==="seg"){DVREG[it.id]=it;inner='<span class="ci-in dv-in">'+segHTML(it,edit)+'</span>'}
@@ -1545,7 +1562,7 @@ function applyText(b,w,edit){
  cs.forEach(function(e,i){
   if(e.dataset.d0===undefined){e.dataset.d0=e.textContent;e.dataset.h0=e.innerHTML}
   var v=tx[String(i)];
-  if(v!=null&&v!==""){e.innerHTML=fmt(v);e.dataset.mod="1"}else if(e.dataset.mod){if(e.dataset.h0!==undefined)e.innerHTML=e.dataset.h0;else e.textContent=e.dataset.d0;delete e.dataset.mod}
+  if(v!=null&&v!==""){e.innerHTML=fmtRich(v);e.dataset.mod="1"}else if(e.dataset.mod){if(e.dataset.h0!==undefined)e.innerHTML=e.dataset.h0;else e.textContent=e.dataset.d0;delete e.dataset.mod}
   e.classList.toggle("el-off",hd.indexOf(i)>=0&&!edit);e.classList.toggle("el-dim",hd.indexOf(i)>=0&&!!edit);
  });
 }
@@ -1663,7 +1680,7 @@ function fillSec(b,el,edit){
 }
 /* tapa, convocatoria y suscripción: textos y nota elegidos por el equipo */
 var TAPA_OVR="";
-function natEl(e,val){if(!e)return;if(e.dataset.d0===undefined){e.dataset.d0=e.textContent;e.dataset.h0=e.innerHTML}if(val)e.innerHTML=fmt(val);else e.innerHTML=e.dataset.h0}
+function natEl(e,val){if(!e)return;if(e.dataset.d0===undefined){e.dataset.d0=e.textContent;e.dataset.h0=e.innerHTML}if(val)e.innerHTML=fmtRich(val);else e.innerHTML=e.dataset.h0}
 /* textos de las partes de la portada que se editan en el lugar: selector → campo de la banda */
 var NAT_TEXT={convoca:{".call .kicker":"k","#h-call":"t",".call .lead":"x",".call .link-light":"l",".call-sub":"s"},suscribe:{".sub-h":"t",".sub-p":"p"},enc:{".page-title":"t",".lead":"x"},indice:{"#h-indice":"t"}};
 function applyNat(b,pg){
@@ -1695,7 +1712,7 @@ function applyIndex(o){
  IDX=o||idxNorm(null);
  var ix=$(".index");if(ix){
   ["tabs","autor","orden","fecha","vista","mas"].forEach(function(k){ix.classList.toggle("idx-no-"+k,!IDX.fl[k])});
-  var h=$("#h-indice");if(h)h.innerHTML=IDX.t?fmt(IDX.t):"Índice";
+  var h=$("#h-indice");if(h)h.innerHTML=IDX.t?fmtRich(IDX.t):"Índice";
  }
  if(IDX.ord&&!ordUser)F.orden=IDX.ord;
  if(IDX.vista&&!layPref())layApply(IDX.vista);
@@ -1751,7 +1768,7 @@ function renderIssue(vol,n){
   '<div class="b-sum"><p class="lbl">Resumen'+(a.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(fk.resumen)+'</p></div>'+
   '<div class="b-body">'+bodyHTML(a,true)+'</div>'+
   (fk.notes.length?'<div class="b-notes">'+fk.notes.map(function(t,i){return '<p>'+(i+1)+'. '+esc(t)+'</p>'}).join("")+'</div>':'')+
-  '<div class="b-cite"><p class="lbl">Cómo citar</p><p>'+(a.autor?ph("[APELLIDO, N.]"):"Anónimo")+' ('+ph("[AÑO]")+'). '+esc(a.titulo)+'. '+ph("[NOMBRE DE LA REVISTA]")+', '+v.vol+'('+iss.n+'). '+ph("[ENLACE]")+'</p></div></section>';
+  '<div class="b-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(a,v.vol,iss.n)+'</p></div></section>';
  });
  extras.forEach(function(x,i){
   h+='<section class="sheet" id="x-'+i+'" aria-label="'+esc(x.t)+'"><header class="b-head"><h2 class="b-title">'+esc(x.t)+'</h2></header><div class="b-body">'+bodyHTML({id:"x-"+v.vol+"-"+iss.n+"-"+i,real:true,cuerpo:x.x},true)+'</div></section>';
