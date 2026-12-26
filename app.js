@@ -1050,16 +1050,17 @@ function docHTML(n){
   '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de la Universidad del CEMA (art. 45° del Estatuto Académico) dedicada a las Ciencias Políticas, las Relaciones Internacionales, el debate, la oratoria, el periodismo y la investigación.</p>'+
   '<p class="d-about">El uso de este documento implica aceptar los términos y condiciones y la política de privacidad disponibles en <a href="https://www.juntoucema.com.ar">www.juntoucema.com.ar</a>.</p>'+
   '<div class="d-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(n,i&&i.vol,i&&i.n)+'</p></div>'+
-  '<div class="d-foot"><img src="assets/img/circulo-tinta.webp" alt=""><p>Documento generado el '+esc(new Date().toLocaleString("es-AR",{dateStyle:"long",timeStyle:"short"}))+'</p></div></section>'+
-  '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+' · '+fecha+'</p></header>'+
-  (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt=""></figure>':'')+
+  '</section>'+
+  '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
   (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
   '<div class="b-body">'+body+'</div></section>';
 }
-function docPage(n){
- var t="Recuperado el "+new Date().toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})+" de "+shareUrl(n.id);
- var box='@top-right{content:counter(page);font:10pt Georgia,serif;color:#2a1f17}@bottom-left{content:"'+t.replace(/["\\]/g,"")+'";font:7.5pt Arial,sans-serif;color:#6B5A4B;white-space:nowrap}@bottom-right{content:none}';
- var st=document.createElement("style");st.textContent="@page doc{"+box+"}@page doc:left{"+box+"}@page doc:right{"+box+"}";return st;
+function docPage(){
+ var ahora=new Date().toLocaleString("es-AR",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).replace(/["\\]/g,"");
+ var pie='@bottom-center{content:"Este contenido se descargó de www.juntoucema.com.ar el '+ahora+' UTC\\A Su uso está sujeto a los términos y condiciones disponibles en https://www.juntoucema.com.ar";white-space:pre;text-align:center;font:8pt/1.35 "Times New Roman",Times,serif;color:#2a1f17}@bottom-left{content:none}@bottom-right{content:none}';
+ var num='@top-right{content:counter(page);font:10pt Georgia,serif;color:#2a1f17}',css="";
+ ["","left","right"].forEach(function(l){var p=l?":"+l:"";css+="@page doc"+p+"{"+num+pie+"}@page portada"+p+"{"+pie+"}"});
+ var st=document.createElement("style");st.textContent=css;return st;
 }
 function articlePDF(n){
  toast("Preparando el PDF…");
@@ -1078,7 +1079,7 @@ function articlePDF(n){
   [].forEach.call(t.content.querySelectorAll('a[href^="#"]'),function(a){a.setAttribute("href",aqui+a.getAttribute("href"))});
   /* la bibliografía va sin justificar, para que las direcciones largas no abran huecos */
   var enRefs=false;[].forEach.call(t.content.querySelectorAll(".b-body>*"),function(el){if(/^H\d$/.test(el.tagName))enRefs=/referencias|bibliograf/i.test(el.textContent);else if(enRefs&&el.tagName!=="SECTION")el.classList.add("d-ref")});
-  var box=document.createElement("div");box.id="doc";box.appendChild(docPage(n));box.appendChild(t.content);document.body.appendChild(box);
+  var box=document.createElement("div");box.id="doc";box.appendChild(docPage());box.appendChild(t.content);document.body.appendChild(box);
   hydrate(box);html.classList.add("doc-print");
   var waits=[].map.call(box.querySelectorAll("img"),function(im){return im.complete?null:new Promise(function(r){im.onload=im.onerror=r})});
   if(box.querySelector(".jr-math"))waits.push(loadKatex().then(renderMath,function(){}));

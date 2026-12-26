@@ -1616,14 +1616,10 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  .d-about{margin:5mm 0 0;font-size:9pt}
  .d-cite{margin-top:5mm;font-size:9.5pt;overflow-wrap:anywhere}
  .d-cite p{margin:0 0 1.5mm}
- .d-foot{margin-top:auto;display:flex;align-items:center;gap:5mm;font-size:8pt}
- .d-foot img{width:18mm;height:auto;flex:none}
- .d-foot p{margin:0;overflow-wrap:anywhere}
  #doc .d-art{break-after:auto}
  #doc .d-art .b-title{margin:0 0 3mm}
  #doc .d-art{page:doc}
- #doc .d-art .cover-img{margin:0 0 6mm}
- #doc .d-art .cover-img img{display:block;margin:0 auto;width:auto!important;max-width:100%!important;max-height:55mm!important}
+ #doc .d-art .b-body{column-count:1}
  #doc .d-abs{break-inside:avoid;margin:0 9mm 8mm;padding:3mm 0 4mm;border-top:.3mm solid #2a1f17;border-bottom:.3mm solid #2a1f17;font:9.5pt/1.5 Georgia,"Times New Roman",serif}
  #doc .d-abs h2{margin:0 0 2mm;text-align:center;font:700 8.5pt/1.4 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
  #doc .d-abs p{margin:0;text-align:justify;hyphens:auto}
