@@ -1041,16 +1041,16 @@ document.addEventListener("click",function(e){
 function docOff(){html.classList.remove("doc-print");var d=$("#doc");if(d)d.parentNode.removeChild(d)}
 window.addEventListener("hashchange",docOff);
 function docHTML(n){
- var i=issueOf[n.id],d=n.pub?new Date(n.pub):null,f=fake(n),url=esc(shareUrl(n.id)),base=esc(location.origin+raiz());
+ var i=issueOf[n.id],d=n.pub?new Date(n.pub):null,f=fake(n),url=esc(shareUrl(n.id));
  var fecha=d&&!isNaN(d)?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})):ph("[FECHA]");
  var fuente="Junto"+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto">'+
-  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: '+fuente+'</p><p>Publicado por: Círculo de Ciencias Políticas · UCEMA</p><p>Línea y revisión: '+esc(n.linea)+' · '+LV[n.nivel]+(n.rda?' · RDA (recomendaciones declinadas por el autor)':'')+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
-  '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas UCEMA, una asociación de extensión y opinión creada en los términos del artículo 45° del Estatuto Académico de la Universidad del CEMA. El Club tiene por objeto contribuir, en un espacio de confluencia entre la Universidad del CEMA, sus distintos clubes y el alumnado, al desarrollo integral de los estudiantes interesados en las Ciencias Políticas y las Relaciones Internacionales, el debate, la oratoria, el periodismo y la investigación.</p>'+
-  '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones y de la política de privacidad disponibles en la página: <a href="'+base+'">'+base+'</a></p>'+
+  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p><span class="d-k">Autoría</span>'+(n.autor?esc(n.autor):"Anónimo")+'</p><p><span class="d-k">Fuente</span>'+fuente+'</p><p><span class="d-k">Línea</span>'+esc(n.linea)+'</p><p><span class="d-k">Modalidad de revisión elegida</span>'+LV[n.nivel]+'</p>'+(n.rda?'<p><span class="d-k">Versión del texto</span>Conservada por quien lo escribió (RDA)</p>':'')+'<p><span class="d-k">Dirección estable</span><a href="'+url+'">'+url+'</a></p></div>'+
+  '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de la Universidad del CEMA (art. 45° del Estatuto Académico) dedicada a las Ciencias Políticas, las Relaciones Internacionales, el debate, la oratoria, el periodismo y la investigación.</p>'+
+  '<p class="d-about">El uso de este documento implica aceptar los términos y condiciones y la política de privacidad disponibles en <a href="https://www.juntoucema.com.ar">www.juntoucema.com.ar</a>.</p>'+
   '<div class="d-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(n,i&&i.vol,i&&i.n)+'</p></div>'+
-  '<div class="d-foot"><img src="assets/img/circulo-tinta.webp" alt=""><p>Documento generado el '+esc(new Date().toLocaleString("es-AR",{dateStyle:"long",timeStyle:"short"}))+' desde '+url+'</p></div></section>'+
+  '<div class="d-foot"><img src="assets/img/circulo-tinta.webp" alt=""><p>Documento generado el '+esc(new Date().toLocaleString("es-AR",{dateStyle:"long",timeStyle:"short"}))+'</p></div></section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+' · '+fecha+'</p></header>'+
   (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt=""></figure>':'')+
   (f.resumen?'<div class="b-sum"><p class="lbl">Resumen</p><p>'+esc(f.resumen)+'</p></div>':'')+
