@@ -7,7 +7,7 @@ Plataforma donde estudiantes del club y externos publican piezas periodísticas 
 - **Todo se publica.** No hay rechazo. Lo que cambia es el nivel del sello: Abierto (revisión mínima de formato), Editado (un editor devuelve observaciones), Simple ciego (dos revisores independientes y sin firma, camino de los textos académicos; antes «Arbitrado»). El autor elige cuánta revisión quiere.
 - **Mobile first.** Se lee y se envía desde el celular. Scroll vertical continuo que engancha con notas similares.
 - **Dos líneas:** Periodismo (600 a 1.500 palabras) y Académico (2.500 a 6.000 palabras).
-- El nombre de la revista **no está decidido**. El encabezado dice solo "Junto". No inventes uno. En la cita bibliográfica figura `[NOMBRE DE LA REVISTA]`.
+- La revista se llama **Junto**, homónima del club (decidido por Tomas). Es también el nombre que va en la cita bibliográfica.
 
 ## Estado actual
 Ya no es un único HTML: `index.html` (marcado), `styles.css`, `app.js`, `data/notes.json`, `assets/img` (logos transparentes derivados de los oficiales) y `assets/svg` (elementos gráficos del manual). **Ojo:** como los datos se leen con `fetch`, abrir el archivo con doble clic ya no carga las notas; usar `python3 -m http.server` (o GitHub Pages). La página avisa si pasa.
@@ -42,7 +42,7 @@ Ya no es un único HTML: `index.html` (marcado), `styles.css`, `app.js`, `data/n
 | v25: **borrador y publicar** (el editor tiene «Publicar», «Guardar borrador» y «Versiones»: 10 publicaciones anteriores y hasta 6 disposiciones con nombre; claves `draft:`, `hist:` y `presets:` de `site_settings`, que la web pública no descarga pero **no son secretas**: la tabla es legible con la clave pública), **encuadre de la portada de cada nota** (en el panel: tocar la imagen o «Mostrar entera»; se guarda en la dirección como `#enc=x,y[,entera]`, sin SQL), **aire arriba y abajo y línea divisoria** por banda, **imán y aviso de superposición** para lo que se mueve libre (Alt apaga el imán) | Hecho, probado en Chromium de escritorio con administrador simulado; **no probado**: celular real, guardado contra Supabase real |
 | v26 (editor y celular): **celular con el mismo diseño adaptado** (título al costado escrito en vertical, grillas y portadas de a dos, columnas desde 600 px), **carrusel sin fin**, **selección múltiple** (Shift/Ctrl o recuadro en un lienzo; mover, alinear, duplicar, borrar), **copiar y pegar** elementos y bandas (también entre páginas), auto-desplazamiento al arrastrar contra los bordes, título de sección a la izquierda o derecha con altura arriba/centro/abajo/libre, **elementos sujetos a su banda** (altura proporcional `yr`; lo suelto `stk` pasa a su banda al abrir el editor), **gráficos** (barras, columnas, torta, dona, línea, tabla; color, tipografía, etiquetas, orden, promedio, por año), **fila de etiquetas** (`e:"etiquetas"`, ruta `#filtro?tema=…`), anchos de 2 a 12 de 12, contenido de la banda arriba/centro/abajo, color de letra por banda, y **texto editable en el lugar** con negrita, bastardilla y color (`[b]`, `[i]`, `[c=lacre]`) | Hecho, probado en Chromium (escritorio y móvil emulado) con equipo simulado; **no probado**: celular o tableta reales, guardado contra Supabase real |
 | «Compartir» ofrece enlace o **PDF del artículo** (`articlePDF` en `app.js`): hoja de datos al modo de JSTOR y el texto a dos columnas, armado en `#doc` y guardado con la impresión del navegador (sin librerías, no se adjunta solo a un mensaje). «Cómo citar» (APA) se completa con autoría, fecha, número y enlace | Hecho, probado en Chromium; **no probado**: diálogo de impresión en iOS/Android |
-| Contenido real, logo en SVG, nombre de la revista | Pendiente |
+| Contenido real y logo en SVG | Pendiente |
 
 ## Estructura del código
 - **Dispositivo:** `detect()` en `app.js` escribe `data-device="mobile|desktop"` y `data-input="touch|mouse"` en `<html>`; el CSS cambia navegación (hoja a pantalla completa en móvil, menú en línea en escritorio), lectura (dock vs. carril), índice y libro según esos atributos.
@@ -74,7 +74,8 @@ Tokens en `:root` (papel alto `#E8E5D8`, línea `#CFC8B6` y tinta suave `#6B5A4B
 4. Probar en celular real (iOS Safari y Android Chrome) y en 360 px de ancho. Esta maqueta solo se revisó en pantalla ancha.
 
 ## Pendientes que dependen de Tomas
-- Nombre de la revista y lema (la propuesta "Pensar en voz alta" está a validar).
+- Lema (la propuesta "Pensar en voz alta" está a validar).
+- Revisar el borrador de Términos y condiciones (`#terminos`) y definir la licencia.
 - Logo oficial en SVG para reemplazar el monograma de tres hebras dibujado a mano en el header. El manual indica que el logotipo se usa siempre como imagen.
 - Contenido real del número cero (8 a 10 piezas pedidas a socios y docentes antes de abrir la convocatoria).
 - Crear el proyecto Supabase y seguir `supabase/README.md` (Tomas ya eligió Supabase para recibir envíos). Pendientes: SMTP propio para los mails de ingreso, política de privacidad, aviso automático de envíos nuevos y decidir si hace falta captcha.

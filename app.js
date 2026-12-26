@@ -872,7 +872,7 @@ function citaHTML(n,vol,num){
  var d=n.pub?new Date(n.pub):null;if(d&&isNaN(d))d=null;
  var anio=d?String(d.getFullYear()):ph("[AÑO]");
  var fecha=vol?anio:anio+", "+(d?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})):ph("[DÍA Y MES]"));
- var t=String(n.titulo).trim(),punto=/[.?!]$/.test(t)?" ":". ",rev=ph("[NOMBRE DE LA REVISTA]");
+ var t=String(n.titulo).trim(),punto=/[.?!]$/.test(t)?" ":". ",rev="Junto";
  var obra=vol?esc(t)+punto+"<em>"+rev+", "+esc(vol)+"</em>("+esc(num)+"). ":"<em>"+esc(t)+"</em>"+punto+rev+". ";
  var autor=n.autor?(n.autor.charAt(0)==="["?ph("[APELLIDO, N.]"):esc(apellidoN(n.autor))):"Anónimo.";
  return autor+" ("+fecha+"). "+obra+(n.real?esc(shareUrl(n.id)):ph("[ENLACE]"));
@@ -1041,14 +1041,15 @@ document.addEventListener("click",function(e){
 function docOff(){html.classList.remove("doc-print");var d=$("#doc");if(d)d.parentNode.removeChild(d)}
 window.addEventListener("hashchange",docOff);
 function docHTML(n){
- var i=issueOf[n.id],d=n.pub?new Date(n.pub):null,f=fake(n),url=esc(shareUrl(n.id));
+ var i=issueOf[n.id],d=n.pub?new Date(n.pub):null,f=fake(n),url=esc(shareUrl(n.id)),base=esc(location.origin+raiz());
  var fecha=d&&!isNaN(d)?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})):ph("[FECHA]");
- var fuente=(MUESTRA?ph("[NOMBRE DE LA REVISTA]"):"Junto")+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
+ var fuente="Junto"+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto">'+
   '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: '+fuente+'</p><p>Publicado por: Círculo de Ciencias Políticas · UCEMA</p><p>Línea y revisión: '+esc(n.linea)+' · '+LV[n.nivel]+(n.rda?' · RDA (recomendaciones declinadas por el autor)':'')+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
-  '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas de UCEMA. Todo lo que se envía se publica; el sello indica cuánta revisión tuvo cada pieza.</p>'+
-  (MUESTRA?'<div class="d-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(n,i&&i.vol,i&&i.n)+'</p></div>':'')+
+  '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas UCEMA, una asociación de extensión y opinión creada en los términos del artículo 45° del Estatuto Académico de la Universidad del CEMA. El Club tiene por objeto contribuir, en un espacio de confluencia entre la Universidad del CEMA, sus distintos clubes y el alumnado, al desarrollo integral de los estudiantes interesados en las Ciencias Políticas y las Relaciones Internacionales, el debate, la oratoria, el periodismo y la investigación.</p>'+
+  '<p class="d-about">El uso de este documento implica la aceptación de los <a href="'+base+'#terminos">términos y condiciones</a> y de la <a href="'+base+'#privacidad">política de privacidad</a> disponibles en la página: '+base+'#terminos · '+base+'#privacidad</p>'+
+  '<div class="d-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(n,i&&i.vol,i&&i.n)+'</p></div>'+
   '<div class="d-foot"><img src="assets/img/circulo-tinta.webp" alt=""><p>Documento generado el '+esc(new Date().toLocaleString("es-AR",{dateStyle:"long",timeStyle:"short"}))+' desde '+url+'</p></div></section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+' · '+fecha+'</p></header>'+
   (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt=""></figure>':'')+
@@ -2046,7 +2047,7 @@ function renderResponder(tok){
 }
 
 /* ---------- Rutas por hash ---------- */
-var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
+var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto",terminos:"Términos y condiciones · Junto",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
 var firstRoute=true;
 function show(v,nav,title){
  view=v;
@@ -2131,6 +2132,7 @@ function route(){
  }
  if(p==="filtro"){var ft=renderFiltro(h.q);show("filtro","",ft+" · Junto");return}
  if(p==="privacidad"){show("privacidad","",TITLES.privacidad);return}
+ if(p==="terminos"){show("terminos","",TITLES.terminos);return}
  if(p==="nosotros"){show("nosotros","nosotros",TITLES.nosotros);return}
  if(p.indexOf("responder/")===0){renderResponder(p.slice(10));show("responder","",TITLES.responder);return}
  F={linea:["Periodismo","Académico"].indexOf(h.q.linea)>-1?h.q.linea:"Todo",autor:h.q.autor||"",tema:h.q.tema||"",q:h.q.q||"",orden:["nuevas","leidas","queridas"].indexOf(h.q.orden)>-1?h.q.orden:"",fecha:""};
