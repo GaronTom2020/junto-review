@@ -1608,14 +1608,16 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  html.doc-print body>*:not(#doc){display:none!important}
  html.doc-print #doc{display:block!important;color:#2a1f17}
  .d-cover{page:portada;display:flex;flex-direction:column;height:240mm;break-after:page;font:11pt/1.5 Georgia,"Times New Roman",serif}
- .d-logo{width:46mm;height:auto;align-self:flex-start;margin-bottom:8mm}
- .d-data{border-top:.4mm solid #2a1f17;border-bottom:.4mm solid #2a1f17;padding:5mm 0}
- .d-data p{margin:0 0 2.5mm;overflow-wrap:anywhere}
- .d-data .d-title{font:400 22pt/1.15 "Libre Caslon Display",Georgia,serif;margin-bottom:5mm}
- .d-k{display:block;font:700 7.5pt/1.6 var(--f-ui);letter-spacing:.12em;text-transform:uppercase;color:#6B5A4B}
- .d-about{margin:5mm 0 0;font-size:9pt}
- .d-cite{margin-top:5mm;font-size:9.5pt;overflow-wrap:anywhere}
+ .d-logo{width:30mm;height:auto;align-self:flex-start}
+ .d-data{margin-top:30mm;padding-bottom:10mm;border-bottom:.3mm solid #2a1f17}
+ .d-data p{margin:0}
+ .d-data .d-title{font:400 26pt/1.12 "Libre Caslon Display",Georgia,serif}
+ .d-data .d-by{margin-top:6mm;font-size:13pt}
+ .d-data .d-meta{margin-top:3mm;font-size:10pt;line-height:1.6;color:#6B5A4B}
+ .d-cite{margin-top:8mm;font-size:9.5pt;overflow-wrap:anywhere}
  .d-cite p{margin:0 0 1.5mm}
+ .d-legal{margin-top:auto;padding-top:4mm;border-top:.3mm solid #CFC8B6;font-size:8.5pt;line-height:1.5}
+ .d-legal p{margin:0 0 1.5mm}
  #doc .d-art{break-after:auto}
  #doc .d-art .b-title{margin:0 0 3mm}
  #doc .d-art{page:doc}

@@ -1046,11 +1046,11 @@ function docHTML(n){
  var fuente="Junto"+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto">'+
-  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p><span class="d-k">Autoría</span>'+(n.autor?esc(n.autor):"Anónimo")+'</p><p><span class="d-k">Fuente</span>'+fuente+'</p><p><span class="d-k">Línea</span>'+esc(n.linea)+'</p><p><span class="d-k">Modalidad de revisión elegida</span>'+LV[n.nivel]+'</p>'+(n.rda?'<p><span class="d-k">Versión del texto</span>Conservada por quien lo escribió (RDA)</p>':'')+'<p><span class="d-k">Dirección estable</span><a href="'+url+'">'+url+'</a></p></div>'+
-  '<p class="d-about">Junto es la revista digital del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de la Universidad del CEMA (art. 45° del Estatuto Académico) dedicada a las Ciencias Políticas, las Relaciones Internacionales, el debate, la oratoria, el periodismo y la investigación.</p>'+
-  '<p class="d-about">El uso de este documento implica aceptar los términos y condiciones y la política de privacidad disponibles en <a href="https://www.juntoucema.com.ar">www.juntoucema.com.ar</a>.</p>'+
-  '<p class="d-about">Licencia: <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">Creative Commons BY-NC-ND 4.0</a>.</p>'+
+  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p class="d-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p><p class="d-meta">'+fuente+'<br>'+esc(n.linea)+' · Modalidad de revisión elegida: '+LV[n.nivel]+(n.rda?'<br>Texto conservado por quien lo escribió (RDA)':'')+'</p></div>'+
   '<div class="d-cite"><p class="lbl">Cómo citar</p><p>'+citaHTML(n,i&&i.vol,i&&i.n)+'</p></div>'+
+  '<div class="d-legal"><p>Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, una asociación de extensión y opinión de alumnos de la Universidad del CEMA (art. 45° del Estatuto Académico).</p>'+
+  '<p>Las posturas aquí expresadas son de quienes firman y no necesariamente las de la Comisión Directiva del Círculo, las de la revista ni las de UCEMA.</p>'+
+  '<p>Licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p></div>'+
   '</section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
   (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
