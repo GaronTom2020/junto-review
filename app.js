@@ -1047,10 +1047,8 @@ function docHTML(n){
  var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
  return '<section class="d-cover"><img class="d-logo" src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">'+
   '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: <em>Junto</em>'+fuente.slice(5)+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
-  '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de alumnos de la Universidad del CEMA creada en los términos del artículo 45° de su Estatuto Académico.</p>'+
-  '<p class="d-about">Las posturas aquí expresadas pertenecen a quienes firman y no reflejan necesariamente las de la Comisión Directiva del Círculo, la revista o UCEMA.</p>'+
-  '<p class="d-about">El uso de este documento implica la aceptación de los usos y condiciones disponibles en <a href="https://www.juntoucema.com.ar">https://www.juntoucema.com.ar</a></p>'+
-  '<p class="d-about">Publicado bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p>'+
+  '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de alumnos de la Universidad del CEMA creada en los términos del artículo 45° de su Estatuto Académico. Las posturas aquí expresadas pertenecen a quienes firman y no reflejan necesariamente las de la Comisión Directiva del Círculo, la revista o UCEMA.</p>'+
+  '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones, disponibles en <a href="https://www.juntoucema.com.ar">https://www.juntoucema.com.ar</a>. Publicado bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p>'+
   '</section>'+
   '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
   (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
@@ -1058,7 +1056,7 @@ function docHTML(n){
 }
 function docPage(){
  var ahora=new Date().toLocaleString("es-AR",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).replace(/["\\]/g,"");
- var pie='@bottom-center{content:"Este contenido se descargó de www.juntoucema.com.ar el '+ahora+' UTC\\A Su uso está sujeto a los usos y condiciones disponibles en https://www.juntoucema.com.ar";white-space:pre;text-align:center;font:8pt/1.35 "Times New Roman",Times,serif;color:#2a1f17}@bottom-left{content:none}@bottom-right{content:none}';
+ var pie='@bottom-center{content:"Este contenido se descargó de www.juntoucema.com.ar el '+ahora+' UTC\\A Su uso está sujeto a los términos y condiciones disponibles en https://www.juntoucema.com.ar";white-space:pre;text-align:center;font:8pt/1.35 "Times New Roman",Times,serif;color:#2a1f17}@bottom-left{content:none}@bottom-right{content:none}';
  var num='@top-right{content:counter(page);font:10pt Georgia,serif;color:#2a1f17}',css="";
  ["","left","right"].forEach(function(l){var p=l?":"+l:"";css+="@page doc"+p+"{"+num+pie+"}@page portada"+p+"{"+pie+"}"});
  var st=document.createElement("style");st.textContent=css;return st;
@@ -2059,7 +2057,7 @@ function renderResponder(tok){
 }
 
 /* ---------- Rutas por hash ---------- */
-var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto",terminos:"Usos y condiciones · Junto",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
+var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto",terminos:"Términos y condiciones · Junto",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
 var firstRoute=true;
 function show(v,nav,title){
  view=v;
