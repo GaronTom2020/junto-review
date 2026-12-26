@@ -472,7 +472,7 @@ function ajustesHTML(){
  var on=S.cfg.muestra!=="off";
  return '<h2 class="adm-h">Modo de muestra</h2>'+
  '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
- '<p class="note">'+(on?'Encendido: las notas de ejemplo se ven siempre, sumadas a las publicadas (cualquiera sea su cantidad), y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan, y la cita bibliográfica no se muestra hasta que se decida el nombre de la revista. Si no hay notas, la portada lo dice.')+'</p>'+
+ '<p class="note">'+(on?'Encendido: las notas de ejemplo se ven siempre, sumadas a las publicadas (cualquiera sea su cantidad), y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan. Si no hay notas, la portada lo dice.')+'</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
  '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+biosHTML();
 }

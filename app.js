@@ -692,9 +692,10 @@ function bodyHTML(n,book,edit){
  try{
   var html=bl.map(function(b){
    if(b.t==="fd")return "";
-   if(b.t==="h"){var hl=b.l||1;return '<h'+(hl+1)+' class="'+(book?"b-":"")+(hl===1?"sub":"sub"+hl)+'">'+esc(b.x)+'</h'+(hl+1)+'>'}
+   if(b.t==="h"){var hl=b.l||1;return '<h'+(hl+1)+' class="'+(book?"b-":"")+(hl===1?"sub":"sub"+hl)+'">'+esc(b.x.replace(/^\*+|\*+$/g,""))+'</h'+(hl+1)+'>'}
    if(b.t==="q"){
     if(edit)return '<blockquote class="pull"><p>'+inline(b.x,true)+'</p></blockquote>';
+    if(b.x.split(/\s+/).length>=40)return '<blockquote class="cita-larga"><p>'+inline(b.x)+'</p></blockquote>';
     return book?'<blockquote class="b-quote"><img src="assets/svg/comillas-cuero.svg" alt="" width="28" height="22"><p>'+inline(b.x)+'</p></blockquote>':'<blockquote class="pull"><img src="assets/svg/comillas-cuero.svg" alt="" width="40" height="32"><p>'+inline(b.x)+'</p></blockquote>';
    }
    if(b.t==="i")return '<figure class="fig"'+((b.o&&b.o.w&&b.o.w<100)?' data-w="'+b.o.w+'" style="width:'+b.o.w+'%"':'')+((b.o&&b.o.a)?' data-align="'+b.o.a+'"':'')+(edit?' contenteditable="false" data-src="'+esc(b.u)+'"':'')+'><img src="'+esc(b.u)+'" alt="'+esc(b.x)+'"'+(edit?'':' loading="lazy" tabindex="0"')+'>'+(edit?'<figcaption contenteditable="true" data-ph="Pie de foto (opcional)">'+esc(b.x)+'</figcaption>':(b.x?'<figcaption>'+esc(b.x)+'</figcaption>':''))+'</figure>';
@@ -872,7 +873,7 @@ function citaHTML(n,vol,num){
  var d=n.pub?new Date(n.pub):null;if(d&&isNaN(d))d=null;
  var anio=d?String(d.getFullYear()):ph("[AÑO]");
  var fecha=vol?anio:anio+", "+(d?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})):ph("[DÍA Y MES]"));
- var t=String(n.titulo).trim(),punto=/[.?!]$/.test(t)?" ":". ",rev=ph("[NOMBRE DE LA REVISTA]");
+ var t=String(n.titulo).trim(),punto=/[.?!]$/.test(t)?" ":". ",rev="Junto";
  var obra=vol?esc(t)+punto+"<em>"+rev+", "+esc(vol)+"</em>("+esc(num)+"). ":"<em>"+esc(t)+"</em>"+punto+rev+". ";
  var autor=n.autor?(n.autor.charAt(0)==="["?ph("[APELLIDO, N.]"):esc(apellidoN(n.autor))):"Anónimo.";
  return autor+" ("+fecha+"). "+obra+(n.real?esc(shareUrl(n.id)):ph("[ENLACE]"));
@@ -885,7 +886,7 @@ function articleHTML(n,idx,prev){
  '<p class="kicker"><span class="'+lineCls(n)+'">'+n.linea+'</span><span data-meter="'+n.nivel+'"></span><span class="lvname">'+LV[n.nivel]+'</span>'+rdaTag(n)+'</p>'+
  '<h1 class="art-title" id="t-'+n.id+'" tabindex="-1">'+esc(n.titulo)+'</h1>'+
  '<p class="byline">'+authorHTML(n,true)+' · '+fechaNota(n)+' · '+n.min+' min de lectura'+statLine(n)+(isNew(n)?' · <b class="badge">Nueva</b>':'')+(it?' · <a href="#numeros">'+it+'</a>':'')+'</p>'+
- '<div class="art-tools">'+(n.real?'<button class="share" type="button" data-share="'+n.id+'">'+SHARE_ICON+'<span>Compartir</span></button>':'')+saveBtn(n)+(JRX.enabled&&n.real?likeBtn(n):'')+'<span class="zoom" role="group" aria-label="Tamaño del texto"><button type="button" data-zoom="-1" aria-label="Achicar el texto">A<span aria-hidden="true">−</span></button><button type="button" data-zoom="1" aria-label="Agrandar el texto">A<span aria-hidden="true">+</span></button></span></div>'+
+ '<div class="art-tools">'+(n.real?'<span class="shr"><button class="share" type="button" data-share="'+n.id+'" aria-expanded="false">'+SHARE_ICON+'<span>Compartir</span></button><span class="shr-menu" role="group" aria-label="Cómo compartir" hidden>'+redes(n)+'<button type="button" data-share-link="'+n.id+'">Más opciones</button><button type="button" data-share-pdf="'+n.id+'">PDF del artículo</button></span></span>':'')+saveBtn(n)+(JRX.enabled&&n.real?likeBtn(n):'')+'<span class="zoom" role="group" aria-label="Tamaño del texto"><button type="button" data-zoom="-1" aria-label="Achicar el texto">A<span aria-hidden="true">−</span></button><button type="button" data-zoom="1" aria-label="Agrandar el texto">A<span aria-hidden="true">+</span></button></span></div>'+
  (n.real&&JRX.admin?admBar(n):'')+
  (n.img&&/^https:\/\//.test(n.img)?'<figure class="fig cover-img"><img src="'+esc(n.img)+'" alt="" loading="eager"></figure>':'')+
  '<div class="dek"><p class="lbl">Resumen'+(n.real?'':' '+ph("[LOREM IPSUM]"))+'</p><p>'+esc(f.resumen)+'</p><ul class="tags" aria-label="Temas">'+n.tags.map(function(t){return '<li><a class="tagchip" href="#portada?tema='+encodeURIComponent(t)+'">'+esc(t)+'</a></li>'}).join("")+'</ul></div>'+
@@ -1022,14 +1023,84 @@ function shareUrl(id){return location.origin+raiz()+"n/"+encodeURIComponent(id)+
 function rdaClose(except){document.querySelectorAll("[data-rda].open").forEach(function(x){if(x!==except){x.classList.remove("open");x.setAttribute("aria-expanded","false")}})}
 document.addEventListener("click",function(e){var r=e.target.closest("[data-rda]");rdaClose(r);if(!r)return;var o=!r.classList.contains("open");r.classList.toggle("open",o);r.setAttribute("aria-expanded",o?"true":"false")});
 document.addEventListener("keydown",function(e){var r=e.target.closest&&e.target.closest("[data-rda]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}else if(e.key==="Escape")rdaClose(null)});
+var INVITA="Te invito a leer esta nota en Junto";
+/* LinkedIn: la publicación lleva los datos de la nota, su enlace (primero, para que arme la vista previa) y el del sitio */
+function textoLI(n){return INVITA+":\n«"+n.titulo+"», de "+(n.autor||"autoría anónima")+".\n"+shareUrl(n.id)+"\n\nConocé la revista: https://www.juntoucema.com.ar"}
+function redes(n){
+ var url=shareUrl(n.id),movil=html.dataset.input==="touch";
+ /* en computadora LinkedIn acepta el texto ya escrito; en el teléfono solo el enlace, así que el texto va copiado */
+ var li=movil?"https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url):"https://www.linkedin.com/feed/?shareActive=true&text="+encodeURIComponent(textoLI(n));
+ return '<a href="'+esc("https://wa.me/?text="+encodeURIComponent(INVITA+": "+url))+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>'+
+  '<a href="'+esc(li)+'" target="_blank" rel="noopener noreferrer" data-share-li="'+n.id+'">LinkedIn</a>';
+}
+function shareClose(except){$$(".shr-menu").forEach(function(m){if(m!==except&&!m.hidden){m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")}})}
+document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var o=$$(".shr-menu").filter(function(m){return !m.hidden})[0];if(o){shareClose();o.previousElementSibling.focus()}});
 document.addEventListener("click",function(e){
- var b=e.target.closest("[data-share]");if(!b)return;
- var n=byId(b.dataset.share);if(!n)return;
- var url=shareUrl(n.id),lbl=b.lastChild;
+ var t=e.target.closest("[data-share]"),m=t&&t.nextElementSibling;shareClose(m);
+ if(t){m.hidden=!m.hidden;t.setAttribute("aria-expanded",String(!m.hidden));return}
+ var li=e.target.closest("[data-share-li]");if(li){var ln=byId(li.dataset.shareLi);if(ln&&navigator.clipboard)navigator.clipboard.writeText(textoLI(ln)).then(function(){toast("Texto y enlaces copiados: si no aparecen en LinkedIn, pegalos.")},function(){});return}
+ var pdf=e.target.closest("[data-share-pdf]");if(pdf){var pn=byId(pdf.dataset.sharePdf);if(pn)articlePDF(pn);return}
+ var b=e.target.closest("[data-share-link]");if(!b)return;
+ var n=byId(b.dataset.shareLink);if(!n)return;
+ var main=b.closest(".shr").querySelector("[data-share]"),url=shareUrl(n.id),lbl=main.lastChild;
  function copiado(){lbl.textContent="Enlace copiado";sr("Enlace copiado");setTimeout(function(){lbl.textContent="Compartir"},2200)}
  function copiar(){(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(copiado,function(){window.prompt("Copiá el enlace:",url)})}
  if(navigator.share){navigator.share({title:n.titulo,url:url}).catch(function(err){if(err&&err.name!=="AbortError")copiar()})}else copiar();
 });
+
+/* ---------- PDF de una nota: hoja de datos (al modo de los repositorios académicos) y el artículo ----------
+   Se arma en #doc, que solo se ve al imprimir; "Guardar como PDF" lo hace el navegador. */
+function docOff(){html.classList.remove("doc-print");var d=$("#doc");if(d)d.parentNode.removeChild(d)}
+window.addEventListener("hashchange",docOff);
+function docHTML(n){
+ var i=issueOf[n.id],d=n.pub?new Date(n.pub):null,f=fake(n),url=esc(shareUrl(n.id));
+ var fecha=d&&!isNaN(d)?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric"})):ph("[FECHA]");
+ var fuente="Junto"+(i?", Vol. "+esc(i.vol)+", N.º "+esc(i.n):"")+", "+fecha;
+ var body=bodyHTML({id:"doc-"+n.id,real:true,cuerpo:n.cuerpo},true);
+ return '<section class="d-cover"><img class="d-logo" src="assets/img/circulo-tinta.webp" width="700" height="294" alt="Junto · Círculo de Ciencias Políticas · UCEMA">'+
+  '<div class="d-data"><p class="d-title">'+esc(n.titulo)+'</p><p>Autoría: '+(n.autor?esc(n.autor):"Anónimo")+'</p><p>Fuente: <em>Junto</em>'+fuente.slice(5)+'</p><p class="d-rev">Revisión: '+meter(n.nivel)+' '+LV[n.nivel]+(n.rda?' · RDA':'')+'</p><p>Dirección estable: <a href="'+url+'">'+url+'</a></p></div>'+
+  '<p class="d-about">Junto es la revista estudiantil del Círculo de Ciencias Políticas UCEMA, asociación de extensión y opinión de alumnos de la Universidad del CEMA creada en los términos del artículo 45° de su Estatuto Académico. Las posturas aquí expresadas pertenecen a quienes firman y no reflejan necesariamente las de la Comisión Directiva del Círculo, la revista o la Universidad del CEMA.</p>'+
+  '<p class="d-about">El uso de este documento implica la aceptación de los términos y condiciones, disponibles en <a href="https://www.juntoucema.com.ar">https://www.juntoucema.com.ar</a>. Publicado bajo licencia <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p>'+
+  '</section>'+
+  '<section class="sheet d-art"><header class="b-head"><h1 class="b-title">'+esc(n.titulo)+'</h1><p class="b-by">'+(n.autor?esc(n.autor):"Anónimo")+'</p></header>'+
+  (f.resumen?'<div class="d-abs"><h2>Resumen</h2><p>'+esc(f.resumen)+'</p>'+(n.tags&&n.tags.length?'<p class="d-kw"><em>Palabras clave:</em> '+n.tags.map(esc).join(", ")+'</p>':'')+'</div>':'')+
+  '<div class="b-body">'+body+'</div></section>';
+}
+function docPage(){
+ var ahora=new Date().toLocaleString("es-AR",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).replace(/["\\]/g,"");
+ var pie='@bottom-center{content:"Este contenido se descargó de www.juntoucema.com.ar el '+ahora+' UTC\\A Su uso está sujeto a los términos y condiciones disponibles en https://www.juntoucema.com.ar";white-space:pre;text-align:center;font:8pt/1.35 "Times New Roman",Times,serif;color:#2a1f17}@bottom-left{content:none}@bottom-right{content:none}';
+ var num='counter-increment:art;@top-right{content:counter(art);font:10pt Georgia,serif;color:#2a1f17}',css="";
+ ["","left","right"].forEach(function(l){var p=l?":"+l:"";css+="@page doc"+p+"{"+num+pie+"}@page portada"+p+"{"+pie+"}"});
+ var st=document.createElement("style");st.textContent=css;return st;
+}
+function articlePDF(n){
+ toast("Preparando el PDF…");
+ loadBodies([n.id]).then(function(){
+  if(!bodyReady(n)){toast("No se pudo bajar el texto de la nota. Probá de nuevo.");return}
+  docOff();
+  /* se arma fuera de la página para que videos y tuits no lleguen a cargarse: en papel quedan como enlace */
+  var t=document.createElement("template");t.innerHTML=docHTML(n);
+  [].forEach.call(t.content.querySelectorAll(".video,.tuit"),function(v){
+   var tw=v.querySelector(".tuit-a"),u=tw?tw.getAttribute("href"):v.querySelector("iframe").getAttribute("src"),q=document.createElement("p");
+   u=u.replace("https://www.youtube-nocookie.com/embed/","https://youtu.be/").replace("https://player.vimeo.com/video/","https://vimeo.com/");
+   q.className="d-link";q.textContent=(tw?"Publicación de X: ":"Video: ")+u;v.parentNode.replaceChild(q,v);
+  });
+  /* notas al pie y referencias a ecuaciones: enlaces dentro del propio documento (con <base>, "#…" solo saldría a la web) */
+  var aqui=location.href.split("#")[0];
+  [].forEach.call(t.content.querySelectorAll('a[href^="#"]'),function(a){a.setAttribute("href",aqui+a.getAttribute("href"))});
+  /* la bibliografía va sin justificar, para que las direcciones largas no abran huecos */
+  var enRefs=false;[].forEach.call(t.content.querySelectorAll(".b-body>*"),function(el){if(/^H\d$/.test(el.tagName))enRefs=/referencias|bibliograf/i.test(el.textContent);else if(enRefs&&el.tagName!=="SECTION")el.classList.add("d-ref")});
+  var box=document.createElement("div");box.id="doc";box.appendChild(docPage());box.appendChild(t.content);document.body.appendChild(box);
+  hydrate(box);html.classList.add("doc-print");
+  var waits=[].map.call(box.querySelectorAll("img"),function(im){return im.complete?null:new Promise(function(r){im.onload=im.onerror=r})});
+  if(box.querySelector(".jr-math"))waits.push(loadKatex().then(renderMath,function(){}));
+  if(document.fonts&&document.fonts.ready)waits.push(document.fonts.ready);
+  Promise.race([Promise.all(waits),new Promise(function(r){setTimeout(r,8000)})]).then(function(){
+   var el=$("#toast");if(el)el.classList.remove("on");
+   setTimeout(function(){window.print()},150);
+  });
+ });
+}
 function paintSave(id){
  var on=Lib.has(id);
  $$('[data-save="'+id+'"]').forEach(function(b){b.setAttribute("aria-pressed",String(on));var l=$(".sl",b);if(l)l.textContent=on?"Guardada":"Guardar"});
@@ -1758,7 +1829,7 @@ function renderIssue(vol,n){
  var h='<div class="book-bar"><a class="back" href="#numeros">← Números</a><div class="btns"><a class="btn btn-line" href="#feed">Leer como feed</a>'+(iss.pdf?'<a class="btn btn-dark" href="'+esc(iss.pdf)+'" download>Descargar PDF</a>':'<button class="btn btn-dark" type="button" data-print>Guardar como PDF</button>')+'</div></div>';
  var dim=d.covd==null?58:Math.max(0,Math.min(90,+d.covd||0)),covs=d.covs==null||d.covs===""?"Círculo de Ciencias Políticas<br>UCEMA":esc(d.covs);
  h+='<section class="sheet cover'+(cv?' has-photo':'')+'" aria-label="Tapa" style="--dim:'+(dim/100)+'">'+(cv?'<img class="cover-photo" src="'+esc(cv)+'" alt="" loading="eager">':'<img class="cover-arcs" src="assets/svg/arcos-marca.svg" alt="" aria-hidden="true">')+'<div class="cover-txt"><p class="cover-kicker">Volumen '+v.vol+' · Número '+iss.n+'</p><h1 class="cover-title" tabindex="-1">'+esc(d.covt||iss.nombre)+'</h1><p class="cover-sub">'+covs+'</p></div><div class="cover-foot"><img src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto"><span>'+v.anio+'</span></div></section>';
- h+='<section class="sheet colophon" aria-label="Datos de la edición"><h2 class="sec-head">Datos de la edición</h2><dl><div><dt>Dirección</dt><dd>'+ph("[NOMBRE]")+'</dd></div><div><dt>Edición</dt><dd>'+ph("[NOMBRE]")+'</dd></div><div><dt>Revisores</dt><dd>'+ph("[NOMBRES]")+'</dd></div><div><dt>ISSN</dt><dd>'+ph("[ISSN]")+'</dd></div><div><dt>Licencia</dt><dd>'+ph("[LICENCIA]")+'</dd></div><div><dt>Fecha</dt><dd>'+ph(iss.fecha)+'</dd></div></dl></section>';
+ h+='<section class="sheet colophon" aria-label="Datos de la edición"><h2 class="sec-head">Datos de la edición</h2><dl><div><dt>Dirección</dt><dd>'+ph("[NOMBRE]")+'</dd></div><div><dt>Edición</dt><dd>'+ph("[NOMBRE]")+'</dd></div><div><dt>Revisores</dt><dd>'+ph("[NOMBRES]")+'</dd></div><div><dt>ISSN</dt><dd>'+ph("[ISSN]")+'</dd></div><div><dt>Licencia</dt><dd>CC BY-NC-ND 4.0</dd></div><div><dt>Fecha</dt><dd>'+ph(iss.fecha)+'</dd></div></dl></section>';
  var apos=(d.apos||[]).filter(function(a){return a&&a.x});
  if(d.intro||apos.length){
   var eid="ed-"+v.vol+"-"+iss.n;
@@ -1998,7 +2069,7 @@ function renderResponder(tok){
 }
 
 /* ---------- Rutas por hash ---------- */
-var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto Review",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
+var TITLES={suscripcion:"Suscripción · Junto",ingresar:"Ingresar · Junto",cuenta:"Tu cuenta · Junto",admin:"Panel del equipo · Junto",portada:"Junto",terminos:"Términos y condiciones · Junto",numeros:"Hemeroteca · Junto",enviar:"Enviar una pieza · Junto",nosotros:"Sobre nosotros · Junto",autor:"Autor/a · Junto",privacidad:"Política de privacidad · Junto",responder:"Responder un envío · Junto"};
 var firstRoute=true;
 function show(v,nav,title){
  view=v;
@@ -2082,7 +2153,8 @@ function route(){
    show("autor","",an+" · Junto");return}
  }
  if(p==="filtro"){var ft=renderFiltro(h.q);show("filtro","",ft+" · Junto");return}
- if(p==="privacidad"){show("privacidad","",TITLES.privacidad);return}
+ if(p==="terminos"){show("terminos","",TITLES.terminos);return}
+ if(p==="privacidad"){show("terminos","",TITLES.terminos);setTimeout(function(){var t=$("#h-privacidad");if(t){t.scrollIntoView();try{t.focus({preventScroll:true})}catch(e){}}},60);return}
  if(p==="nosotros"){show("nosotros","nosotros",TITLES.nosotros);return}
  if(p.indexOf("responder/")===0){renderResponder(p.slice(10));show("responder","",TITLES.responder);return}
  F={linea:["Periodismo","Académico"].indexOf(h.q.linea)>-1?h.q.linea:"Todo",autor:h.q.autor||"",tema:h.q.tema||"",q:h.q.q||"",orden:["nuevas","leidas","queridas"].indexOf(h.q.orden)>-1?h.q.orden:"",fecha:""};

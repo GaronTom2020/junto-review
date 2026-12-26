@@ -375,6 +375,8 @@ select{appearance:none;padding-right:2.5rem;background-image:url("data:image/svg
 @page tapa{size:A4;margin:0;background:#f2f0e7}
 @page tapa:left{@bottom-left{content:none}}
 @page tapa:right{@bottom-right{content:none}}
+@page portada:left{@bottom-left{content:none}}
+@page portada:right{@bottom-right{content:none}}
 @page :left{@bottom-left{content:counter(page);font:9pt Georgia,serif;color:#6B5A4B}}
 @page :right{@bottom-right{content:counter(page);font:9pt Georgia,serif;color:#6B5A4B}}
 @media print{
@@ -644,8 +646,7 @@ html[data-muestra="off"] tr:has(td>.ph:only-child),
 html[data-muestra="off"] .about-p:has(>.ph:only-child),
 html[data-muestra="off"] .ok p:has(>.ph:only-child),
 html[data-muestra="off"] .foot-in span:has(.ph),
-html[data-muestra="off"] .wide.two>div:has(>#h-detalles),
-html[data-muestra="off"] .cite{display:none}
+html[data-muestra="off"] .wide.two>div:has(>#h-detalles){display:none}
 html[data-vacio] .index,html[data-vacio] #home-pull,html[data-vacio] .hero .kicker,html[data-vacio] #hero-meta,html[data-vacio] #hero-go,html[data-vacio] #hero-sample{display:none}
 .atabs{flex-wrap:wrap;gap:0 var(--s5)}
 
@@ -1593,3 +1594,54 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
 .lienzo-bar details[open]>summary::before{content:"−"}
 .lienzo-bar details>.ab-row{padding-top:.3rem}
 .adminbar.lienzo-bar{max-height:42vh}
+
+/* ---------- Compartir: enlace o PDF ---------- */
+.shr{position:relative;display:inline-flex}
+.shr-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:40;display:grid;min-width:13rem;background:var(--papel);border:1.5px solid var(--nogal);border-radius:2px}
+.shr-menu[hidden]{display:none}
+.shr-menu button{min-height:2.75rem;padding:0 1rem;background:none;border:0;text-align:left;color:var(--nogal);font:700 .875rem/1.2 var(--f-ui);cursor:pointer}
+.shr-menu button+button{border-top:1px solid var(--linea)}
+.shr-menu button:hover{background:var(--papel2)}
+#doc{display:none}
+@media print{
+ html.doc-print,html.doc-print body{background:#fff!important}
+ html.doc-print body>*:not(#doc){display:none!important}
+ html.doc-print #doc{display:block!important;color:#2a1f17}
+ .d-cover{page:portada;display:flex;flex-direction:column;height:240mm;break-after:page;font:11pt/1.5 Georgia,"Times New Roman",serif}
+ .d-logo{width:66mm;height:auto;align-self:flex-start;margin:0 0 9mm 5mm}
+ .d-data{border-top:.5mm solid #000;border-bottom:.5mm solid #000;padding:6mm 0 3mm;font-size:12pt;line-height:1.3;color:#000}
+ .d-data p{margin:0 0 3.5mm;overflow-wrap:anywhere}
+ .d-about{margin:5mm 0 0;font-size:9pt;line-height:1.3;color:#000}
+ .d-data .d-title{font:400 24pt/1.15 "Libre Caslon Display",Georgia,serif;margin-bottom:6mm;text-wrap:balance}
+ #doc .d-cover a{color:#8a3d2b;text-decoration:underline;text-underline-offset:.15em}
+ #doc .d-art{break-after:auto}
+ #doc .d-art .b-title{margin:0 0 3mm}
+ #doc .d-art{page:doc}
+ #doc .d-art .b-body{column-count:1}
+ #doc .d-abs{break-inside:avoid;margin:0 9mm 8mm;padding:3mm 0 4mm;border-top:.3mm solid #2a1f17;border-bottom:.3mm solid #2a1f17;font:9.5pt/1.5 Georgia,"Times New Roman",serif}
+ #doc .d-abs h2{margin:0 0 2mm;text-align:center;font:700 8.5pt/1.4 var(--f-ui);letter-spacing:.14em;text-transform:uppercase}
+ #doc .d-abs p{margin:0;text-align:justify;hyphens:auto}
+ #doc .d-abs .d-kw{margin-top:2.5mm;text-align:left}
+ /* figuras: a lo ancho de la hoja (dos por hoja) y con marco, para que el fondo blanco del gráfico no se pierda */
+ #doc .b-body .fig{column-span:all;width:auto!important;margin:4mm 0}
+ #doc .b-body .fig img{display:block;margin:0 auto;width:auto!important;max-width:120mm!important;max-height:108mm!important;border:.3mm solid #6B5A4B;padding:1.5mm;box-sizing:border-box}
+ #doc .b-body p.d-ref{text-align:left;overflow-wrap:anywhere}
+ #doc .b-body .fnotes .fnback{display:inline}
+ #doc .b-body .fnref a{color:#8a3d2b}
+ #doc .b-body .d-link{text-align:left;overflow-wrap:anywhere}
+}
+
+.check a,.count a{color:var(--lacre);text-underline-offset:.2em}
+.shr-menu a{display:flex;align-items:center;min-height:2.75rem;padding:0 1rem;color:var(--nogal);font:700 .875rem/1.2 var(--f-ui);text-decoration:none}
+.shr-menu>:not(:first-child){border-top:1px solid var(--linea)}
+.shr-menu a:hover{background:var(--papel2)}
+/* cita textual de 40 palabras o más: sangrada y sin comillas ni adornos */
+.cita-larga{margin:var(--s4) 0;padding:0 0 0 2rem}
+.cita-larga p{margin:0}
+@media print{
+ .b-body .cita-larga{margin:4mm 0;padding-left:12.7mm}
+ html.doc-print{counter-reset:art}
+ #doc .d-rev svg.m{width:4.2mm;height:3.8mm;vertical-align:-.4mm;margin:0 .8mm}
+ #doc .b-body .fnref a{padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
+ #doc .b-body .fnref{margin:0;padding:0}
+}
