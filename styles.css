@@ -1611,7 +1611,7 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  .d-logo{width:30mm;height:auto;align-self:flex-start}
  .d-data{margin-top:30mm;padding-bottom:10mm;border-bottom:.3mm solid #2a1f17}
  .d-data p{margin:0}
- .d-data .d-title{font:400 26pt/1.12 "Libre Caslon Display",Georgia,serif}
+ .d-data .d-title{font:400 26pt/1.12 "Libre Caslon Display",Georgia,serif;text-wrap:balance}
  .d-data .d-by{margin-top:6mm;font-size:13pt}
  .d-data .d-meta{margin-top:3mm;font-size:10pt;line-height:1.6;color:#6B5A4B}
  .d-cite{margin-top:8mm;font-size:9.5pt;overflow-wrap:anywhere}
