@@ -75,7 +75,8 @@ Tokens en `:root` (papel alto `#E8E5D8`, línea `#CFC8B6` y tinta suave `#6B5A4B
 
 ## Pendientes que dependen de Tomas
 - Lema (la propuesta "Pensar en voz alta" está a validar).
-- Revisar el borrador de Términos y condiciones (`#terminos`) y definir la licencia.
+- Revisar el borrador de Términos y condiciones (`#terminos`).
+- Licencia decidida: **CC BY-NC-ND 4.0**. Quien envía autoriza además a Junto a publicar traducciones, también automáticas (a futuro: avisar que la traducción es automática y que vale el original). Falta pedir esa aceptación a quienes publicaron antes.
 - Logo oficial en SVG para reemplazar el monograma de tres hebras dibujado a mano en el header. El manual indica que el logotipo se usa siempre como imagen.
 - Contenido real del número cero (8 a 10 piezas pedidas a socios y docentes antes de abrir la convocatoria).
 - Crear el proyecto Supabase y seguir `supabase/README.md` (Tomas ya eligió Supabase para recibir envíos). Pendientes: SMTP propio para los mails de ingreso, política de privacidad, aviso automático de envíos nuevos y decidir si hace falta captcha.
