@@ -1023,62 +1023,21 @@ function rdaClose(except){document.querySelectorAll("[data-rda].open").forEach(f
 document.addEventListener("click",function(e){var r=e.target.closest("[data-rda]");rdaClose(r);if(!r)return;var o=!r.classList.contains("open");r.classList.toggle("open",o);r.setAttribute("aria-expanded",o?"true":"false")});
 document.addEventListener("keydown",function(e){var r=e.target.closest&&e.target.closest("[data-rda]");if(r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();r.click()}else if(e.key==="Escape")rdaClose(null)});
 var INVITA="Te invito a leer esta nota en Junto";
+/* LinkedIn: la publicación lleva los datos de la nota, su enlace (primero, para que arme la vista previa) y el del sitio */
+function textoLI(n){return INVITA+":\n«"+n.titulo+"», de "+(n.autor||"autoría anónima")+".\n"+shareUrl(n.id)+"\n\nConocé la revista: https://www.juntoucema.com.ar"}
 function redes(n){
- var url=shareUrl(n.id);
+ var url=shareUrl(n.id),movil=html.dataset.input==="touch";
+ /* en computadora LinkedIn acepta el texto ya escrito; en el teléfono solo el enlace, así que el texto va copiado */
+ var li=movil?"https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url):"https://www.linkedin.com/feed/?shareActive=true&text="+encodeURIComponent(textoLI(n));
  return '<a href="'+esc("https://wa.me/?text="+encodeURIComponent(INVITA+": "+url))+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>'+
-  '<a href="'+esc("https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(url))+'" target="_blank" rel="noopener noreferrer" data-share-li>LinkedIn</a>'+
-  '<button type="button" data-share-ig="'+n.id+'">Historia de Instagram</button>';
-}
-/* Instagram no deja que una web arme la historia con el enlace puesto: se prepara la imagen (1080×1920), se la pasa
-   a la app desde el menú del teléfono y el enlace queda copiado para pegarlo como sticker. */
-var HIST={};
-function historia(n){
- if(HIST[n.id])return HIST[n.id].p;
- var h=HIST[n.id]={file:null};
- var logo=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src="assets/img/circulo-tinta.webp"});
- var letra=document.fonts&&document.fonts.load?document.fonts.load('80px "Libre Caslon Display"').catch(function(){}):null;
- h.p=Promise.all([logo,letra]).then(function(r){
-  var c=document.createElement("canvas");c.width=1080;c.height=1920;var x=c.getContext("2d");
-  x.fillStyle="#f2f0e7";x.fillRect(0,0,1080,1920);
-  if(r[0])x.drawImage(r[0],90,200,520,520*r[0].height/r[0].width);
-  function parrafo(t,font,color,y,alto,max){
-   x.font=font;x.fillStyle=color;var l="",ls=[];
-   String(t).split(/\s+/).forEach(function(w){var p=l?l+" "+w:w;if(l&&x.measureText(p).width>900){ls.push(l);l=w}else l=p});ls.push(l);
-   if(ls.length>max){ls.length=max;ls[max-1]+="…"}
-   ls.forEach(function(v){x.fillText(v,90,y,900);y+=alto});return y;
-  }
-  x.fillStyle="#2a1f17";x.fillRect(90,560,900,3);
-  var y=parrafo(n.titulo,'82px "Libre Caslon Display",Georgia,serif',"#2a1f17",680,96,7);
-  parrafo(n.autor||"Anónimo",'42px Georgia,serif',"#6B5A4B",y+30,52,2);
-  parrafo(INVITA,'56px Georgia,serif',"#8a3d2b",1540,70,3);
-  parrafo("juntoucema.com.ar",'700 36px Arial,sans-serif',"#2a1f17",1760,44,1);
-  return new Promise(function(ok){c.toBlob(ok,"image/png")});
- }).then(function(b){if(b)h.file=new File([b],"junto-historia.png",{type:"image/png"});else delete HIST[n.id];return h.file});
- return h.p;
-}
-function compartirHistoria(n){
- var url=shareUrl(n.id);
- if(navigator.clipboard)navigator.clipboard.writeText(url).catch(function(){});
- function bajar(f){
-  var a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){URL.revokeObjectURL(u)},4000);toast("Imagen descargada y enlace copiado. Subila como historia desde Instagram.");
- }
- function enviar(f){
-  if(!f){toast("No se pudo armar la imagen. Probá de nuevo.");return}
-  if(!(navigator.canShare&&navigator.canShare({files:[f]}))){bajar(f);return}
-  toast("Enlace copiado: en la historia, pegalo con el sticker «Enlace».");
-  navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=="AbortError")bajar(f)});
- }
- /* si la imagen ya está lista se comparte en el mismo toque (Safari lo exige) */
- var h=HIST[n.id];if(h&&h.file)enviar(h.file);else historia(n).then(enviar);
+  '<a href="'+esc(li)+'" target="_blank" rel="noopener noreferrer" data-share-li="'+n.id+'">LinkedIn</a>';
 }
 function shareClose(except){$$(".shr-menu").forEach(function(m){if(m!==except&&!m.hidden){m.hidden=true;m.previousElementSibling.setAttribute("aria-expanded","false")}})}
 document.addEventListener("keydown",function(e){if(e.key!=="Escape")return;var o=$$(".shr-menu").filter(function(m){return !m.hidden})[0];if(o){shareClose();o.previousElementSibling.focus()}});
 document.addEventListener("click",function(e){
  var t=e.target.closest("[data-share]"),m=t&&t.nextElementSibling;shareClose(m);
- if(t){m.hidden=!m.hidden;t.setAttribute("aria-expanded",String(!m.hidden));var sn=byId(t.dataset.share);if(sn&&!m.hidden)historia(sn);return}
- var ig=e.target.closest("[data-share-ig]");if(ig){var gn=byId(ig.dataset.shareIg);if(gn)compartirHistoria(gn);return}
- if(e.target.closest("[data-share-li]")){if(navigator.clipboard)navigator.clipboard.writeText(INVITA+": "+e.target.closest(".shr").querySelector("[data-share-li]").href.split("url=").map(decodeURIComponent)[1]).then(function(){toast("Texto copiado: pegalo en tu publicación de LinkedIn.")},function(){});return}
+ if(t){m.hidden=!m.hidden;t.setAttribute("aria-expanded",String(!m.hidden));return}
+ var li=e.target.closest("[data-share-li]");if(li){var ln=byId(li.dataset.shareLi);if(ln&&navigator.clipboard)navigator.clipboard.writeText(textoLI(ln)).then(function(){toast("Texto y enlaces copiados: si no aparecen en LinkedIn, pegalos.")},function(){});return}
  var pdf=e.target.closest("[data-share-pdf]");if(pdf){var pn=byId(pdf.dataset.sharePdf);if(pn)articlePDF(pn);return}
  var b=e.target.closest("[data-share-link]");if(!b)return;
  var n=byId(b.dataset.shareLink);if(!n)return;
