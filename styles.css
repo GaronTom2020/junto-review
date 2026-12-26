@@ -1635,3 +1635,13 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
 .shr-menu a{display:flex;align-items:center;min-height:2.75rem;padding:0 1rem;color:var(--nogal);font:700 .875rem/1.2 var(--f-ui);text-decoration:none}
 .shr-menu>:not(:first-child){border-top:1px solid var(--linea)}
 .shr-menu a:hover{background:var(--papel2)}
+/* cita textual de 40 palabras o más: sangrada y sin comillas ni adornos */
+.cita-larga{margin:var(--s4) 0;padding:0 0 0 2rem}
+.cita-larga p{margin:0}
+@media print{
+ .b-body .cita-larga{margin:4mm 0;padding-left:12.7mm}
+ html.doc-print{counter-reset:art}
+ #doc .d-rev svg.m{width:4.2mm;height:3.8mm;vertical-align:-.4mm;margin:0 .8mm}
+ #doc .b-body .fnref a{padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
+ #doc .b-body .fnref{margin:0;padding:0}
+}
