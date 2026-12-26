@@ -867,10 +867,15 @@ function apellidoN(a){
  k=Math.max(1,k);
  return w.slice(k).join(" ")+", "+ini(w.slice(0,k).join(" "));
 }
+/* APA 7.ª: dentro de un número va como artículo de revista (año); suelta, como publicación en el sitio (fecha completa y título en cursiva) */
 function citaHTML(n,vol,num){
- var d=n.pub?new Date(n.pub):null,anio=d&&!isNaN(d)?String(d.getFullYear()):ph("[AÑO]");
- var t=String(n.titulo).trim(),rev=ph("[NOMBRE DE LA REVISTA]")+(vol?", "+esc(vol)+"("+esc(num)+")":"");
- return (n.autor?(n.autor.charAt(0)==="["?ph("[APELLIDO, N.]"):esc(apellidoN(n.autor))):"Anónimo.")+" ("+anio+"). "+esc(t)+(/[.?!]$/.test(t)?" ":". ")+rev+". "+(n.real?esc(shareUrl(n.id)):ph("[ENLACE]"));
+ var d=n.pub?new Date(n.pub):null;if(d&&isNaN(d))d=null;
+ var anio=d?String(d.getFullYear()):ph("[AÑO]");
+ var fecha=vol?anio:anio+", "+(d?esc(d.toLocaleDateString("es-AR",{day:"numeric",month:"long"})):ph("[DÍA Y MES]"));
+ var t=String(n.titulo).trim(),punto=/[.?!]$/.test(t)?" ":". ",rev=ph("[NOMBRE DE LA REVISTA]");
+ var obra=vol?esc(t)+punto+"<em>"+rev+", "+esc(vol)+"</em>("+esc(num)+"). ":"<em>"+esc(t)+"</em>"+punto+rev+". ";
+ var autor=n.autor?(n.autor.charAt(0)==="["?ph("[APELLIDO, N.]"):esc(apellidoN(n.autor))):"Anónimo.";
+ return autor+" ("+fecha+"). "+obra+(n.real?esc(shareUrl(n.id)):ph("[ENLACE]"));
 }
 function articleHTML(n,idx,prev){
  var chain="";
@@ -1200,7 +1205,12 @@ document.addEventListener("click",function(e){
  var el=document.getElementById(b.dataset.copy),txt=el.textContent.trim();
  function back(t){b.textContent=t;setTimeout(function(){b.textContent="Copiar cita"},1900)}
  function fail(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);sr("Cita seleccionada. Copiala con el menú del navegador.");back("Cita seleccionada")}
- copyText(txt,function(){sr("Cita copiada");back("Copiada")},fail);
+ function ok(){sr("Cita copiada");back("Copiada")}
+ function liso(){copyText(txt,ok,fail)}
+ /* con formato, para que la cursiva llegue al procesador de texto; si el navegador no deja, va el texto liso */
+ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  try{navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([el.innerHTML],{type:"text/html"}),"text/plain":new Blob([txt],{type:"text/plain"})})]).then(ok,liso)}catch(x){liso()}
+ }else liso();
 });
 
 /* ---------- Lienzo: la página entera es una pila de bandas que el equipo ordena a su gusto ----------
