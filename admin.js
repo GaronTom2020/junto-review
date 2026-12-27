@@ -38,7 +38,7 @@ function mount(editId,root){
 
 /* ---------- vistas ---------- */
 function tabsHTML(){
- return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["metricas","Métricas"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["lectores","Lectores"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function msgHTML(){return (S.err||S.msg)?'<div class="adm-msg">'+(S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")+'</div>':""}
 function enviosHTML(){
@@ -474,7 +474,34 @@ function ajustesHTML(){
  '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
  '<p class="note">'+(on?'Encendido: las notas de ejemplo se ven siempre, sumadas a las publicadas (cualquiera sea su cantidad), y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan. Si no hay notas, la portada lo dice.')+'</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
- '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+biosHTML();
+ '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+teamHTML()+biosHTML();
+}
+/* equipo que figura en Nosotros: borrador en S.team hasta que se guarda */
+function teamDraft(){
+ if(!S.team){var l=null;try{l=JSON.parse((S.cfg&&S.cfg.equipo)||"null")}catch(e){}
+  S.team=(Array.isArray(l)?l:(window.JR_TEAM?window.JR_TEAM.get():[])).map(function(x){return {rol:x.rol||"",nombre:x.nombre||"",email:x.email||""}})}
+ return S.team;
+}
+function teamRead(){[].forEach.call(document.querySelectorAll("[data-eqrow]"),function(r){var x=S.team[+r.dataset.eqrow];if(!x)return;x.open=r.open;[].forEach.call(r.querySelectorAll("[data-eqf]"),function(i){x[i.dataset.eqf]=i.value.trim()})})}
+/* una línea por persona; los campos se ven al abrirla */
+function teamHTML(){
+ var l=teamDraft(),roles=l.map(function(x){return x.rol}).filter(function(r,i,a){return r&&a.indexOf(r)===i});
+ return '<h2 class="adm-h">Equipo</h2><p class="note">Se ve en «Nosotros». Con la misma función, aparecen juntas.</p>'+
+ '<datalist id="eq-roles">'+roles.map(function(r){return '<option value="'+esc(r)+'">'}).join("")+'</datalist><div class="eq-list">'+
+ l.map(function(x,i){return '<details class="eq-row" data-eqrow="'+i+'"'+(x.open?' open':'')+'><summary><span class="eq-n">'+esc(x.nombre||"Persona nueva")+'</span><span class="eq-r">'+esc(x.rol)+'</span></summary>'+
+  [["rol","Función","text"],["nombre","Nombre","text"],["email","Email (opcional, queda público)","email"]].map(function(f){return '<div class="field"><label for="eq-'+f[0]+'-'+i+'">'+f[1]+'</label><input id="eq-'+f[0]+'-'+i+'" type="'+f[2]+'" data-eqf="'+f[0]+'" value="'+esc(x[f[0]])+'"'+(f[0]==="rol"?' list="eq-roles"':'')+'></div>'}).join("")+
+  '<div class="ok-actions">'+(i?'<button class="btn btn-line sm" type="button" data-eq="up" data-i="'+i+'">Subir</button>':'')+'<button class="btn btn-line sm" type="button" data-eq="del" data-i="'+i+'">Quitar</button></div></details>'}).join("")+
+ '</div><div class="ok-actions"><button class="btn btn-line sm" type="button" data-eq="add">Agregar persona</button><button class="btn btn-dark sm" type="button" data-eq="save">Guardar equipo</button></div>';
+}
+function teamAct(act,i){
+ teamRead();var l=S.team;S.msg="";S.err="";
+ if(act==="add"){l.push({rol:"",nombre:"",email:"",open:true});draw();var f=document.getElementById("eq-rol-"+(l.length-1));if(f)f.focus();return}
+ if(act==="del"){l.splice(i,1);draw();return}
+ if(act==="up"){l.splice(i-1,0,l.splice(i,1)[0]);draw();return}
+ var keep=l.filter(function(x){return x.rol||x.nombre||x.email}).map(function(x){return {rol:x.rol,nombre:x.nombre,email:x.email}});
+ var bad=keep.some(function(x){return !x.rol||!x.nombre})?"Cada persona necesita función y nombre.":keep.some(function(x){return x.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email)})?"Revisá el email: no parece válido.":"";
+ if(bad){S.err=bad;draw();var m=document.querySelector(".adm-msg");if(m)m.scrollIntoView({block:"center"});return}
+ JR.adminSetting("equipo",JSON.stringify(keep)).then(function(){return load()}).then(function(){S.team=null;if(window.JR_TEAM)window.JR_TEAM.set(keep);say("Equipo guardado.")}).catch(fail);
 }
 function biosHTML(){
  var names=[];S.notes.forEach(function(n){if(n.autor&&!/^\[/.test(n.autor)&&names.indexOf(n.autor)<0)names.push(n.autor)});
@@ -501,8 +528,13 @@ function suscriptoresHTML(){
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="copy-subs">Copiar mails confirmados</button><button class="btn btn-line" type="button" data-act="csv-subs">Descargar CSV</button></div>'+
  '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde revista@ en Zoho, solo si son muy pocos (Zoho no permite boletines). Así no se personaliza la baja: pedí que respondan «baja» y borralos acá.</p>'+
  '<p class="note" id="subs-msg" role="status"></p>'+
- (S.suscr.length?'<ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
+ (S.suscr.length?'<details class="subs-det"'+(S.subsOpen?' open':'')+'><summary>Ver la lista ('+S.suscr.length+')</summary><ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul></details>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
 }
+/* lectores: métricas de lectura y, debajo, suscriptores por mail */
+function lectoresHTML(){
+ return '<h2 class="adm-h">Lectura</h2>'+metricasHTML()+'<h2 class="adm-h">Suscriptores</h2>'+suscriptoresHTML();
+}
+document.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("subs-det"))S.subsOpen=e.target.open},true);
 function metricasHTML(){
  if(S.stats===undefined)return '<p class="note">Cargando métricas…</p>';
  if(S.stats===null)return '<p class="note">Las métricas todavía no están instaladas: corré <code>supabase/v13-metricas.sql</code> en Supabase (SQL Editor).</p>';
@@ -532,7 +564,7 @@ function draw(){
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
- else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="metricas"?msgHTML()+metricasHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="lectores"?msgHTML()+lectoresHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)setupEditor();
  if(S.tab==="envios"&&S.sel)chkDraw();
@@ -1033,7 +1065,7 @@ document.addEventListener("click",function(e){
   if(t.dataset.act==="csv-subs"){var bl=new Blob(["email,confirmado,fecha\n"+(S.suscr||[]).map(function(x){return x.email+","+x.confirmado+","+x.created_at}).join("\n")],{type:"text/csv"}),u=URL.createObjectURL(bl),an=document.createElement("a");an.href=u;an.download="suscriptores.csv";document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);mm.textContent="Descargado.";return}
   var txt=okm.join(", ");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){mm.textContent=okm.length+" mails copiados."},function(){mm.textContent="Tu navegador no dejó copiar solo: copiá los mails de la ventana que se abrió.";window.prompt("Copiá los mails:",txt)});return}
- if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="metricas")loadStats();return}
+ if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="lectores")loadStats();return}
  if(t.dataset.act==="dg"){S.dgDays=+t.dataset.d;JR.adminDigest(S.dgDays).then(function(x){S.digest=x;draw()},function(){S.err="No se pudo armar el resumen.";draw()});return}
  if(t.dataset.act==="dg-send"){t.disabled=true;JR.adminSendDigest(S.dgDays||7).then(function(ok){S.msg=ok?"Resumen enviado al mail de avisos del equipo.":"No se pudo enviar: falta configurar los mails (avisos.sql y el ajuste aviso_a).";S.err="";draw()},function(){S.err="No se pudo enviar el resumen.";draw()});return}
  if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}
@@ -1045,6 +1077,7 @@ document.addEventListener("click",function(e){
   var it=ids.splice(ix,1)[0];
   if(t.dataset.mv==="up")ids.splice(Math.max(0,ix-1),0,it);else if(t.dataset.mv==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
   t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
+ if(t.dataset.eq){teamAct(t.dataset.eq,+t.dataset.i);return}
  if(t.dataset.bio){
   var bt=$("#bio-"+t.dataset.i);if(!bt)return;
   JR.adminSetting("bio:"+t.dataset.bio,bt.value.trim()).then(function(){return load()}).then(function(){say("Biografía guardada.")}).catch(fail);return}
