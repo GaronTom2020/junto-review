@@ -651,7 +651,7 @@ html[data-muestra="off"] tr:has(td>.ph:only-child),
 html[data-muestra="off"] .about-p:has(>.ph:only-child),
 html[data-muestra="off"] .ok p:has(>.ph:only-child),
 html[data-muestra="off"] .foot-in span:has(.ph),
-html[data-muestra="off"] .wide.two>div:has(#h-detalles){display:none}
+html[data-muestra="off"] .wide.two>div:has(>#h-detalles){display:none}
 html[data-vacio] .index,html[data-vacio] #home-pull,html[data-vacio] .hero .kicker,html[data-vacio] #hero-meta,html[data-vacio] #hero-go,html[data-vacio] #hero-sample{display:none}
 .atabs{flex-wrap:wrap;gap:0 var(--s5)}
 
@@ -1202,28 +1202,22 @@ html[data-device="mobile"] #wys-hint{display:none}
 .send #proc-wrap .facts>div{grid-template-columns:1fr}
 html[data-device="desktop"] .send #proc-wrap .facts>div{grid-template-columns:1fr;gap:.25rem}
 /* la tabla comparativa se apila en la columna angosta */
-.send #proc-wrap .cmp thead td,.send #proc-wrap .cmp th[scope=col]{display:none}
-.send #proc-wrap .cmp tbody tr{display:block;padding:var(--s4) 0;border-top:1px solid var(--linea)}
-.send #proc-wrap .cmp th[scope=row]{display:block;width:auto;padding:0 0 var(--s2);border:0}
-.send #proc-wrap .cmp td{display:block;padding:var(--s2) 0;border:0}
-.send #proc-wrap .cmp td::before{content:attr(data-l);display:block;font:700 .75rem/1.2 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* en la columna angosta la tabla sigue siendo de tres: los sellos arriba y cada renglón con su título encima */
+.send #proc-wrap .cmp,.send #proc-wrap .cmp thead,.send #proc-wrap .cmp tbody{display:block}
+.send #proc-wrap .cmp thead tr,.send #proc-wrap .cmp tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--s3)}
+.send #proc-wrap .cmp thead td{display:none}
+.send #proc-wrap .cmp th[scope=col]{display:grid;align-content:end;justify-items:start;gap:var(--s2);padding:0 0 var(--s3);font:700 .8125rem/1.2 var(--f-ui);text-align:left}
+.send #proc-wrap .cmp th[scope=col] [data-meter]{margin:0}
+.send #proc-wrap .cmp tbody tr{padding:var(--s4) 0;border-top:1px solid var(--linea)}
+.send #proc-wrap .cmp th[scope=row]{display:block;grid-column:1/-1;width:auto;padding:0 0 var(--s2);border:0}
+.send #proc-wrap .cmp td{display:block;padding:0;border:0;font-size:.875rem;line-height:1.45;overflow-wrap:break-word}
+.send #proc-wrap .cmp td::before{display:none}
 @media (min-width:64rem){
  html[data-device="desktop"] .send{max-width:84rem;display:grid;grid-template-columns:minmax(0,40rem) minmax(0,1fr);column-gap:var(--s7);align-items:start}
  html[data-device="desktop"] .send>.back{grid-column:1/-1}
  html[data-device="desktop"] .send>#form-wrap,html[data-device="desktop"] .send>.ok{grid-column:1}
  html[data-device="desktop"] .send>#proc-wrap{grid-column:2;grid-row:2/span 4;border-top:0;margin-top:0;padding-left:var(--s5);border-left:1px solid var(--linea)}
 }
-/* cada apartado del proceso se abre a pedido, para que la columna no quede larga */
-.send #proc-wrap .wide,.send #proc-wrap .wide.tone{padding:0}
-.send #proc-wrap .two{gap:0}
-.send #proc-wrap .acc{border-bottom:1px solid var(--linea)}
-.acc>summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:3.5rem;list-style:none;cursor:pointer}
-.acc>summary::-webkit-details-marker{display:none}
-.acc>summary::after{content:"+";font:400 1.5rem/1 var(--f-ui);color:var(--lacre)}
-.acc[open]>summary::after{content:"−"}
-.acc>summary:hover h2{color:var(--lacre)}
-.send #proc-wrap .acc>summary .wide-h{margin:0;font-size:1.25rem}
-.send #proc-wrap .acc[open]{padding-bottom:var(--s4)}
 @media print{.send #proc-wrap{display:none}}
 #proc-wrap{border-top:1px solid var(--linea);margin-top:var(--s5)}
 .adm-list>li{position:relative}
