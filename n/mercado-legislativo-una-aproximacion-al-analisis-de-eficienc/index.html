@@ -617,6 +617,7 @@ El IELP está dado por una metodología mixta. Una parte cualitativa establece u
   </section>
   <div class="atabs acct-tabs" id="acct-tabs" role="group" aria-label="Secciones de la cuenta">
    <button type="button" class="atab" data-ct="guardadas" aria-pressed="true">Guardadas</button>
+   <button type="button" class="atab" data-ct="novedades" aria-pressed="false" hidden>Novedades</button>
    <button type="button" class="atab" data-ct="equipo" aria-pressed="false" hidden>Panel del equipo</button>
   </div>
   <section id="ct-guardadas" aria-label="Guardadas">
@@ -625,6 +626,12 @@ El IELP está dado por una metodología mixta. Una parte cualitativa establece u
    <div class="g-tools" id="g-tools"></div>
    <ol class="list" id="g-list"></ol>
    <p class="list-empty" id="g-empty" hidden><span id="g-empty-t"></span> <a href="#feed">Ir a leer</a></p>
+  </section>
+  <section id="ct-novedades" aria-label="Novedades por mail" hidden>
+   <p id="nov-estado" role="status"></p>
+   <label class="nov-ok" id="nov-ok" hidden><input type="checkbox" id="nov-check"> Quiero recibir por mail las novedades de Junto.</label>
+   <button class="btn btn-dark" type="button" id="nov-on" hidden>Suscribirme</button>
+   <button class="btn btn-line" type="button" id="nov-off" hidden>Darme de baja</button>
   </section>
   <section class="team" id="team-sec" aria-label="Panel del equipo" hidden>
    <div id="cuenta-admin-body"></div>
