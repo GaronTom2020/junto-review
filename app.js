@@ -1715,6 +1715,7 @@ function layoutPage(pg,bands,edit,stk){
  sec.classList.add("bandcol");
  [].slice.call(sec.querySelectorAll(":scope>.cv-zone,:scope>.band-sec,:scope>.bnd-strip,:scope>.stk-layer")).forEach(function(e){e.remove()});
  [].slice.call(sec.querySelectorAll(":scope>.nat-wrap")).forEach(function(w){[].slice.call(w.children).forEach(function(e){if(!e.classList.contains("nat-ov"))sec.appendChild(e)});w.remove()});
+ if(edit)[].forEach.call(sec.querySelectorAll("details.acc"),function(d){d.open=true});
  var groups=natGroups(pg,sec),used=[];
  Object.keys(groups).forEach(function(k){var gone=!bands.some(function(b){return b.k==="nat"&&b.n===k});groups[k].forEach(function(e){used.push(e);e.style.order="";e.classList.toggle("nat-gone",gone)})});
  [].forEach.call(sec.children,function(e){if(used.indexOf(e)<0&&!e.matches(FLAT))e.style.order="9999"});
