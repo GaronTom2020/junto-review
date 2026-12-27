@@ -38,7 +38,7 @@ function mount(editId,root){
 
 /* ---------- vistas ---------- */
 function tabsHTML(){
- return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["metricas","Métricas"],["suscriptores","Suscriptores ("+(S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0)+")"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+ return '<div class="atabs" role="group" aria-label="Secciones">'+[["envios","Envíos ("+S.subs.length+")"],["notas","Notas ("+S.notes.length+")"],["numeros","Números ("+S.issues.length+")"],["lectores","Lectores"],["ajustes","Ajustes"]].map(function(t){return '<button type="button" class="atab" data-tab="'+t[0]+'" aria-pressed="'+(S.tab===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
 }
 function msgHTML(){return (S.err||S.msg)?'<div class="adm-msg">'+(S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':"")+(S.msg?'<p class="note ok-msg" role="status">'+esc(S.msg)+'</p>':"")+'</div>':""}
 function enviosHTML(){
@@ -528,8 +528,13 @@ function suscriptoresHTML(){
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="copy-subs">Copiar mails confirmados</button><button class="btn btn-line" type="button" data-act="csv-subs">Descargar CSV</button></div>'+
  '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde revista@ en Zoho, solo si son muy pocos (Zoho no permite boletines). Así no se personaliza la baja: pedí que respondan «baja» y borralos acá.</p>'+
  '<p class="note" id="subs-msg" role="status"></p>'+
- (S.suscr.length?'<ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
+ (S.suscr.length?'<details class="subs-det"'+(S.subsOpen?' open':'')+'><summary>Ver la lista ('+S.suscr.length+')</summary><ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul></details>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
 }
+/* lectores: métricas de lectura y, debajo, suscriptores por mail */
+function lectoresHTML(){
+ return '<h2 class="adm-h">Lectura</h2>'+metricasHTML()+'<h2 class="adm-h">Suscriptores</h2>'+suscriptoresHTML();
+}
+document.addEventListener("toggle",function(e){if(e.target.classList&&e.target.classList.contains("subs-det"))S.subsOpen=e.target.open},true);
 function metricasHTML(){
  if(S.stats===undefined)return '<p class="note">Cargando métricas…</p>';
  if(S.stats===null)return '<p class="note">Las métricas todavía no están instaladas: corré <code>supabase/v13-metricas.sql</code> en Supabase (SQL Editor).</p>';
@@ -559,7 +564,7 @@ function draw(){
  var h="";
  if(S.tab==="envios"&&S.sel){h=detailHTML(S.sel)}
  else if(S.tab==="notas"&&S.ed){h=editorHTML(S.ed)}
- else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="suscriptores"?msgHTML()+suscriptoresHTML():S.tab==="metricas"?msgHTML()+metricasHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
+ else{h=tabsHTML()+(S.tab==="envios"?msgHTML()+enviosHTML():S.tab==="notas"?msgHTML()+notasHTML():S.tab==="lectores"?msgHTML()+lectoresHTML():S.tab==="ajustes"?msgHTML()+ajustesHTML():numerosHTML())}
  b.innerHTML=h;
  if(S.tab==="notas"&&S.ed)setupEditor();
  if(S.tab==="envios"&&S.sel)chkDraw();
@@ -1060,7 +1065,7 @@ document.addEventListener("click",function(e){
   if(t.dataset.act==="csv-subs"){var bl=new Blob(["email,confirmado,fecha\n"+(S.suscr||[]).map(function(x){return x.email+","+x.confirmado+","+x.created_at}).join("\n")],{type:"text/csv"}),u=URL.createObjectURL(bl),an=document.createElement("a");an.href=u;an.download="suscriptores.csv";document.body.appendChild(an);an.click();an.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);mm.textContent="Descargado.";return}
   var txt=okm.join(", ");
   (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){mm.textContent=okm.length+" mails copiados."},function(){mm.textContent="Tu navegador no dejó copiar solo: copiá los mails de la ventana que se abrió.";window.prompt("Copiá los mails:",txt)});return}
- if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="metricas")loadStats();return}
+ if(t.dataset.tab){S.tab=t.dataset.tab;S.sel=null;S.ed=null;S.iss=null;S.msg="";S.err="";draw();if(S.tab==="lectores")loadStats();return}
  if(t.dataset.act==="dg"){S.dgDays=+t.dataset.d;JR.adminDigest(S.dgDays).then(function(x){S.digest=x;draw()},function(){S.err="No se pudo armar el resumen.";draw()});return}
  if(t.dataset.act==="dg-send"){t.disabled=true;JR.adminSendDigest(S.dgDays||7).then(function(ok){S.msg=ok?"Resumen enviado al mail de avisos del equipo.":"No se pudo enviar: falta configurar los mails (avisos.sql y el ajuste aviso_a).";S.err="";draw()},function(){S.err="No se pudo enviar el resumen.";draw()});return}
  if(t.dataset.filtro!==undefined&&t.classList.contains("chip")){S.filtro=t.dataset.filtro;draw();return}

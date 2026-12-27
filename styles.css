@@ -1666,3 +1666,4 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
 .eq-n{font-weight:700}
 .eq-r{margin-left:auto;font-size:.8125rem;color:var(--muted);text-align:right}
 .eq-row[open]{padding-bottom:var(--s3)}
+.subs-det summary{min-height:2.75rem;display:flex;align-items:center;cursor:pointer;font:700 .9375rem/1.2 var(--f-ui);color:var(--lacre)}
