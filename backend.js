@@ -129,6 +129,8 @@ JR.track=function(track,email){return JR.db.rpc("track_status",{p_track:track,p_
 JR.subscribe=function(email){return JR.db.rpc("subscribe",{p_email:email}).then(need)};
 JR.confirmSub=function(token){return JR.db.rpc("confirm_subscription",{p_token:token}).then(need)};
 JR.unsub=function(token){return JR.db.rpc("unsubscribe",{p_token:token}).then(need)};
+JR.mySub=function(){return JR.db.rpc("my_subscription").then(need)};
+JR.setMySub=function(on){return JR.db.rpc("set_my_subscription",{p_on:on}).then(need)};
 JR.adminSubscribers=function(){return JR.db.from("subscribers").select("email,token,confirmado,created_at,confirmado_en").order("created_at",{ascending:false}).then(need)};
 JR.adminDeleteSubscriber=function(email){return JR.db.from("subscribers").delete().eq("email",email).then(need)};
 

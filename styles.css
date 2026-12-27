@@ -1647,3 +1647,8 @@ body.editando [data-rt].rt-on,body.editando .rt-on{outline:2px solid var(--lacre
  #doc .b-body .fnref a{padding:0!important;margin:0!important;min-width:0!important;min-height:0!important}
  #doc .b-body .fnref{margin:0;padding:0}
 }
+
+/* Cuenta · Novedades por mail */
+.nov-ok{display:flex;gap:.6rem;align-items:flex-start;margin:0 0 var(--s5);font:400 .9375rem/1.4 var(--f-ui)}
+#nov-estado{margin:0 0 var(--s5);max-width:65ch}
+#ct-novedades [hidden]{display:none}
