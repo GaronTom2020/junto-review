@@ -68,7 +68,7 @@ function buildPublic(rows,issues,cfg){
  var volumenes=Object.keys(vols).map(function(k){return vols[k]}).sort(function(a,b){return b.vol-a.vol});
  var bios={};Object.keys(cfg).forEach(function(k){if(k.indexOf("bio:")===0&&cfg[k])bios[k.slice(4)]=cfg[k]});
  var layouts={};Object.keys(cfg).forEach(function(k){if(k.indexOf("layout:")===0){try{var l=JSON.parse(cfg[k]);if(l&&typeof l==="object")layouts[k.slice(7)]=l}catch(e){}}});
- return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,layouts:layouts,portada:cfg.portada||""};
+ return {notas:notas,volumenes:volumenes,muestra:cfg.muestra!=="off",bios:bios,equipo:cfg.equipo||"",layouts:layouts,portada:cfg.portada||""};
 }
 JR.loadPublic=function(){
  if(!JR.db)return Promise.resolve(null);

@@ -474,7 +474,31 @@ function ajustesHTML(){
  '<p class="note">Ahora está <b>'+(on?"encendido":"apagado")+'</b>.</p>'+
  '<p class="note">'+(on?'Encendido: las notas de ejemplo se ven siempre, sumadas a las publicadas (cualquiera sea su cantidad), y los textos entre corchetes (fechas, ISSN, nombres, plazos) aparecen como recordatorio.':'Apagado: el sitio muestra solo lo que está publicado. Los textos entre corchetes y los bloques de ejemplo se ocultan. Si no hay notas, la portada lo dice.')+'</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="toggle-muestra">'+(on?"Apagar el modo de muestra":"Encender el modo de muestra")+'</button></div>'+
- '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+biosHTML();
+ '<p class="note">El cambio lo ve todo el mundo al recargar la página.</p>'+teamHTML()+biosHTML();
+}
+/* equipo que figura en Nosotros: borrador en S.team hasta que se guarda */
+function teamDraft(){
+ if(!S.team){var l=null;try{l=JSON.parse((S.cfg&&S.cfg.equipo)||"null")}catch(e){}
+  S.team=(Array.isArray(l)?l:(window.JR_TEAM?window.JR_TEAM.get():[])).map(function(x){return {rol:x.rol||"",nombre:x.nombre||"",email:x.email||""}})}
+ return S.team;
+}
+function teamRead(){[].forEach.call(document.querySelectorAll("[data-eqrow]"),function(r){var x=S.team[+r.dataset.eqrow];if(x)[].forEach.call(r.querySelectorAll("[data-eqf]"),function(i){x[i.dataset.eqf]=i.value.trim()})})}
+function teamHTML(){
+ var l=teamDraft();
+ return '<h2 class="adm-h">Equipo</h2><p class="note">Figura en «Nosotros» y en los datos de la edición de cada número. El email es opcional y, si lo cargás, queda visible para cualquiera.</p>'+
+ l.map(function(x,i){return '<fieldset class="pick" data-eqrow="'+i+'"><legend>Renglón '+(i+1)+'</legend>'+[["rol","Función","text"],["nombre","Nombre","text"],["email","Email (opcional)","email"]].map(function(f){return '<div class="field"><label for="eq-'+f[0]+'-'+i+'">'+f[1]+'</label><input id="eq-'+f[0]+'-'+i+'" type="'+f[2]+'" data-eqf="'+f[0]+'" value="'+esc(x[f[0]])+'"></div>'}).join("")+
+  '<div class="ok-actions">'+(i?'<button class="btn btn-line sm" type="button" data-eq="up" data-i="'+i+'">Subir</button>':'')+'<button class="btn btn-line sm" type="button" data-eq="del" data-i="'+i+'">Quitar</button></div></fieldset>'}).join("")+
+ '<div class="ok-actions"><button class="btn btn-line" type="button" data-eq="add">Agregar renglón</button><button class="btn btn-dark" type="button" data-eq="save">Guardar equipo</button></div>';
+}
+function teamAct(act,i){
+ teamRead();var l=S.team;S.msg="";S.err="";
+ if(act==="add"){l.push({rol:"",nombre:"",email:""});draw();var f=document.getElementById("eq-rol-"+(l.length-1));if(f)f.focus();return}
+ if(act==="del"){l.splice(i,1);draw();return}
+ if(act==="up"){l.splice(i-1,0,l.splice(i,1)[0]);draw();return}
+ var keep=l.filter(function(x){return x.rol||x.nombre||x.email});
+ var bad=keep.some(function(x){return !x.rol||!x.nombre})?"Cada renglón necesita función y nombre.":keep.some(function(x){return x.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email)})?"Revisá el email: no parece válido.":"";
+ if(bad){S.err=bad;draw();var m=document.querySelector(".adm-msg");if(m)m.scrollIntoView({block:"center"});return}
+ JR.adminSetting("equipo",JSON.stringify(keep)).then(function(){return load()}).then(function(){S.team=null;if(window.JR_TEAM)window.JR_TEAM.set(keep);say("Equipo guardado.")}).catch(fail);
 }
 function biosHTML(){
  var names=[];S.notes.forEach(function(n){if(n.autor&&!/^\[/.test(n.autor)&&names.indexOf(n.autor)<0)names.push(n.autor)});
@@ -1045,6 +1069,7 @@ document.addEventListener("click",function(e){
   var it=ids.splice(ix,1)[0];
   if(t.dataset.mv==="up")ids.splice(Math.max(0,ix-1),0,it);else if(t.dataset.mv==="down")ids.splice(ix+1,0,it);else ids.unshift(it);
   t.disabled=true;JR.adminReorder(ids).then(function(){return load()}).then(function(){S.msg=t.dataset.mv==="top"?"Ahora es la nota de tapa.":"Orden actualizado.";draw()}).catch(fail);return}
+ if(t.dataset.eq){teamAct(t.dataset.eq,+t.dataset.i);return}
  if(t.dataset.bio){
   var bt=$("#bio-"+t.dataset.i);if(!bt)return;
   JR.adminSetting("bio:"+t.dataset.bio,bt.value.trim()).then(function(){return load()}).then(function(){say("Biografía guardada.")}).catch(fail);return}

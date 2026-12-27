@@ -97,6 +97,15 @@ function authorPlain(n){return n.autor||"Anónimo"}
 function issueTag(n){var i=issueOf[n.id];return i?"Vol. "+i.vol+" · N.º "+i.n:""}
 
 var DEMO=true,MUESTRA=true,BIOS={},FAV={},JRX=window.JR||{enabled:false,on:function(){}};
+/* equipo de la revista: el panel (Ajustes) lo guarda en site_settings['equipo']; sin eso, esta lista (la misma que trae index.html) */
+var EQUIPO_BASE=[{rol:"Editora en jefe",nombre:"Denisse Cabaud"},{rol:"Comité de revisores",nombre:"[NOMBRES]"},{rol:"Responsable del sitio web",nombre:"Tomas Garona",email:"tgarona@juntoucema.com.ar"}],EQUIPO=EQUIPO_BASE;
+function parseTeam(t){try{var l=JSON.parse(t||"null");if(Array.isArray(l))return l.filter(function(x){return x&&x.rol&&x.nombre})}catch(e){}return EQUIPO_BASE}
+function teamRows(mail){
+ return EQUIPO.map(function(x){var nm=/^\[.*\]$/.test(x.nombre)?'<span class="ph">'+esc(x.nombre)+'</span>':esc(x.nombre);
+  return '<div><dt>'+esc(x.rol)+'</dt><dd>'+nm+(mail&&x.email?' · <a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'')+'</dd></div>'}).join("");
+}
+function paintTeam(){var dl=$("#equipo-list");if(dl)dl.innerHTML=teamRows(true)}
+window.JR_TEAM={get:function(){return EQUIPO},set:function(l){EQUIPO=l;paintTeam()}};
 var LIKED={},STATS={},READ={},VIEWED={},LASTVISIT=0,FEEDSORT="vos";
 try{READ=JSON.parse(localStorage.getItem("jr-read")||"{}")||{};LASTVISIT=+localStorage.getItem("jr-last")||0;localStorage.setItem("jr-last",String(Date.now()))}catch(e){}
 function byName(a,b){return a.nombre.localeCompare(b.nombre,"es")}
@@ -173,7 +182,7 @@ function loadData(){
  return JRX.init().then(function(ok){return ok?JRX.loadPublic():null}).then(function(pub){
   if(pub){
    /* el modo de muestra no depende de cuántas notas haya: encendido, las de ejemplo se suman a las reales; apagado, solo lo publicado */
-   DEMO=false;MUESTRA=pub.muestra!==false;BIOS=pub.bios||{};LAY=parseLay(pub.portada);LAYOUTS=pub.layouts||{};
+   DEMO=false;MUESTRA=pub.muestra!==false;BIOS=pub.bios||{};EQUIPO=parseTeam(pub.equipo);LAY=parseLay(pub.portada);LAYOUTS=pub.layouts||{};
    if(!MUESTRA)return pub;
    return fetch("data/notes.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(ex){
     var ids={};pub.notas.forEach(function(n){ids[n.id]=1});
@@ -197,6 +206,7 @@ function loadData(){
 loadData().then(function(d){
  NOTES=d.notas;VOLS=d.volumenes||[];
  VOLS.forEach(function(v){v.numeros.forEach(function(n){n.notas.forEach(function(id){issueOf[id]={vol:v.vol,anio:v.anio,n:n.n}})})});
+ paintTeam();
  return userBits();
 }).then(function(){
  /* volver al destino que se guardó antes de salir a buscar el enlace del mail */
@@ -1853,7 +1863,7 @@ function renderIssue(vol,n){
  var h='<div class="book-bar"><a class="back" href="#numeros">← Números</a><div class="btns"><a class="btn btn-line" href="#feed">Leer como feed</a>'+(iss.pdf?'<a class="btn btn-dark" href="'+esc(iss.pdf)+'" download>Descargar PDF</a>':'<button class="btn btn-dark" type="button" data-print>Guardar como PDF</button>')+'</div></div>';
  var dim=d.covd==null?58:Math.max(0,Math.min(90,+d.covd||0)),covs=d.covs==null||d.covs===""?"Círculo de Ciencias Políticas<br>UCEMA":esc(d.covs);
  h+='<section class="sheet cover'+(cv?' has-photo':'')+'" aria-label="Tapa" style="--dim:'+(dim/100)+'">'+(cv?'<img class="cover-photo" src="'+esc(cv)+'" alt="" loading="eager">':'<img class="cover-arcs" src="assets/svg/arcos-marca.svg" alt="" aria-hidden="true">')+'<div class="cover-txt"><p class="cover-kicker">Volumen '+v.vol+' · Número '+iss.n+'</p><h1 class="cover-title" tabindex="-1">'+esc(d.covt||iss.nombre)+'</h1><p class="cover-sub">'+covs+'</p></div><div class="cover-foot"><img src="assets/img/logotipo-tinta.webp" width="700" height="332" alt="Junto"><span>'+v.anio+'</span></div></section>';
- h+='<section class="sheet colophon" aria-label="Datos de la edición"><h2 class="sec-head">Datos de la edición</h2><dl><div><dt>Editora en jefe</dt><dd>Denisse Cabaud</dd></div><div><dt>Revisores</dt><dd>'+ph("[NOMBRES]")+'</dd></div><div><dt>Licencia</dt><dd>CC BY-NC-ND 4.0</dd></div><div><dt>Fecha</dt><dd>'+ph(iss.fecha)+'</dd></div></dl></section>';
+ h+='<section class="sheet colophon" aria-label="Datos de la edición"><h2 class="sec-head">Datos de la edición</h2><dl>'+teamRows(false)+'<div><dt>Licencia</dt><dd>CC BY-NC-ND 4.0</dd></div><div><dt>Fecha</dt><dd>'+ph(iss.fecha)+'</dd></div></dl></section>';
  var apos=(d.apos||[]).filter(function(a){return a&&a.x});
  if(d.intro||apos.length){
   var eid="ed-"+v.vol+"-"+iss.n;
