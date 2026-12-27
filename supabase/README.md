@@ -42,18 +42,17 @@ Hasta acá el sitio sigue igual que hoy: sin Supabase configurado funciona como 
 
 ## Parte C · Mails de ingreso gratis y sin tope bajo
 
-El servicio de mails que trae Supabase manda solo unos pocos por hora: sirve para probar, no para el público. La alternativa gratuita más simple es usar el Gmail del club, que admite unos 500 mails por día.
+El servicio de mails que trae Supabase manda solo unos pocos por hora: sirve para probar, no para el público. Se usa **Brevo** (cuenta y dominio: Parte F, paso F1).
 
-1. Entrá a `clubrotterdamucema@gmail.com` → *Gestionar tu cuenta de Google* → *Seguridad*. Activá la **verificación en dos pasos** si no la tiene.
-2. Buscá **Contraseñas de aplicaciones** (myaccount.google.com/apppasswords), creá una llamada `Junto` y copiá las 16 letras.
-3. En Supabase → *Authentication* → *Emails* → *SMTP Settings* → activar *Enable custom SMTP*:
-   - **Sender email:** `clubrotterdamucema@gmail.com`
+1. En Brevo → *SMTP & API* → *SMTP*: anotá el **Login** y creá una **SMTP key**.
+2. En Supabase → *Authentication* → *Emails* → *SMTP Settings* → activar *Enable custom SMTP*:
+   - **Sender email:** `revista@juntoucema.com.ar`
    - **Sender name:** `Junto`
-   - **Host:** `smtp.gmail.com` · **Port:** `465`
-   - **Username:** `clubrotterdamucema@gmail.com`
-   - **Password:** las 16 letras de la contraseña de aplicación
-4. *Authentication* → *Rate Limits*: subí «Rate limit for sending emails» a **60** por hora.
-5. *Authentication* → *Emails* → *Templates*: hay dos plantillas que se usan, *Confirm signup* (la primera vez que alguien ingresa) y *Magic Link* (las siguientes). En las dos, poné este **asunto** y este **cuerpo** (el `{{ .ConfirmationURL }}` no se toca):
+   - **Host:** `smtp-relay.brevo.com` · **Port:** `587`
+   - **Username:** el *Login* que muestra Brevo
+   - **Password:** la SMTP key
+3. *Authentication* → *Rate Limits*: subí «Rate limit for sending emails» a **60** por hora.
+4. *Authentication* → *Emails* → *Templates*: hay dos plantillas que se usan, *Confirm signup* (la primera vez que alguien ingresa) y *Magic Link* (las siguientes). En las dos, poné este **asunto** y este **cuerpo** (el `{{ .ConfirmationURL }}` no se toca):
    - Asunto: `Tu código para ingresar a Junto`
    - Cuerpo (**tiene que incluir `{{ .Token }}`**: es el código que la gente escribe dentro de la app; sin eso el ingreso en la app instalada no funciona):
      ```html
@@ -92,40 +91,38 @@ Cuando la lista esté completa, ya se puede abrir la convocatoria.
 
 ## Parte F · Avisos y mails desde el panel (gratis, con el Gmail del club)
 
-Con esto: (1) al equipo le llega un mail cuando entra una pieza nueva, y (2) el equipo puede mandar mails a los autores desde el panel, con plantillas. Los mails salen de la casilla del club y quedan en su carpeta *Enviados*. Es independiente de la Parte C (que es solo para los mails de ingreso).
+Con esto: (1) al equipo le llega un mail cuando entra una pieza nueva, (2) se pueden mandar mails a los autores desde el panel y (3) salen las confirmaciones de suscripción. Todo sale desde `revista@juntoucema.com.ar` por **Brevo** (plan gratis: 300 mails por día, con el sello «Sent with Brevo»). Zoho queda para leer y escribir a mano: su política no permite mails automáticos.
 
-**F1. Crear el servicio de mails (Google Apps Script).**
-1. Entrá con el Gmail del club a **script.google.com** → *Proyecto nuevo*.
-2. Borrá el código que trae y pegá todo el contenido de `supabase/apps-script.gs`. Guardá (ícono de disquete).
-3. A la izquierda, el engranaje *Configuración del proyecto* → abajo, *Propiedades de la secuencia de comandos* → *Agregar propiedad*: nombre `SECRET`, valor una clave larga que inventes (30 letras y números al azar). **Copiala**, la vas a necesitar en F3.
-4. Arriba a la derecha: *Implementar* → *Nueva implementación* → engranaje → *Aplicación web*. En *Ejecutar como* elegí **Yo**; en *Quién tiene acceso*, **Cualquier usuario**. *Implementar*.
-5. Google pide autorizar. Si dice «Google no verificó esta app»: *Configuración avanzada* → *Ir a (nombre del proyecto)* → *Permitir*. Es tu propio script y solo puede mandar mails desde esa casilla.
-6. Copiá la **URL de la aplicación web** (termina en `/exec`).
+**F1. Cuenta y dominio en Brevo.**
+1. Creá la cuenta en **brevo.com** (plan Free).
+2. En *Senders, domains & dedicated IPs* → *Domains*, agregá `juntoucema.com.ar` y copiá en Cloudflare los registros que te pide, **sin borrar ni cambiar** los que ya están.
+3. En *Senders*, agregá `revista@juntoucema.com.ar` con el nombre `Junto`.
+4. En *SMTP & API* creá una **API key** (para F3) y, para los códigos de ingreso, una **SMTP key** (se carga en Supabase, Parte C, con host `smtp-relay.brevo.com` y puerto `587`).
 
 **F2. Instalar la parte de la base.** En Supabase → *SQL Editor* → *New query* → pegá todo `supabase/avisos.sql` → *Run*. Si dice que falta la extensión `pg_net`: *Database* → *Extensions* → activá `pg_net` y corré de nuevo.
 
-**F3. Cargar los ajustes.** En *SQL Editor* corré esto, cambiando los valores (la clave tiene que ser idéntica a la de F1):
+**F3. Cargar los ajustes.** En *SQL Editor* corré esto, cambiando los valores. La clave se pega solo ahí: nunca en el código ni en el repositorio.
 ```sql
 insert into public.settings (key, value) values
-  ('mail_url',    'PEGAR-ACÁ-LA-URL-/exec'),
-  ('mail_secret', 'PEGAR-ACÁ-LA-CLAVE'),
-  ('aviso_a',     'mail-uno@gmail.com,mail-dos@gmail.com'),
-  ('sitio',       'https://juntoucema.com.ar/')
+  ('brevo_key', 'PEGAR-ACÁ-LA-API-KEY'),
+  ('mail_from', 'revista@juntoucema.com.ar'),
+  ('aviso_a',   'uno@juntoucema.com.ar,dos@juntoucema.com.ar'),
+  ('sitio',     'https://juntoucema.com.ar/')
 on conflict (key) do update set value = excluded.value;
 ```
-`aviso_a` son las casillas que reciben el aviso (hasta 5, separadas por coma).
+`aviso_a` son las casillas que reciben el aviso, separadas por coma. Mientras no haya `brevo_key`, se sigue usando el Apps Script anterior (`mail_url` y `mail_secret`), si estaba configurado.
 
-**F3b. Estado real de los mails.** El panel muestra «Enviado» solo cuando el servicio de mails confirmó que salió, y «No salió (motivo)» si no (por ejemplo `no autorizado`: la clave `SECRET` del script y `mail_secret` no coinciden). Requiere haber corrido la versión actual de `avisos.sql`.
+**F3b. Estado real de los mails.** El panel muestra «Enviado» solo cuando Brevo aceptó el mail, y «No salió (motivo)» si no. Requiere haber corrido la versión actual de `avisos.sql`.
 
 **F4. Probar.** Mandá una pieza de prueba desde *Enviar*: tiene que llegarle el aviso al equipo en un minuto (el aviso no trae nombre ni mail del autor, solo los datos de la pieza y el enlace al panel). Después, en `#admin`, abrí un envío, elegí una plantilla en «Enviar un mail al autor» y mandátelo a vos.
 
 **Suscripciones (lectores sin cuenta).** Cualquiera puede leer todo sin ingresar. En la portada y al final del feed hay una caja «Recibí las novedades»: la persona deja su mail y recibe un mail para confirmar (doble confirmación, para que nadie anote a otro). Con la confirmación queda como suscriptor; cada mail de confirmación trae también el enlace de baja. Para que salga el mail de confirmación hace falta haber hecho esta Parte F; sin ella, la gente queda «pendiente» y no se entera.
 - En el panel, pestaña **Suscriptores**: ves cuántos hay, copiás los mails confirmados, descargás un CSV o eliminás a alguien.
-- Para avisar de un número nuevo: copiá los mails y pegalos en **CCO** de un mail desde Gmail. El sistema no manda boletines solo (Apps Script permite unos 100 mails por día, pocos para una lista grande; Gmail permite unos 500 por día).
+- Para avisar de un número nuevo: en el panel, **Números →** elegí el número **→ Avisar a los suscriptores**.
 - Anti-abuso: un mismo mail solo puede recibir una confirmación cada 10 minutos y hay un tope de 60 pedidos por hora.
 - Si ya habías corrido `schema.sql` antes, **volvé a correrlo** (y `avisos.sql`): es seguro y agrega lo nuevo.
 
-**Límites de los mails.** Desde Apps Script Gmail permite unos 100 mails por día; el sistema se frena solo en 90. Alcanza de sobra para un club. Si algún día cambiás el código del script, hay que volver a *Implementar* → *Administrar implementaciones* → editar → *Nueva versión*.
+**Límites de los mails.** Brevo gratis permite 300 por día entre códigos, avisos y suscriptores.
 
 ### Límites del plan gratuito (para tener una idea)
 

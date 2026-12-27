@@ -78,7 +78,7 @@ function detailHTML(s){
  '<div class="field"><label for="a-notas">Notas internas (no las ve el autor)</label><textarea id="a-notas">'+esc(s.notas_internas||"")+'</textarea></div>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="save-sub">Guardar estado y notas</button><a class="btn btn-line" href="'+replyLink(s)+'" target="_blank" rel="noopener">Responder al autor</a><button class="btn btn-line" type="button" data-act="publish">Publicar como nota</button></div>'+
  '<h3 class="adm-h">Enviar un mail al autor</h3>'+
- '<p class="note">Sale desde la casilla del club y queda registrado acá abajo. Para: <b>'+esc(a.email||"")+'</b></p>'+
+ '<p class="note">Sale desde revista@juntoucema.com.ar y queda registrado acá abajo. Para: <b>'+esc(a.email||"")+'</b></p>'+
  '<div class="field"><label for="m-tpl">Plantilla</label><select id="m-tpl"><option value="">Escribir desde cero</option>'+Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+TPL[k].n+'</option>'}).join("")+'</select></div>'+
  '<div class="field"><label for="m-asunto">Asunto</label><input id="m-asunto" type="text"></div>'+
  '<div class="field"><label for="m-cuerpo">Mensaje</label><textarea id="m-cuerpo" style="min-height:11rem"></textarea></div>'+
@@ -92,7 +92,7 @@ var TPL={
  aceptada:{n:"Pieza aceptada",a:function(s,a){return "Junto · Tu pieza fue aceptada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n¡Buenas noticias! «"+s.titulo+"» fue aceptada y va a salir en el número [VOL./N.º].\n\nTe avisamos cuando esté publicada.\n\nEquipo editorial de Junto"}},
  publicada:{n:"Pieza publicada",a:function(s,a){return "Junto · Tu pieza ya está publicada · "+s.track},c:function(s,a){return (a.nombre?"Hola "+a.nombre+":":"Hola:")+"\n\n«"+s.titulo+"» ya está publicada: "+location.origin+location.pathname+"\n\n¡Gracias por escribir!\n\nEquipo editorial de Junto"}}
 };
-var ESTADO_MAIL={enviado:"Enviado",entregado:"Pasado al servicio de mails (sin confirmar)",sin_configurar:"No salió: falta configurar el servicio de mails",en_cola:"En cola: confirmando…",sin_confirmar:"Sin confirmar: revisá Enviados del Gmail del club"};
+var ESTADO_MAIL={enviado:"Enviado",entregado:"Pasado al servicio de mails (sin confirmar)",sin_configurar:"No salió: falta configurar el servicio de mails",en_cola:"En cola: confirmando…",sin_confirmar:"Sin confirmar: revisá el registro de envíos en Brevo"};
 function estadoMail(e){return ESTADO_MAIL[e]||(/^fallo/.test(e)?"No salió ("+String(e).replace(/^fallo:\s*/,"")+")":e)}
 function histHTML(rows){
  if(rows===null)return "";
@@ -488,7 +488,7 @@ function avisoHTML(i){
  var ok=S.suscr?S.suscr.filter(function(x){return x.confirmado}).length:0;
  if(S.suscr===null)return '<h3 class="adm-h">Avisar a los suscriptores</h3><p class="note">Las suscripciones todavía no están instaladas (corré <code>supabase/schema.sql</code>).</p>';
  return '<h3 class="adm-h">Avisar a los suscriptores</h3>'+
- '<p class="note">Manda un mail personal a cada suscriptor confirmado ('+ok+'), con su enlace propio para darse de baja. Sale desde la casilla del club. Gmail permite unos 100 mails por día: si hay más, se mandan de a 80 y al volver a tocar el botón siguen con quienes faltan (el panel recuerda a quién ya le llegó).</p>'+
+ '<p class="note">Manda un mail personal a cada suscriptor confirmado ('+ok+'), con su enlace propio para darse de baja. Sale desde revista@juntoucema.com.ar. El plan gratis de Brevo permite 300 mails por día entre todos los envíos: si hay más, se mandan de a 80 y al volver a tocar el botón siguen con quienes faltan (el panel recuerda a quién ya le llegó).</p>'+
  '<div class="field"><label for="av-asunto">Asunto</label><input id="av-asunto" type="text" value="'+esc("Junto · Ya salió «"+i.nombre+"»")+'"></div>'+
  '<div class="field"><label for="av-cuerpo">Mensaje (al final se agrega el enlace para darse de baja)</label><textarea id="av-cuerpo" style="min-height:8rem">'+esc("Salió el número «"+i.nombre+"» (Vol. "+i.vol+" · N.º "+i.n+").\n\nLeelo acá: "+site+"#numero-"+i.vol+"-"+i.n+"\n\nEquipo editorial de Junto\nCírculo de Ciencias Políticas · UCEMA")+'</textarea></div>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="aviso-subs">Avisar a los suscriptores</button></div>'+
@@ -499,7 +499,7 @@ function suscriptoresHTML(){
  var ok=S.suscr.filter(function(x){return x.confirmado}),pend=S.suscr.length-ok.length;
  return '<p class="note">'+ok.length+' confirmados · '+pend+' pendientes de confirmar. Solo los confirmados aceptaron recibir mails.</p>'+
  '<div class="ok-actions"><button class="btn btn-dark" type="button" data-act="copy-subs">Copiar mails confirmados</button><button class="btn btn-line" type="button" data-act="csv-subs">Descargar CSV</button></div>'+
- '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde la casilla del club (Gmail permite unos 500 por día). Gmail no deja personalizar la baja: pedí que respondan «baja» y borralos acá.</p>'+
+ '<p class="note">Para avisar de un número nuevo: pegá los mails copiados en «CCO» de un mail desde revista@ en Zoho, solo si son muy pocos (Zoho no permite boletines). Así no se personaliza la baja: pedí que respondan «baja» y borralos acá.</p>'+
  '<p class="note" id="subs-msg" role="status"></p>'+
  (S.suscr.length?'<ul class="adm-list">'+S.suscr.map(function(x){return '<li><div class="adm-row" style="cursor:default"><span class="ar-t">'+esc(x.email)+'</span><span class="ar-m">'+fecha(x.created_at)+'</span><span class="ar-s st-'+(x.confirmado?"publicado":"recibido")+'">'+(x.confirmado?"Confirmado":"Pendiente")+'</span></div><button class="btn btn-danger" type="button" style="min-height:2.25rem;margin:0 0 var(--s3)" data-delsub="'+esc(x.email)+'">Eliminar</button></li>'}).join("")+'</ul>':'<p class="list-empty">Todavía no hay suscriptores.</p>');
 }

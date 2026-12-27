@@ -2033,10 +2033,10 @@ $("#track-copy").addEventListener("click",function(){var b=this,t=$("#track-n").
 document.addEventListener("submit",function(e){
  var f=e.target.closest(".sub-form");if(!f)return;
  e.preventDefault();
- var inp=$("input",f),msg=$(".sub-msg",f.parentNode),btn=$("button",f),em=inp.value.trim();
+ var inp=$("input",f),ok=$(".sub-ok input",f),msg=$(".sub-msg",f.parentNode),btn=$("button",f),em=inp.value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){msg.textContent="Escribí un email válido.";msg.className="sub-msg bad";inp.setAttribute("aria-invalid","true");inp.focus();return}
- inp.removeAttribute("aria-invalid");btn.disabled=true;msg.className="sub-msg";msg.textContent="Enviando…";
- JRX.subscribe(em).then(function(){msg.className="sub-msg good";msg.textContent="Listo. Si ese mail es tuyo, te escribimos para que confirmes la suscripción. Revisá también el spam.";inp.value=""}).catch(function(){msg.className="sub-msg bad";msg.textContent="No pudimos anotarte ahora. Probá de nuevo en un rato."}).then(function(){btn.disabled=false});
+ inp.removeAttribute("aria-invalid");if(!ok.checked){msg.textContent="Marcá la casilla para suscribirte.";msg.className="sub-msg bad";ok.focus();return}btn.disabled=true;msg.className="sub-msg";msg.textContent="Enviando…";
+ JRX.subscribe(em).then(function(){msg.className="sub-msg good";msg.textContent="Listo. Si ese mail es tuyo, te escribimos para que confirmes la suscripción. Revisá también el spam.";inp.value="";ok.checked=false}).catch(function(){msg.className="sub-msg bad";msg.textContent="No pudimos anotarte ahora. Probá de nuevo en un rato."}).then(function(){btn.disabled=false});
 });
 var suscTok="";
 function renderSusc(kind,tok){

@@ -1,6 +1,6 @@
 -- Junto Review · mails desde el sistema (opcional, se corre DESPUÉS de schema.sql)
 -- 1) Aviso al equipo cuando llega un envío nuevo.  2) Mails que el equipo manda desde el panel.
--- Los mails salen de la casilla del club a través de un Google Apps Script (supabase/apps-script.gs): gratis, sin SMTP.
+-- Los mails salen desde revista@juntoucema.com.ar por Brevo (supabase/README.md, Parte F).
 -- Se puede volver a correr sin romper nada.
 
 create extension if not exists pg_net;
@@ -22,11 +22,23 @@ alter table public.outbox enable row level security;
 drop policy if exists outbox_admin on public.outbox;
 create policy outbox_admin on public.outbox for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
--- Entrega un mail al Apps Script. Devuelve el id del pedido (para saber después qué contestó Google) o null si todavía no está configurado.
+-- Entrega un mail al servicio de envíos. Con brevo_key cargada va directo a Brevo (sale desde revista@);
+-- sin ella usa el Apps Script anterior. Devuelve el id del pedido (para saber después qué contestó) o null si no hay nada configurado.
 create or replace function public.send_mail_id(p_to text, p_subject text, p_body text) returns bigint
 language plpgsql security definer set search_path = public as $$
-declare u text; s text;
+declare k text; f text; u text; s text;
 begin
+  select value into k from public.settings where key = 'brevo_key';
+  if coalesce(k, '') <> '' then
+    select value into f from public.settings where key = 'mail_from';
+    return net.http_post(url := 'https://api.brevo.com/v3/smtp/email',
+      body := jsonb_build_object(
+        'sender', jsonb_build_object('name', 'Junto', 'email', coalesce(nullif(f, ''), 'revista@juntoucema.com.ar')),
+        'to', (select jsonb_agg(jsonb_build_object('email', trim(x))) from unnest(string_to_array(p_to, ',')) x where trim(x) <> ''),
+        'subject', left(p_subject, 200),
+        'textContent', left(p_body, 10000)),
+      headers := jsonb_build_object('api-key', k, 'Content-Type', 'application/json'));
+  end if;
   select value into u from public.settings where key = 'mail_url';
   select value into s from public.settings where key = 'mail_secret';
   if coalesce(u, '') = '' or coalesce(s, '') = '' then return null; end if;
@@ -55,14 +67,14 @@ end $$;
 drop trigger if exists outbox_send on public.outbox;
 create trigger outbox_send before insert on public.outbox for each row execute function public.outbox_send();
 
--- Estado REAL de los mails del panel: mira qué contestó el servicio de mails (Apps Script responde «ok» si salió).
+-- Estado REAL de los mails del panel: mira qué contestó el servicio (Brevo responde 201; el Apps Script, «ok»).
 -- pg_net guarda las respuestas unas horas; apenas aparece, el resultado queda anotado en la tabla.
 create or replace function public.outbox_live(p_submission uuid default null, p_asunto text default null)
 returns table (id uuid, para text, asunto text, submission_id uuid, enviado_por text, estado text, created_at timestamptz)
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'solo el equipo'; end if;
-  update public.outbox o set estado = case when r.content = 'ok' then 'enviado'
+  update public.outbox o set estado = case when r.status_code = 201 or r.content = 'ok' then 'enviado'
       else 'fallo: ' || left(coalesce(nullif(r.content, ''), r.error_msg, 'sin respuesta'), 80) end
   from net._http_response r
   where r.id = o.request_id and o.estado in ('en_cola', 'entregado');
