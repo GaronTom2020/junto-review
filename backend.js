@@ -82,7 +82,8 @@ JR.loadPublic=function(){
   if(srows&&cache&&cache.n&&ver&&cache.v===ver&&age<30*60*1000)return buildPublic(cache.n,cache.i,cfg);
   if(srows&&cache&&cache.n&&!ver&&age<5*60*1000)return buildPublic(cache.n,cache.i,cfg);
   var qn=function(cols){return JR.db.from("notes").select(cols).eq("publicada",true).order("orden",{ascending:true,nullsFirst:false}).order("publicada_en",{ascending:false})};
-  var notesQ=qn(NOTE_COLS).then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
+  /* sin supabase/v18-rda.sql se pide la misma lista sin esa columna (sin el texto de las notas); "*" queda para bases más viejas */
+  var notesQ=qn(NOTE_COLS).then(function(r){return r.error?qn(NOTE_COLS.replace(",rda","")):r}).then(function(r){return r.error?JR.db.from("notes").select("*").eq("publicada",true).order("publicada_en",{ascending:false}):r});
   return Promise.all([notesQ,JR.db.from("issues").select("vol,n,anio,nombre,fecha,pdf").order("vol",{ascending:false}).order("n",{ascending:false})]).then(function(r){
    if(r[0].error)return cache&&cache.n?buildPublic(cache.n,cache.i,cache.c||{}):null;
    var rows=r[0].data||[],iss=r[1].data||[];

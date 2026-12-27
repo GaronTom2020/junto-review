@@ -49,7 +49,7 @@ function inline(s) {
 }
 const sinMarcas = (s) => String(s).replace(/\[eq:([\w.-]+)\]/g, "($1)").replace(/\[\^[\w-]+\](?!:)/g, "").replace(/\\\$/g, "$");
 function cuerpoHTML(t) {
-  return String(t || "").replace(/\r/g, "").split(/\n{2,}/).map((c) => c.trim()).filter(Boolean).map((c) => {
+  return String(t || "").replace(/&(?:amp;)*(quot|#39|amp|lt|gt);/g, (m, k) => ({ quot: '"', "#39": "'", amp: "&", lt: "<", gt: ">" })[k]).replace(/\r/g, "").split(/\n{2,}/).map((c) => c.trim()).filter(Boolean).map((c) => {
     let m;
     if (/^@deco\s/.test(c)) return "";
     if (/^\$\$[\s\S]+\$\$(\s*\{[^}]*\})?$/.test(c)) return `<p>${esc(c.replace(/\s*\{[^}]*\}$/, "").replace(/^\$\$|\$\$$/g, "").trim())}</p>`;
