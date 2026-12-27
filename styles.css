@@ -307,6 +307,9 @@ html[data-device="desktop"] .sheet:not(.cover):nth-of-type(even)::after{left:3re
 .facts dd{margin:0}
 .proc-cta{margin-top:var(--s7)}
 html[data-device="desktop"] .facts>div{grid-template-columns:17rem 1fr;gap:var(--s5)}
+html[data-device="desktop"] #equipo-list dd{grid-column:2}
+html[data-device="desktop"] #equipo-list>div{row-gap:.25rem}
+#equipo-list a{color:var(--lacre);text-underline-offset:.2em}
 .about-p{max-width:52ch;margin:0 0 var(--s4)}
 .secs{list-style:none;margin:0;padding:0;display:grid}
 .sec{display:grid;gap:var(--s3);padding:var(--s5) 0;border-top:1px solid var(--linea)}

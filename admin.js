@@ -485,7 +485,7 @@ function teamDraft(){
 function teamRead(){[].forEach.call(document.querySelectorAll("[data-eqrow]"),function(r){var x=S.team[+r.dataset.eqrow];if(x)[].forEach.call(r.querySelectorAll("[data-eqf]"),function(i){x[i.dataset.eqf]=i.value.trim()})})}
 function teamHTML(){
  var l=teamDraft();
- return '<h2 class="adm-h">Equipo</h2><p class="note">Figura en «Nosotros» y en los datos de la edición de cada número. El email es opcional y, si lo cargás, queda visible para cualquiera.</p>'+
+ return '<h2 class="adm-h">Equipo</h2><p class="note">Figura en «Nosotros» y en los datos de la edición de cada número. Para sumar más personas a un puesto, agregá un renglón con la misma función: aparecen juntas bajo una sola etiqueta. El email es opcional y, si lo cargás, queda visible para cualquiera.</p>'+
  l.map(function(x,i){return '<fieldset class="pick" data-eqrow="'+i+'"><legend>Renglón '+(i+1)+'</legend>'+[["rol","Función","text"],["nombre","Nombre","text"],["email","Email (opcional)","email"]].map(function(f){return '<div class="field"><label for="eq-'+f[0]+'-'+i+'">'+f[1]+'</label><input id="eq-'+f[0]+'-'+i+'" type="'+f[2]+'" data-eqf="'+f[0]+'" value="'+esc(x[f[0]])+'"></div>'}).join("")+
   '<div class="ok-actions">'+(i?'<button class="btn btn-line sm" type="button" data-eq="up" data-i="'+i+'">Subir</button>':'')+'<button class="btn btn-line sm" type="button" data-eq="del" data-i="'+i+'">Quitar</button></div></fieldset>'}).join("")+
  '<div class="ok-actions"><button class="btn btn-line" type="button" data-eq="add">Agregar renglón</button><button class="btn btn-dark" type="button" data-eq="save">Guardar equipo</button></div>';

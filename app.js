@@ -101,8 +101,12 @@ var DEMO=true,MUESTRA=true,BIOS={},FAV={},JRX=window.JR||{enabled:false,on:funct
 var EQUIPO_BASE=[{rol:"Editora en jefe",nombre:"Denisse Cabaud"},{rol:"Comité de revisores",nombre:"[NOMBRES]"},{rol:"Responsable del sitio web",nombre:"Tomas Garona",email:"tgarona@juntoucema.com.ar"}],EQUIPO=EQUIPO_BASE;
 function parseTeam(t){try{var l=JSON.parse(t||"null");if(Array.isArray(l))return l.filter(function(x){return x&&x.rol&&x.nombre})}catch(e){}return EQUIPO_BASE}
 function teamRows(mail){
- return EQUIPO.map(function(x){var nm=/^\[.*\]$/.test(x.nombre)?'<span class="ph">'+esc(x.nombre)+'</span>':esc(x.nombre);
-  return '<div><dt>'+esc(x.rol)+'</dt><dd>'+nm+(mail&&x.email?' · <a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':'')+'</dd></div>'}).join("");
+ /* quienes comparten función van juntos bajo una sola etiqueta, en el orden en que se cargaron */
+ var g=[],by={};
+ EQUIPO.forEach(function(x){var k="·"+x.rol.trim().toLowerCase(),nm=/^\[.*\]$/.test(x.nombre)?'<span class="ph">'+esc(x.nombre)+'</span>':esc(x.nombre);
+  if(!by[k]){by[k]={rol:x.rol,dd:[]};g.push(by[k])}
+  by[k].dd.push(nm+(mail&&x.email?' · <a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>':''))});
+ return g.map(function(r){return '<div><dt>'+esc(r.rol)+'</dt>'+r.dd.map(function(d){return '<dd>'+d+'</dd>'}).join("")+'</div>'}).join("");
 }
 function paintTeam(){var dl=$("#equipo-list");if(dl)dl.innerHTML=teamRows(true)}
 window.JR_TEAM={get:function(){return EQUIPO},set:function(l){EQUIPO=l;paintTeam()}};
