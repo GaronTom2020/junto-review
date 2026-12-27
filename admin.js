@@ -482,21 +482,24 @@ function teamDraft(){
   S.team=(Array.isArray(l)?l:(window.JR_TEAM?window.JR_TEAM.get():[])).map(function(x){return {rol:x.rol||"",nombre:x.nombre||"",email:x.email||""}})}
  return S.team;
 }
-function teamRead(){[].forEach.call(document.querySelectorAll("[data-eqrow]"),function(r){var x=S.team[+r.dataset.eqrow];if(x)[].forEach.call(r.querySelectorAll("[data-eqf]"),function(i){x[i.dataset.eqf]=i.value.trim()})})}
+function teamRead(){[].forEach.call(document.querySelectorAll("[data-eqrow]"),function(r){var x=S.team[+r.dataset.eqrow];if(!x)return;x.open=r.open;[].forEach.call(r.querySelectorAll("[data-eqf]"),function(i){x[i.dataset.eqf]=i.value.trim()})})}
+/* una línea por persona; los campos se ven al abrirla */
 function teamHTML(){
- var l=teamDraft();
- return '<h2 class="adm-h">Equipo</h2><p class="note">Figura en «Nosotros» y en los datos de la edición de cada número. Para sumar más personas a un puesto, agregá un renglón con la misma función: aparecen juntas bajo una sola etiqueta. El email es opcional y, si lo cargás, queda visible para cualquiera.</p>'+
- l.map(function(x,i){return '<fieldset class="pick" data-eqrow="'+i+'"><legend>Renglón '+(i+1)+'</legend>'+[["rol","Función","text"],["nombre","Nombre","text"],["email","Email (opcional)","email"]].map(function(f){return '<div class="field"><label for="eq-'+f[0]+'-'+i+'">'+f[1]+'</label><input id="eq-'+f[0]+'-'+i+'" type="'+f[2]+'" data-eqf="'+f[0]+'" value="'+esc(x[f[0]])+'"></div>'}).join("")+
-  '<div class="ok-actions">'+(i?'<button class="btn btn-line sm" type="button" data-eq="up" data-i="'+i+'">Subir</button>':'')+'<button class="btn btn-line sm" type="button" data-eq="del" data-i="'+i+'">Quitar</button></div></fieldset>'}).join("")+
- '<div class="ok-actions"><button class="btn btn-line" type="button" data-eq="add">Agregar renglón</button><button class="btn btn-dark" type="button" data-eq="save">Guardar equipo</button></div>';
+ var l=teamDraft(),roles=l.map(function(x){return x.rol}).filter(function(r,i,a){return r&&a.indexOf(r)===i});
+ return '<h2 class="adm-h">Equipo</h2><p class="note">Se ve en «Nosotros». Con la misma función, aparecen juntas.</p>'+
+ '<datalist id="eq-roles">'+roles.map(function(r){return '<option value="'+esc(r)+'">'}).join("")+'</datalist><div class="eq-list">'+
+ l.map(function(x,i){return '<details class="eq-row" data-eqrow="'+i+'"'+(x.open?' open':'')+'><summary><span class="eq-n">'+esc(x.nombre||"Persona nueva")+'</span><span class="eq-r">'+esc(x.rol)+'</span></summary>'+
+  [["rol","Función","text"],["nombre","Nombre","text"],["email","Email (opcional, queda público)","email"]].map(function(f){return '<div class="field"><label for="eq-'+f[0]+'-'+i+'">'+f[1]+'</label><input id="eq-'+f[0]+'-'+i+'" type="'+f[2]+'" data-eqf="'+f[0]+'" value="'+esc(x[f[0]])+'"'+(f[0]==="rol"?' list="eq-roles"':'')+'></div>'}).join("")+
+  '<div class="ok-actions">'+(i?'<button class="btn btn-line sm" type="button" data-eq="up" data-i="'+i+'">Subir</button>':'')+'<button class="btn btn-line sm" type="button" data-eq="del" data-i="'+i+'">Quitar</button></div></details>'}).join("")+
+ '</div><div class="ok-actions"><button class="btn btn-line sm" type="button" data-eq="add">Agregar persona</button><button class="btn btn-dark sm" type="button" data-eq="save">Guardar equipo</button></div>';
 }
 function teamAct(act,i){
  teamRead();var l=S.team;S.msg="";S.err="";
- if(act==="add"){l.push({rol:"",nombre:"",email:""});draw();var f=document.getElementById("eq-rol-"+(l.length-1));if(f)f.focus();return}
+ if(act==="add"){l.push({rol:"",nombre:"",email:"",open:true});draw();var f=document.getElementById("eq-rol-"+(l.length-1));if(f)f.focus();return}
  if(act==="del"){l.splice(i,1);draw();return}
  if(act==="up"){l.splice(i-1,0,l.splice(i,1)[0]);draw();return}
- var keep=l.filter(function(x){return x.rol||x.nombre||x.email});
- var bad=keep.some(function(x){return !x.rol||!x.nombre})?"Cada renglón necesita función y nombre.":keep.some(function(x){return x.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email)})?"Revisá el email: no parece válido.":"";
+ var keep=l.filter(function(x){return x.rol||x.nombre||x.email}).map(function(x){return {rol:x.rol,nombre:x.nombre,email:x.email}});
+ var bad=keep.some(function(x){return !x.rol||!x.nombre})?"Cada persona necesita función y nombre.":keep.some(function(x){return x.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email)})?"Revisá el email: no parece válido.":"";
  if(bad){S.err=bad;draw();var m=document.querySelector(".adm-msg");if(m)m.scrollIntoView({block:"center"});return}
  JR.adminSetting("equipo",JSON.stringify(keep)).then(function(){return load()}).then(function(){S.team=null;if(window.JR_TEAM)window.JR_TEAM.set(keep);say("Equipo guardado.")}).catch(fail);
 }
