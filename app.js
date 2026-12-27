@@ -1195,19 +1195,43 @@ document.addEventListener("click",function(e){
  if(t.hasAttribute("data-gdel")){var f2=Lib.folder(GF);if(f2&&window.confirm("¿Eliminar la carpeta «"+f2.nombre+"»? Las notas siguen guardadas, sin carpeta."))Lib.delFolder(GF).then(function(){GF="all";renderGuardadas()},function(){sr("No se pudo eliminar.")})}
 });
 
-/* ---------- Cuenta: pestañas (Guardadas / Panel del equipo) y edición del usuario ---------- */
+/* ---------- Cuenta: pestañas (Guardadas / Novedades / Panel del equipo) y edición del usuario ---------- */
 var CT="guardadas";
 function acctTab(t){
  CT=t;
  $$("#acct-tabs [data-ct]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.ct===t))});
  $("#ct-guardadas").hidden=t!=="guardadas";
+ $("#ct-novedades").hidden=t!=="novedades";
  $("#team-sec").hidden=t!=="equipo"||!(JRX.enabled&&JRX.admin);
+ if(t==="novedades")renderNovedades();
 }
 document.addEventListener("click",function(e){
  if(view!=="cuenta")return;
  var t=e.target.closest("[data-ct]");if(t){acctTab(t.dataset.ct);return}
  var u=e.target.closest("#u-edit");if(u){var us=$("#user-sec");us.hidden=!us.hidden;u.setAttribute("aria-expanded",String(!us.hidden));if(!us.hidden)$("#u-name").focus()}
 });
+
+/* ---------- Novedades por mail (con cuenta) ---------- */
+function novPaint(st,aviso){
+ var p=$("#nov-estado"),mail=(JRX.user&&JRX.user.email)||"";
+ p.textContent=aviso||(st==="activa"?"Estás suscripto. Las novedades de Junto llegan a "+mail+".":"No estás suscripto. Te avisamos a "+mail+" cuando sale un número nuevo.");
+ $("#nov-ok").hidden=$("#nov-on").hidden=st!=="no"&&st!=="pendiente";
+ $("#nov-off").hidden=st!=="activa";$("#nov-check").checked=false;
+}
+function renderNovedades(){
+ if(!JRX.user)return;
+ novPaint("","Consultando…");
+ JRX.mySub().then(function(st){novPaint(st||"no")},function(){novPaint("","No pudimos consultar tu suscripción ahora. Probá de nuevo en un rato.")});
+}
+function novSet(on){
+ var b=$(on?"#nov-on":"#nov-off");b.disabled=true;
+ JRX.setMySub(on).then(function(st){novPaint(st)},function(){$("#nov-estado").textContent="No pudimos guardar el cambio. Probá de nuevo en un rato."}).then(function(){b.disabled=false});
+}
+$("#nov-on").addEventListener("click",function(){
+ if(!$("#nov-check").checked){$("#nov-estado").textContent="Marcá la casilla para suscribirte.";$("#nov-check").focus();return}
+ novSet(true);
+});
+$("#nov-off").addEventListener("click",function(){novSet(false)});
 
 /* ---------- Nombre de usuario (en la cuenta) ---------- */
 function renderUser(){
@@ -2131,7 +2155,8 @@ function route(){
   renderGuardadas();
   var isTeam=!!(JRX.enabled&&JRX.admin);
   $("#acct-tabs").querySelector('[data-ct="equipo"]').hidden=!isTeam;
-  if(!isTeam)CT="guardadas";
+  $("#acct-tabs").querySelector('[data-ct="novedades"]').hidden=!JRX.user;
+  if((CT==="equipo"&&!isTeam)||(CT==="novedades"&&!JRX.user))CT="guardadas";
   acctTab(CT);
   show("cuenta","",TITLES.cuenta);
   if(isTeam&&window.JRAdmin)window.JRAdmin.mount(undefined,$("#cuenta-admin-body"));

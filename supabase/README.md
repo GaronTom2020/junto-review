@@ -260,3 +260,5 @@ Del lado del sitio, sin tocar nada más:
 - La portada ya no baja el texto de todas las notas: baja solo los datos de cada una, y el texto se pide al abrirla (y el de la siguiente, de antemano).
 - Se guarda una copia en el aparato. Cada visita pregunta solo por la marca de versión (`v` en `site_settings`, que el panel actualiza al publicar o cambiar algo); si no cambió, no se vuelven a pedir las notas (como máximo se refresca cada 30 minutos).
 - Las cifras de lectores y me gusta se piden una vez cada 10 minutos por sesión, y cada nota se anota como visita una sola vez por día y por aparato.
+
+- **Novedades en «Cuenta» (v27):** correr una vez `supabase/v27-mi-suscripcion.sql`. Quien ingresó ve su suscripción y puede anotarse o darse de baja sin mail de confirmación.
